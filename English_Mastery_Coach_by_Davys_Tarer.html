@@ -664,6 +664,42 @@
       white-space: pre-line;
     }
 
+    /* Voice Mode Checkbox */
+    .voice-mode-box {
+      background: #F8FAFC;
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+    }
+
+    .voice-mode-label {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-main);
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .voice-mode-label input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--primary);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .voice-mode-hint {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      line-height: 1.35;
+      margin-top: 4px;
+      padding-left: 27px;
+    }
+
     /* Keys list */
     .keys-list {
       display: flex;
@@ -805,7 +841,7 @@
 </head>
 <body>
 
-  <!-- Lecteur audio persistant iOS (passe sur le canal Média, même en mode silencieux) -->
+  <!-- Lecteur audio persistant iOS -->
   <audio id="prof-audio" playsinline preload="auto" style="display:none"></audio>
 
   <header>
@@ -830,7 +866,7 @@
         <div class="msg coach">
           <div><strong>Welcome!</strong> I'm Professor Davys, your C1/C2 English Mastery Coach. Tap the microphone or type a message to start a natural conversation. I'll reply in English and automatically log your key improvements into your Vocabulary and Custom Lessons.</div>
           <div class="msg-actions">
-            <button type="button" class="speak-mini-btn" onclick="speakProfDavys('Welcome! I am Professor Davys, your C1 and C2 English Mastery Coach. Tap the microphone or type a message to start a natural conversation.', this)">🔊 Écouter</button>
+            <button type="button" class="speak-mini-btn" onclick="speakProfDavys('Welcome! I am Professor Davys, your C1 and C2 English Mastery Coach. Tap the microphone or type a message to start a natural conversation.', this, false)">🔊 Écouter</button>
           </div>
         </div>
       </div>
@@ -930,11 +966,11 @@
     </div>
   </div>
 
-  <!-- MODALE 2 : MULTI-CLÉS API -->
+  <!-- MODALE 2 : MULTI-CLÉS API & CHOIX DE VOIX -->
   <div class="modal-overlay" id="api-modal">
     <div class="modal">
       <div class="modal-top">
-        <h2>🔑 Clés d'accès Professeur Davys</h2>
+        <h2>🔑 Clés & Voix Prof. Davys</h2>
         <button type="button" class="modal-close-x" onclick="closeApiModal()" aria-label="Fermer">✕</button>
       </div>
       <p>Tes clés restent stockées uniquement sur ton téléphone. Ajoute 2 ou 3 clés issues de projets séparés pour un relais automatique sans coupure.</p>
@@ -944,6 +980,14 @@
       <div class="key-input-row">
         <input type="password" id="api-key-input" placeholder="Coller une clé API (AIza...)" onkeypress="if(event.key==='Enter'){ event.preventDefault(); addKeyFromInput(); }">
         <button type="button" class="add-key-btn" onclick="addKeyFromInput()" title="Ajouter cette clé">＋</button>
+      </div>
+
+      <div class="voice-mode-box">
+        <label class="voice-mode-label" for="ios-voice-fallback-checkbox">
+          <input type="checkbox" id="ios-voice-fallback-checkbox">
+          <span>Prof. Davys + iOS Voice (secours)</span>
+        </label>
+        <div class="voice-mode-hint">Décoché : <b>Prof. Davys Voice</b> uniquement (voix IA). Coché : bascule sur la voix iOS si la voix IA dépasse 6 s.</div>
       </div>
 
       <div class="api-link-box">
@@ -1144,11 +1188,20 @@
     }
 
     // ==========================================
-    // 0C. GESTION MULTI-CLÉS API (BASCULE AUTO)
+    // 0C. GESTION MULTI-CLÉS API & OPTION VOIX
     // ==========================================
     let currentKeyIndex = 0;
     const keyInvalidMap = new Map();
     const ttsKeyCooldowns = new Map();
+
+    // Par défaut : Prof. Davys Voice uniquement (false). Si coché : Prof. Davys + iOS Voice (true).
+    function isIosVoiceFallbackEnabled() {
+      return localStorage.getItem('emc_ios_voice_fallback_v1') === '1';
+    }
+
+    function setIosVoiceFallbackEnabled(enabled) {
+      localStorage.setItem('emc_ios_voice_fallback_v1', enabled ? '1' : '0');
+    }
 
     function getApiKeys() {
       let keys = [];
@@ -1291,6 +1344,7 @@
 
     function openApiModal() {
       document.getElementById('api-key-input').value = '';
+      document.getElementById('ios-voice-fallback-checkbox').checked = isIosVoiceFallbackEnabled();
       renderApiKeysList();
       document.getElementById('api-modal').classList.add('open');
     }
@@ -1305,6 +1359,10 @@
         if (!addKeyFromInput(false)) return;
       }
 
+      const checkbox = document.getElementById('ios-voice-fallback-checkbox');
+      const iosFallbackOn = Boolean(checkbox && checkbox.checked);
+      setIosVoiceFallbackEnabled(iosFallbackOn);
+
       const keys = getApiKeys();
       if (keys.length === 0) {
         alert('Ajoute au moins une clé API pour activer Professeur Davys.');
@@ -1314,21 +1372,23 @@
       cachedDiscoveredModels = null;
       deadModels.clear();
       modelCooldowns.clear();
+      ttsKeyCooldowns.clear();
       localStorage.removeItem('emc_models_cache_v3');
       closeApiModal();
-      setStatus(keys.length > 1 ? `✅ ${keys.length} clés enregistrées · Professeur Davys prêt` : '✅ Clé enregistrée · Professeur Davys prêt');
+
+      const voiceLabel = iosFallbackOn ? 'Prof. Davys + iOS Voice' : 'Prof. Davys Voice';
+      setStatus(`✅ Enregistré · Mode voix : ${voiceLabel}`);
       discoverActiveModels(keys[0], true);
     }
 
     // ==========================================
-    // 1. MOTEUR VOCAL PROFESSEUR DAVYS (LECTEUR <audio> WAV iOS + SECOURS NATIF)
+    // 1. MOTEUR VOCAL : PROF. DAVYS VOICE (IA) + SECOURS iOS OPTIONNEL (6s MAX)
     // ==========================================
     const SILENT_WAV = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
+    const AI_AUDIO_TIMEOUT_MS = 6000;
     let currentPlayId = 0;
     let activeSpeakBtn = null;
     let audioElUnlocked = false;
-    let speechUnlocked = false;
-    let activeRequestId = 0;
     let activeTtsAbort = null;
     const ttsUrlCache = new Map();
     const TTS_SEED_MODELS = ['gemini-2.5-flash-preview-tts'];
@@ -1375,22 +1435,12 @@
       }
     }
 
-    function unlockSpeechOnIOS() {
-      if (isRecording) return;
-      unlockAudioElementSync();
-      if (speechUnlocked || !('speechSynthesis' in window)) return;
-      try {
-        const silent = new SpeechSynthesisUtterance(' ');
-        silent.volume = 0;
-        silent.rate = 10;
-        window.speechSynthesis.speak(silent);
-        speechUnlocked = true;
-      } catch (e) {}
-    }
-
     document.addEventListener('pointerdown', (e) => {
       if (e.target && e.target.closest('#mic-btn')) return;
       unlockAudioElementSync();
+      if (isIosVoiceFallbackEnabled() && ('speechSynthesis' in window)) {
+        try { window.speechSynthesis.getVoices(); } catch (err) {}
+      }
     }, { passive: true });
 
     function stopAllAudio() {
@@ -1512,25 +1562,34 @@
       });
     }
 
-    async function fetchProfDavysAudioUrl(text, playId) {
+    async function fetchProfDavysAudioUrl(text, playId, maxWaitMs = AI_AUDIO_TIMEOUT_MS, allowCooldownBypass = false) {
       if (ttsUrlCache.has(text)) {
         return ttsUrlCache.get(text);
       }
 
-      const orderedKeys = getOrderedApiKeys()
-        .filter(k => Date.now() >= (ttsKeyCooldowns.get(k) || 0))
-        .slice(0, 2);
-      if (orderedKeys.length === 0) return null;
+      const allKeys = getOrderedApiKeys();
+      if (allKeys.length === 0) return null;
+
+      let candidateKeys = allKeys.filter(k => Date.now() >= (ttsKeyCooldowns.get(k) || 0));
+      if (candidateKeys.length === 0 && allowCooldownBypass) {
+        ttsKeyCooldowns.clear();
+        candidateKeys = allKeys;
+      }
+      candidateKeys = candidateKeys.slice(0, 3);
+      if (candidateKeys.length === 0) return null;
 
       const flashTts = discoveredTtsModels.filter(m => /flash/i.test(m));
       const ttsModel = flashTts[0] || TTS_SEED_MODELS[0];
+      const deadline = Date.now() + maxWaitMs;
 
-      for (const apiKey of orderedKeys) {
+      for (const apiKey of candidateKeys) {
         if (playId !== currentPlayId) return null;
+        const remainingMs = deadline - Date.now();
+        if (remainingMs <= 400) break;
 
         const controller = new AbortController();
         activeTtsAbort = controller;
-        const timer = setTimeout(() => controller.abort(), 3800);
+        const timer = setTimeout(() => controller.abort(), remainingMs);
 
         try {
           const response = await fetch(
@@ -1563,11 +1622,7 @@
             ttsKeyCooldowns.set(apiKey, Date.now() + 10 * 60 * 1000);
             continue;
           }
-          if (response.status === 429) {
-            ttsKeyCooldowns.set(apiKey, Date.now() + 2 * 60 * 1000);
-            continue;
-          }
-          if (response.status === 503) {
+          if (response.status === 429 || response.status === 503) {
             ttsKeyCooldowns.set(apiKey, Date.now() + 30 * 1000);
             continue;
           }
@@ -1684,7 +1739,7 @@
 
         utterance.onstart = () => {
           if (playId === currentPlayId) {
-            setStatus('🔊 Professeur Davys parle...');
+            setStatus('🔊 Professeur Davys parle (voix iOS)...');
           }
         };
         utterance.onend = () => {
@@ -1695,7 +1750,7 @@
         utterance.onerror = () => {
           if (playId === currentPlayId) {
             resetActiveSpeakBtn();
-            setStatus('Prêt · Monte le volume ou touche 🔊 Écouter');
+            setStatus('Prêt · Touche 🔊 Écouter pour lancer la voix');
           }
         };
 
@@ -1710,7 +1765,13 @@
       speakChunk(0);
     }
 
-    async function speakProfDavys(text, btnEl = null) {
+    /**
+     * - Si "Prof. Davys + iOS Voice (secours)" est décoché (défaut) :
+     *   utilise UNIQUEMENT la voix IA Prof. Davys (6s max, sans jamais lancer la voix iOS).
+     * - Si coché :
+     *   tente la voix IA jusqu'à 6s max, puis bascule automatiquement sur la voix iOS.
+     */
+    async function speakProfDavys(text, btnEl = null, isAuto = false) {
       if (!text || !text.trim()) return;
 
       if (btnEl && btnEl === activeSpeakBtn) {
@@ -1718,7 +1779,7 @@
         return;
       }
 
-      if (btnEl) {
+      if (!isAuto || btnEl) {
         unlockAudioElementSync();
       }
 
@@ -1726,6 +1787,7 @@
 
       stopAllAudio();
       const myPlayId = currentPlayId;
+      const iosFallbackAllowed = isIosVoiceFallbackEnabled();
 
       if (btnEl) {
         if (!btnEl.dataset.origLabel) btnEl.dataset.origLabel = btnEl.textContent;
@@ -1736,12 +1798,11 @@
 
       const cleanText = text.replace(/[*_`#]/g, '').replace(/\s+/g, ' ').trim();
 
-      // 1. PRIORITÉ : Voix studio Professeur Davys via <audio> WAV (passe même en mode silencieux)
       if (getApiKeys().length > 0) {
         if (!ttsUrlCache.has(cleanText)) {
-          setStatus('🔊 Professeur Davys prépare sa voix...');
+          setStatus(iosFallbackAllowed ? '🔊 Professeur Davys prépare sa voix (6s max)...' : '🔊 Professeur Davys (voix IA)...');
         }
-        const audioUrl = await fetchProfDavysAudioUrl(cleanText, myPlayId);
+        const audioUrl = await fetchProfDavysAudioUrl(cleanText, myPlayId, AI_AUDIO_TIMEOUT_MS, !iosFallbackAllowed);
         if (myPlayId !== currentPlayId) return;
 
         if (audioUrl) {
@@ -1750,9 +1811,14 @@
         }
       }
 
-      // 2. SECOURS IMMÉDIAT : Meilleure voix naturelle iPhone
       if (myPlayId !== currentPlayId) return;
-      speakNativeiOS(cleanText, myPlayId);
+
+      if (iosFallbackAllowed) {
+        speakNativeiOS(cleanText, myPlayId);
+      } else {
+        resetActiveSpeakBtn();
+        setStatus('Prêt · Touche 🔊 Écouter pour réessayer la voix IA');
+      }
     }
 
     if ('speechSynthesis' in window) {
@@ -2365,7 +2431,7 @@
         speakBtn.textContent = '🔊 Écouter';
         speakBtn.addEventListener('click', () => {
           unlockAudioElementSync();
-          speakProfDavys(text, speakBtn);
+          speakProfDavys(text, speakBtn, false);
         });
         actions.appendChild(speakBtn);
         div.appendChild(actions);
@@ -2449,12 +2515,11 @@ Rules:
       recordDailyActivity(1, addedVocab, addedCourse);
 
       const { speakBtn } = appendMessage('coach', parsed.reply, parsed.tip || '', autoNotes);
-      speakProfDavys(parsed.reply, speakBtn);
+      speakProfDavys(parsed.reply, speakBtn, true);
     }
 
     async function sendMessage(overrideText = null) {
       unlockAudioElementSync();
-      unlockSpeechOnIOS();
 
       const input = document.getElementById('user-input');
       const text = (overrideText !== null ? overrideText : input.value).trim();
@@ -2642,7 +2707,7 @@ Rules:
         speakBtn.addEventListener('click', () => {
           unlockAudioElementSync();
           const phrase = item.example ? `${item.word}. ${item.example}` : item.word;
-          speakProfDavys(phrase, speakBtn);
+          speakProfDavys(phrase, speakBtn, false);
         });
 
         header.appendChild(badge);
@@ -2732,7 +2797,7 @@ Rules:
           speakBtn.textContent = '🔊 Écouter';
           speakBtn.addEventListener('click', () => {
             unlockAudioElementSync();
-            speakProfDavys(c.practice_example, speakBtn);
+            speakProfDavys(c.practice_example, speakBtn, false);
           });
           actions.appendChild(speakBtn);
         }
@@ -2788,7 +2853,7 @@ Rules:
       readBtn.textContent = '🔊 Lire';
       readBtn.addEventListener('click', () => {
         unlockAudioElementSync();
-        speakProfDavys(q.q, readBtn);
+        speakProfDavys(q.q, readBtn, false);
       });
 
       header.appendChild(badge);
