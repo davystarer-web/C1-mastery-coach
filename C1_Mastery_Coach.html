@@ -1,0 +1,3093 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="C1 Coach">
+    <meta name="theme-color" content="#0284C7">
+    <title>C1 Mastery Coach — B2 vers C1/Professeur</title>
+
+    <!-- Apple Touch Icon (SVG Data URI: Sky Blue Gradient Badge with "C1") -->
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%2338BDF8'/%3E%3Cstop offset='100%25' stop-color='%230284C7'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' rx='40' fill='url(%23g)'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23FFFFFF' font-family='Georgia,serif' font-weight='700' font-size='78'%3EC1%3C/text%3E%3C/svg%3E">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%2338BDF8'/%3E%3Cstop offset='100%25' stop-color='%230284C7'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' fill='%23FFFFFF' font-family='Georgia,serif' font-weight='700' font-size='28'%3EC1%3C/text%3E%3C/svg%3E">
+
+    <style>
+        /* =================================================================
+           DESIGN TOKENS & RESET (PURE CSS3 — ZERO EXTERNAL DEPENDENCIES)
+           ================================================================= */
+        :root {
+            --bg-main: #F0F9FF;
+            --bg-card: #FFFFFF;
+            --sky-50: #F0F9FF;
+            --sky-100: #E0F2FE;
+            --sky-200: #BAE6FD;
+            --sky-300: #7DD3FC;
+            --sky-400: #38BDF8;
+            --sky-500: #0EA5E9;
+            --sky-600: #0284C7;
+            --sky-700: #0369A1;
+            --text-dark: #0F172A;
+            --text-muted: #475569;
+            --text-light: #64748B;
+            --green: #10B981;
+            --green-bg: #ECFDF5;
+            --green-border: #A7F3D0;
+            --amber: #F59E0B;
+            --amber-bg: #FFFBEB;
+            --amber-border: #FDE68A;
+            --red: #EF4444;
+            --red-bg: #FEF2F2;
+            --red-border: #FECACA;
+            --whatsapp: #25D366;
+            --whatsapp-dark: #128C7E;
+            --shadow-card: 0 4px 16px -2px rgba(2, 132, 199, 0.08), 0 1px 3px rgba(15, 23, 42, 0.04);
+            --shadow-glow: 0 8px 24px -4px rgba(2, 132, 199, 0.35);
+            --radius-lg: 20px;
+            --radius-md: 14px;
+            --radius-sm: 10px;
+            --sat: env(safe-area-inset-top, 0px);
+            --sab: env(safe-area-inset-bottom, 0px);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            height: 100%;
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background: linear-gradient(180deg, var(--sky-50) 0%, #F8FAFC 50%, #FFFFFF 100%);
+            color: var(--text-dark);
+            overscroll-behavior-y: none;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+            padding-top: var(--sat);
+            padding-bottom: calc(78px + var(--sab));
+        }
+
+        button, input, select, textarea, summary, label {
+            font-family: inherit;
+            touch-action: manipulation;
+        }
+
+        button {
+            cursor: pointer;
+            border: none;
+            background: none;
+            color: inherit;
+        }
+
+        button:active {
+            transform: scale(0.97);
+        }
+
+        .hidden { display: none !important; }
+
+        /* =================================================================
+           HEADER & BOTTOM NAVIGATION
+           ================================================================= */
+        .app-header {
+            position: sticky;
+            top: 0;
+            z-index: 30;
+            background: rgba(255, 255, 255, 0.94);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border-bottom: 1px solid var(--sky-100);
+            padding: 10px 14px;
+        }
+
+        .header-inner {
+            max-width: 580px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+        }
+
+        .brand-logo {
+            width: 36px;
+            height: 36px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--sky-400), var(--sky-600));
+            color: #fff;
+            font-family: Georgia, serif;
+            font-weight: 700;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: var(--shadow-glow);
+            flex-shrink: 0;
+        }
+
+        .brand-text { min-width: 0; }
+        .brand-title { font-size: 14px; font-weight: 800; color: var(--text-dark); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .brand-sub { font-size: 10px; color: var(--text-light); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+
+        .pill-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 6px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 700;
+            background: var(--sky-50);
+            color: var(--sky-700);
+            border: 1px solid var(--sky-200);
+            transition: all 0.15s ease;
+        }
+
+        .pill-btn.active {
+            background: var(--sky-600);
+            color: #fff;
+            border-color: var(--sky-600);
+        }
+
+        .pill-btn.muted {
+            background: #F1F5F9;
+            color: var(--text-light);
+            border-color: #E2E8F0;
+        }
+
+        .pill-btn.danger {
+            background: var(--red-bg);
+            color: var(--red);
+            border-color: var(--red-border);
+        }
+
+        .pill-btn.whatsapp {
+            background: #E7FBF0;
+            color: var(--whatsapp-dark);
+            border-color: #A7F3D0;
+        }
+
+        /* Main Container */
+        .app-main {
+            flex: 1;
+            width: 100%;
+            max-width: 580px;
+            margin: 0 auto;
+            padding: 12px 14px 24px;
+        }
+
+        /* Bottom Nav */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            z-index: 40;
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-top: 1px solid var(--sky-100);
+            padding: 8px 6px max(10px, var(--sab));
+            box-shadow: 0 -4px 20px rgba(2, 132, 199, 0.06);
+        }
+
+        .bottom-nav-inner {
+            max-width: 580px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 4px;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+            padding: 4px 2px;
+            color: #94A3B8;
+            font-size: 10px;
+            font-weight: 600;
+            position: relative;
+            transition: color 0.15s;
+        }
+
+        .nav-item.active {
+            color: var(--sky-600);
+            font-weight: 800;
+        }
+
+        .nav-item svg {
+            width: 22px;
+            height: 22px;
+        }
+
+        .nav-dot {
+            position: absolute;
+            top: 2px;
+            right: 26%;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--red);
+            border: 2px solid #fff;
+        }
+
+        /* =================================================================
+           CARDS, BUTTONS & LAYOUT UTILITIES
+           ================================================================= */
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--sky-100);
+            border-radius: var(--radius-lg);
+            padding: 14px;
+            box-shadow: var(--shadow-card);
+            margin-bottom: 12px;
+        }
+
+        .card-sky {
+            background: linear-gradient(135deg, var(--sky-500), var(--sky-700));
+            color: #fff;
+            border: none;
+            box-shadow: var(--shadow-glow);
+        }
+
+        .stack { display: flex; flex-direction: column; gap: 10px; }
+        .row { display: flex; align-items: center; gap: 8px; }
+        .row-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+        .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+        .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+        .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+
+        .btn-primary {
+            width: 100%;
+            padding: 12px 16px;
+            border-radius: var(--radius-md);
+            background: linear-gradient(135deg, var(--sky-500), var(--sky-600));
+            color: #fff;
+            font-size: 13px;
+            font-weight: 700;
+            box-shadow: var(--shadow-glow);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-secondary {
+            width: 100%;
+            padding: 11px 14px;
+            border-radius: var(--radius-md);
+            background: var(--sky-50);
+            color: var(--sky-700);
+            border: 1px solid var(--sky-200);
+            font-size: 13px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-whatsapp {
+            width: 100%;
+            padding: 13px 16px;
+            border-radius: var(--radius-md);
+            background: var(--whatsapp);
+            color: #fff;
+            font-size: 14px;
+            font-weight: 800;
+            box-shadow: 0 6px 18px rgba(37, 211, 102, 0.35);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-ghost {
+            padding: 8px 12px;
+            border-radius: var(--radius-sm);
+            background: #F1F5F9;
+            color: var(--text-muted);
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 11px 13px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--sky-200);
+            background: var(--sky-50);
+            color: var(--text-dark);
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.15s, background 0.15s;
+        }
+
+        .input-field:focus {
+            border-color: var(--sky-500);
+            background: #fff;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 3px 8px;
+            border-radius: 8px;
+            font-size: 10px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+        }
+
+        .badge-sky { background: var(--sky-100); color: var(--sky-700); }
+        .badge-green { background: var(--green-bg); color: #047857; border: 1px solid var(--green-border); }
+        .badge-amber { background: var(--amber-bg); color: #B45309; border: 1px solid var(--amber-border); }
+        .badge-red { background: var(--red-bg); color: #B91C1C; border: 1px solid var(--red-border); }
+        .badge-indigo { background: #EEF2FF; color: #4338CA; }
+
+        .section-label {
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+        }
+
+        .scroll-x {
+            display: flex;
+            gap: 6px;
+            overflow-x: auto;
+            padding-bottom: 2px;
+            scrollbar-width: none;
+        }
+        .scroll-x::-webkit-scrollbar { display: none; }
+
+        /* =================================================================
+           CHAT STREAM & MICROPHONE
+           ================================================================= */
+        .chat-stream {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-height: 40vh;
+            overflow-y: auto;
+            padding-right: 2px;
+            margin-bottom: 12px;
+            scroll-behavior: smooth;
+        }
+
+        .bubble-user {
+            align-self: flex-end;
+            max-width: 85%;
+            background: linear-gradient(135deg, var(--sky-500), var(--sky-600));
+            color: #fff;
+            padding: 11px 14px;
+            border-radius: 18px 18px 4px 18px;
+            font-size: 14px;
+            line-height: 1.45;
+            box-shadow: var(--shadow-card);
+        }
+
+        .bubble-coach {
+            background: #fff;
+            border: 1px solid var(--sky-100);
+            border-left: 4px solid var(--sky-500);
+            border-radius: 16px;
+            padding: 13px;
+            box-shadow: var(--shadow-card);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .coach-text {
+            font-size: 14px;
+            line-height: 1.5;
+            color: var(--text-dark);
+            font-weight: 500;
+        }
+
+        .diagnostic-box {
+            background: var(--sky-50);
+            border: 1px solid var(--sky-200);
+            border-radius: 12px;
+            padding: 8px 10px;
+            font-size: 12px;
+        }
+
+        .diagnostic-box summary {
+            font-weight: 700;
+            color: var(--sky-700);
+            list-style: none;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+        }
+
+        .diagnostic-box summary::-webkit-details-marker { display: none; }
+
+        .mic-panel {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .mic-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .mic-btn {
+            position: relative;
+            z-index: 2;
+            width: 68px;
+            height: 68px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--sky-400), var(--sky-600));
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: var(--shadow-glow);
+            transition: background 0.2s, transform 0.15s;
+        }
+
+        .mic-btn.recording {
+            background: linear-gradient(135deg, #F43F5E, #DC2626);
+            box-shadow: 0 8px 24px rgba(239, 68, 68, 0.45);
+        }
+
+        .mic-ring {
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            background: rgba(239, 68, 68, 0.45);
+            animation: pulseRing 1.5s cubic-bezier(0.24, 0, 0.38, 1) infinite;
+            pointer-events: none;
+        }
+
+        @keyframes pulseRing {
+            0% { transform: scale(0.9); opacity: 0.8; }
+            75% { transform: scale(1.48); opacity: 0; }
+            100% { transform: scale(1.48); opacity: 0; }
+        }
+
+        .wave-bars {
+            display: inline-flex;
+            align-items: flex-end;
+            gap: 3px;
+            height: 18px;
+        }
+
+        .wave-bar {
+            width: 3px;
+            background: var(--sky-500);
+            border-radius: 3px;
+            animation: waveAnim 0.7s ease-in-out infinite;
+        }
+        .wave-bar:nth-child(2) { animation-delay: 0.12s; }
+        .wave-bar:nth-child(3) { animation-delay: 0.24s; }
+        .wave-bar:nth-child(4) { animation-delay: 0.08s; }
+        .wave-bar:nth-child(5) { animation-delay: 0.2s; }
+
+        @keyframes waveAnim {
+            0%, 100% { height: 5px; }
+            50% { height: 18px; }
+        }
+
+        .spinner {
+            width: 18px;
+            height: 18px;
+            border: 2.5px solid var(--sky-200);
+            border-top-color: var(--sky-600);
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
+            flex-shrink: 0;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* =================================================================
+           QUIZ & PROGRESS BARS
+           ================================================================= */
+        .quiz-opt {
+            width: 100%;
+            padding: 13px 14px;
+            border-radius: 14px;
+            background: var(--sky-50);
+            border: 1.5px solid var(--sky-200);
+            text-align: left;
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text-dark);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: all 0.15s;
+        }
+
+        .quiz-opt.correct {
+            background: var(--green-bg);
+            border-color: var(--green);
+            color: #065F46;
+        }
+
+        .quiz-opt.wrong {
+            background: var(--red-bg);
+            border-color: var(--red);
+            color: #991B1B;
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 8px;
+            background: var(--sky-100);
+            border-radius: 99px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--sky-400), var(--green));
+            border-radius: 99px;
+            transition: width 0.4s ease;
+        }
+
+        /* =================================================================
+           MODALS & TOAST
+           ================================================================= */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 60;
+            background: rgba(15, 23, 42, 0.5);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            padding: 12px;
+        }
+
+        @media (min-width: 540px) {
+            .modal-backdrop { align-items: center; }
+        }
+
+        .modal-sheet {
+            background: #fff;
+            width: 100%;
+            max-width: 480px;
+            border-radius: 24px;
+            padding: 18px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
+            border: 1px solid var(--sky-100);
+            animation: slideUp 0.22s ease-out;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(24px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .step-dots {
+            display: flex;
+            justify-content: center;
+            gap: 6px;
+            margin-bottom: 14px;
+        }
+
+        .step-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 99px;
+            background: var(--sky-200);
+            transition: all 0.2s;
+        }
+
+        .step-dot.active {
+            width: 24px;
+            background: var(--sky-600);
+        }
+
+        .toast {
+            position: fixed;
+            top: calc(12px + var(--sat));
+            left: 50%;
+            transform: translateX(-50%) translateY(-20px);
+            z-index: 80;
+            background: #0F172A;
+            color: #fff;
+            padding: 10px 16px;
+            border-radius: 14px;
+            font-size: 12px;
+            font-weight: 600;
+            box-shadow: 0 10px 25px rgba(15, 23, 42, 0.25);
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.25s ease;
+            max-width: 90%;
+            text-align: center;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .strike { text-decoration: line-through; color: var(--red); }
+        .good { color: #047857; font-weight: 700; }
+        .ipa { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; color: var(--sky-700); background: var(--sky-50); padding: 2px 6px; border-radius: 6px; }
+    </style>
+</head>
+<body>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <!-- ===================================================================
+         HEADER BAR
+         =================================================================== -->
+    <header class="app-header">
+        <div class="header-inner">
+            <div class="brand">
+                <div class="brand-logo">C1</div>
+                <div class="brand-text">
+                    <div class="brand-title">C1 Mastery Coach</div>
+                    <div class="brand-sub" id="header-voice-sub">Voix : Auto (UK 🇬🇧)</div>
+                </div>
+            </div>
+
+            <div class="header-actions">
+                <button type="button" id="btn-stop-replay" class="pill-btn" title="Stop ou Répéter">
+                    <span id="stop-replay-icon">↺</span>
+                    <span id="stop-replay-text">Répéter</span>
+                </button>
+                <button type="button" id="btn-autospeak" class="pill-btn active" title="Audio automatique">
+                    <span id="autospeak-icon">🔊</span>
+                    <span id="autospeak-text">Auto</span>
+                </button>
+                <button type="button" id="btn-open-share" class="pill-btn whatsapp" title="Partager sur WhatsApp & Installer">
+                    <span>📲</span>
+                    <span>Partager</span>
+                </button>
+                <button type="button" id="btn-open-settings" class="pill-btn" title="Réglages Voix & Clé API">
+                    <span>⚙️</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ===================================================================
+         MAIN CONTENT (4 TABS)
+         =================================================================== -->
+    <main class="app-main">
+
+        <!-- TAB 1: CONV. LIBRE -->
+        <section id="tab-coach">
+            <!-- 4 Orientations -->
+            <div class="card" style="padding: 10px 12px;">
+                <div class="row-between" style="margin-bottom: 8px;">
+                    <span class="section-label" style="margin:0; color: var(--sky-700);">🧭 Orientation de discussion</span>
+                    <span id="speaking-indicator" class="badge badge-sky hidden">🔊 Prof parle...</span>
+                </div>
+                <div class="grid-2" id="orientation-grid">
+                    <button type="button" class="pill-btn active" data-orient="free_flow" style="justify-content:center; padding:8px;">✨ Sujet Libre</button>
+                    <button type="button" class="pill-btn" data-orient="debate" style="justify-content:center; padding:8px;">⚖️ Débat & Idées</button>
+                    <button type="button" class="pill-btn" data-orient="executive" style="justify-content:center; padding:8px;">💼 Pro & Finance</button>
+                    <button type="button" class="pill-btn" data-orient="everyday" style="justify-content:center; padding:8px;">☕ Quotidien & Culture</button>
+                </div>
+            </div>
+
+            <!-- Score & Level Bar -->
+            <div class="card row-between" style="padding: 10px 14px;">
+                <div class="row">
+                    <div style="width:44px; height:44px; border-radius:14px; background:var(--sky-50); border:1px solid var(--sky-200); display:flex; flex-direction:column; align-items:center; justify-content:center; flex-shrink:0;">
+                        <span id="coach-score" style="font-size:15px; font-weight:800; color:var(--sky-700); line-height:1;">--</span>
+                        <span style="font-size:9px; font-weight:700; color:var(--sky-500);">/100</span>
+                    </div>
+                    <div>
+                        <div class="row" style="gap:6px;">
+                            <span id="coach-cefr" class="badge badge-sky">B2 → C1</span>
+                            <span id="coach-status" style="font-size:12px; font-weight:700;">Prêt à discuter</span>
+                        </div>
+                        <div id="coach-focus" style="font-size:11px; color:var(--text-light); margin-top:2px;">Diagnostic C1 actif en arrière-plan</div>
+                    </div>
+                </div>
+                <button type="button" id="btn-new-chat" class="btn-ghost" title="Nouvelle discussion">+ Nouveau</button>
+            </div>
+
+            <!-- Chat Stream -->
+            <div id="chat-stream" class="chat-stream"></div>
+
+            <!-- iOS Mic Error Banner -->
+            <div id="mic-error-box" class="card hidden" style="background:var(--amber-bg); border-color:var(--amber-border); padding:10px 12px;">
+                <div class="row-between">
+                    <strong style="font-size:12px; color:#92400E;">⚠️ Micro restreint par ce navigateur</strong>
+                    <button type="button" id="btn-close-mic-err" style="font-size:12px; color:#92400E; font-weight:700;">✕</button>
+                </div>
+                <p id="mic-error-msg" style="font-size:11px; color:#78350F; margin-top:4px; line-height:1.4;">
+                    Utilisez le champ texte ci-dessous, ou ouvrez l'application depuis Safari / l'écran d'accueil en HTTPS pour activer le micro en continu.
+                </p>
+            </div>
+
+            <!-- Live Transcript Box -->
+            <div id="live-transcript-box" class="card hidden" style="background:var(--sky-50); border:2px solid var(--sky-400); padding:12px;">
+                <div class="row-between" style="margin-bottom:6px;">
+                    <div class="row">
+                        <div class="wave-bars">
+                            <span class="wave-bar"></span><span class="wave-bar"></span><span class="wave-bar"></span><span class="wave-bar"></span><span class="wave-bar"></span>
+                        </div>
+                        <span style="font-size:11px; font-weight:800; color:var(--sky-700);">Écoute active...</span>
+                    </div>
+                    <button type="button" id="btn-send-live" class="pill-btn active">Envoyer</button>
+                </div>
+                <div id="live-transcript-text" style="font-size:14px; font-weight:600; color:var(--text-dark); min-height:22px;">Parlez en anglais maintenant...</div>
+            </div>
+
+            <!-- Central Microphone + Text Input -->
+            <div class="card mic-panel">
+                <div class="mic-wrapper">
+                    <div id="mic-ring" class="mic-ring hidden"></div>
+                    <button type="button" id="btn-mic-coach" class="mic-btn" aria-label="Parler au professeur">
+                        <svg id="mic-svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
+                            <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+                            <line x1="12" y1="19" x2="12" y2="22"/>
+                        </svg>
+                    </button>
+                </div>
+                <div id="mic-label" style="font-size:12px; font-weight:600; color:var(--text-muted);">Appuyer pour parler au professeur</div>
+
+                <div class="row" style="width:100%; padding-top:8px; border-top:1px solid var(--sky-100);">
+                    <input type="text" id="coach-text-input" class="input-field" placeholder="Ou écrivez votre phrase en anglais..." autocomplete="off">
+                    <button type="button" id="btn-send-text" class="pill-btn active" style="padding:11px 14px; border-radius:14px; font-size:14px;">➤</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 2: JEUX & QUIZ -->
+        <section id="tab-quiz" class="hidden">
+            <div class="card">
+                <div class="row-between" style="margin-bottom:10px;">
+                    <div>
+                        <h2 style="font-size:16px; font-weight:800;">🎮 Quiz « Comment on dit... ? »</h2>
+                        <p style="font-size:11px; color:var(--text-light); margin-top:2px;">Chaque erreur rejoint vos <strong>Non-Maîtrisés</strong>.</p>
+                    </div>
+                    <div class="row" style="gap:6px;">
+                        <div style="background:var(--amber-bg); border:1px solid var(--amber-border); padding:5px 9px; border-radius:12px; text-align:center;">
+                            <div id="quiz-streak" style="font-size:12px; font-weight:800; color:#B45309;">🔥 0</div>
+                            <div style="font-size:9px; font-weight:700; color:#D97706;">SÉRIE</div>
+                        </div>
+                        <div style="background:var(--red-bg); border:1px solid var(--red-border); padding:5px 9px; border-radius:12px; text-align:center;">
+                            <div id="quiz-unmastered" style="font-size:12px; font-weight:800; color:#B91C1C;">0</div>
+                            <div style="font-size:9px; font-weight:700; color:#DC2626;">À REVOIR</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3 Quiz Modes -->
+                <div class="grid-3" id="quiz-mode-grid" style="margin-bottom:8px;">
+                    <button type="button" class="pill-btn active" data-qmode="how_to_say" style="justify-content:center; padding:8px 4px;">Comment on dit ?</button>
+                    <button type="button" class="pill-btn" data-qmode="unmastered" style="justify-content:center; padding:8px 4px;">Non-Maîtrisés 🎯</button>
+                    <button type="button" class="pill-btn" data-qmode="b2_to_c1" style="justify-content:center; padding:8px 4px;">Upgrade B2→C1</button>
+                </div>
+
+                <!-- Grammatical Filters -->
+                <div class="scroll-x" id="quiz-pos-grid">
+                    <button type="button" class="pill-btn active" data-qpos="all">Tous</button>
+                    <button type="button" class="pill-btn" data-qpos="Verbe">Verbes</button>
+                    <button type="button" class="pill-btn" data-qpos="Nom">Noms</button>
+                    <button type="button" class="pill-btn" data-qpos="Adjectif">Adjectifs</button>
+                </div>
+            </div>
+
+            <!-- Active Question Card -->
+            <div id="quiz-card" class="card stack" style="border-top:4px solid var(--sky-500);"></div>
+
+            <!-- Generate 5 AI Words -->
+            <button type="button" id="btn-gen-ai-words" class="btn-secondary">
+                ✨ +5 mots IA (Verbes, Noms & Adjectifs C1)
+            </button>
+        </section>
+
+        <!-- TAB 3: LEXIQUE C1/C2 -->
+        <section id="tab-lexicon" class="hidden">
+            <div class="card stack">
+                <div class="row-between">
+                    <div>
+                        <h2 style="font-size:16px; font-weight:800;">📚 Lexique C1/C2</h2>
+                        <p style="font-size:11px; color:var(--text-light);">Phonétique IPA, prononciation audio & suivi de maîtrise</p>
+                    </div>
+                    <span id="lex-count-badge" class="badge badge-sky">30 mots</span>
+                </div>
+
+                <input type="search" id="lex-search" class="input-field" placeholder="Rechercher un mot (français ou anglais)...">
+
+                <!-- Status Filters -->
+                <div class="scroll-x" id="lex-status-filters">
+                    <button type="button" class="pill-btn active" data-lstatus="all">Tous</button>
+                    <button type="button" class="pill-btn" data-lstatus="to_review">À réviser</button>
+                    <button type="button" class="pill-btn" data-lstatus="learning">En cours</button>
+                    <button type="button" class="pill-btn" data-lstatus="mastered">Maîtrisés ✓</button>
+                </div>
+
+                <!-- POS Filters -->
+                <div class="scroll-x" id="lex-pos-filters">
+                    <button type="button" class="pill-btn active" data-lpos="all">Toutes natures</button>
+                    <button type="button" class="pill-btn" data-lpos="Verbe">Verbes</button>
+                    <button type="button" class="pill-btn" data-lpos="Nom">Noms</button>
+                    <button type="button" class="pill-btn" data-lpos="Adjectif">Adjectifs</button>
+                </div>
+            </div>
+
+            <div id="lexicon-list" class="stack"></div>
+        </section>
+
+        <!-- TAB 4: COURS & LACUNES -->
+        <section id="tab-courses" class="hidden">
+            <!-- Global B2 -> C1 Progress -->
+            <div class="card stack">
+                <div class="row-between">
+                    <span class="section-label" style="margin:0;">📈 Progression B2 → C1/Professeur</span>
+                    <span id="global-progress-pct" class="badge badge-green">0%</span>
+                </div>
+                <div class="progress-track">
+                    <div id="global-progress-bar" class="progress-fill" style="width: 10%;"></div>
+                </div>
+                <div class="grid-3" style="text-align:center; padding-top:4px;">
+                    <div>
+                        <div id="stat-turns" style="font-size:17px; font-weight:800; color:var(--sky-700);">0</div>
+                        <div style="font-size:10px; color:var(--text-light); font-weight:700;">ÉCHANGES</div>
+                    </div>
+                    <div>
+                        <div id="stat-avg" style="font-size:17px; font-weight:800; color:var(--green);">--</div>
+                        <div style="font-size:10px; color:var(--text-light); font-weight:700;">SCORE C1</div>
+                    </div>
+                    <div>
+                        <div id="stat-mastered" style="font-size:17px; font-weight:800; color:var(--sky-600);">0/30</div>
+                        <div style="font-size:10px; color:var(--text-light); font-weight:700;">MAÎTRISÉS</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- AI Adaptive Micro-Course Generator -->
+            <div class="card card-sky stack">
+                <div>
+                    <span class="badge" style="background:rgba(255,255,255,0.22); color:#fff;">Pédagogie Adaptative</span>
+                    <h2 style="font-size:16px; font-weight:800; margin-top:6px;">Générateur de Micro-Cours IA</h2>
+                    <p id="adaptive-target-text" style="font-size:12px; color:#E0F2FE; margin-top:2px;">Crée un cours sur-mesure à partir de vos lacunes ou de votre vocabulaire.</p>
+                </div>
+                <div class="grid-2">
+                    <button type="button" id="btn-gen-course-weak" class="pill-btn" style="background:#fff; color:var(--sky-700); justify-content:center; padding:10px;">🎯 Cibler mes Lacunes</button>
+                    <button type="button" id="btn-gen-course-vocab" class="pill-btn" style="background:rgba(255,255,255,0.18); color:#fff; border-color:rgba(255,255,255,0.35); justify-content:center; padding:10px;">🪶 Vocabulaire C1</button>
+                </div>
+            </div>
+
+            <!-- 4 Built-in C1 Courses -->
+            <div class="section-label">🎓 4 Cours Structurés (Niveau Professeur)</div>
+            <div class="grid-2" id="preset-courses-grid" style="margin-bottom:12px;">
+                <button type="button" class="pill-btn active" data-course="0" style="justify-content:center; padding:9px 6px;">1. Pièges Frenglish</button>
+                <button type="button" class="pill-btn" data-course="1" style="justify-content:center; padding:9px 6px;">2. Verbes C1/C2</button>
+                <button type="button" class="pill-btn" data-course="2" style="justify-content:center; padding:9px 6px;">3. Adjectifs Précis</button>
+                <button type="button" class="pill-btn" data-course="3" style="justify-content:center; padding:9px 6px;">4. Connecteurs C1</button>
+            </div>
+
+            <!-- Active Course Display -->
+            <div id="course-display"></div>
+
+            <!-- Recorded Weaknesses -->
+            <div class="section-label" style="margin-top:16px;">🎯 Mes Axes d'Amélioration Enregistrés</div>
+            <div id="weaknesses-list" class="stack" style="margin-bottom:14px;"></div>
+
+            <!-- Recent B2 -> C1 Reformulations -->
+            <div class="section-label">📝 Dernières Reformulations B2 → C1</div>
+            <div id="errors-history-list" class="stack" style="margin-bottom:14px;"></div>
+
+            <!-- Backup Export / Import -->
+            <div class="card stack" style="background:var(--sky-50);">
+                <div style="font-size:13px; font-weight:800;">💾 Sauvegarde Intégrale (JSON)</div>
+                <p style="font-size:11px; color:var(--text-muted); line-height:1.4;">Votre progression est sauvegardée automatiquement sur cet iPhone. Exportez un fichier JSON pour la conserver ou la transférer.</p>
+                <div class="grid-2">
+                    <button type="button" id="btn-export-json" class="btn-secondary" style="padding:9px;">⬇️ Exporter (.json)</button>
+                    <label class="btn-secondary" style="padding:9px; cursor:pointer;">
+                        ⬆️ Importer (.json)
+                        <input type="file" id="input-import-json" accept=".json" class="hidden">
+                    </label>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ===================================================================
+         BOTTOM NAVIGATION BAR (4 TABS)
+         =================================================================== -->
+    <nav class="bottom-nav" aria-label="Navigation principale">
+        <div class="bottom-nav-inner">
+            <button type="button" class="nav-item active" data-tab="coach">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                <span>Conv. Libre</span>
+            </button>
+            <button type="button" class="nav-item" data-tab="quiz">
+                <span id="dot-quiz" class="nav-dot hidden"></span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 12h4"/><path d="M8 10v4"/><line x1="15" y1="13" x2="15.01" y2="13"/><line x1="18" y1="11" x2="18.01" y2="11"/></svg>
+                <span>Jeux & Quiz</span>
+            </button>
+            <button type="button" class="nav-item" data-tab="lexicon">
+                <span id="dot-lexicon" class="nav-dot hidden"></span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+                <span>Lexique C1</span>
+            </button>
+            <button type="button" class="nav-item" data-tab="courses">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+                <span>Cours</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- ===================================================================
+         MODAL 1: 3-STEP ONBOARDING WIZARD
+         =================================================================== -->
+    <div id="onboarding-modal" class="modal-backdrop hidden">
+        <div class="modal-sheet">
+            <div class="step-dots">
+                <span class="step-dot active" id="ob-dot-1"></span>
+                <span class="step-dot" id="ob-dot-2"></span>
+                <span class="step-dot" id="ob-dot-3"></span>
+            </div>
+
+            <!-- Step 1: Welcome & Auto-Audio Unlock -->
+            <div id="ob-step-1" class="stack" style="text-align:center;">
+                <div class="brand-logo" style="width:60px; height:60px; font-size:26px; margin:4px auto 0; border-radius:18px;">C1</div>
+                <h2 style="font-size:20px; font-weight:800;">Bienvenue dans C1 Mastery Coach</h2>
+                <p style="font-size:13px; color:var(--text-muted); line-height:1.5;">
+                    Votre professeur d'anglais personnel sur iPhone pour passer du niveau <strong>B2</strong> à la maîtrise <strong>C1/C2</strong> : conversation libre au micro, quiz anti-erreurs, lexique IPA et cours sur-mesure.
+                </p>
+                <div class="card" style="background:var(--sky-50); text-align:left; margin:4px 0; padding:12px;">
+                    <div style="font-size:12px; font-weight:800; color:var(--sky-700);">🔊 Voix du professeur 100% automatique</div>
+                    <p style="font-size:11px; color:var(--text-muted); margin-top:4px; line-height:1.4;">
+                        Appuyez ci-dessous pour déverrouiller l'audio iOS : le professeur vous parlera ensuite <strong>tout seul</strong> sans que vous ayez à cliquer.
+                    </p>
+                </div>
+                <button type="button" id="btn-ob-next-1" class="btn-primary">
+                    🔊 Commencer & Activer la voix auto →
+                </button>
+            </div>
+
+            <!-- Step 2: Gemini API Key -->
+            <div id="ob-step-2" class="stack hidden">
+                <h2 style="font-size:18px; font-weight:800;">🔑 Clé API Gemini (Gratuite)</h2>
+                <p style="font-size:12px; color:var(--text-muted); line-height:1.45;">
+                    Pour débloquer les <strong>voix IA ultra-naturelles gratuites</strong> et les conversations illimitées, collez votre clé API Gemini personnelle (stockée uniquement sur votre iPhone).
+                </p>
+
+                <div style="background:var(--sky-50); border:1px solid var(--sky-200); border-radius:14px; padding:10px 12px; font-size:11px; color:var(--text-muted); line-height:1.45;">
+                    📲 <strong>Partage WhatsApp :</strong> Si un proche installe l'app via votre lien WhatsApp, il pourra lui aussi renseigner sa propre clé gratuite ici.
+                </div>
+
+                <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="btn-secondary" style="text-decoration:none;">
+                    🌐 Obtenir une clé API gratuite sur Google AI Studio ↗
+                </a>
+
+                <div class="row">
+                    <input type="password" id="ob-api-key" class="input-field" placeholder="Collez votre clé AIzaSy...">
+                    <button type="button" id="btn-ob-test-key" class="pill-btn active" style="padding:11px 12px; flex-shrink:0;">Tester</button>
+                </div>
+                <div id="ob-key-status" style="font-size:11px; font-weight:700; min-height:16px;"></div>
+
+                <div class="grid-2" style="margin-top:4px;">
+                    <button type="button" id="btn-ob-skip-2" class="btn-ghost" style="padding:11px;">Passer (Mode local)</button>
+                    <button type="button" id="btn-ob-next-2" class="btn-primary">Continuer →</button>
+                </div>
+            </div>
+
+            <!-- Step 3: Voice Choice & Home Screen -->
+            <div id="ob-step-3" class="stack hidden">
+                <h2 style="font-size:18px; font-weight:800;">🎙️ Voix du Prof & Écran d'accueil</h2>
+
+                <div>
+                    <div class="section-label">1. Accent préféré</div>
+                    <div class="grid-2">
+                        <button type="button" id="ob-acc-uk" class="pill-btn active" style="justify-content:center; padding:10px;">🇬🇧 Britannique (UK)</button>
+                        <button type="button" id="ob-acc-us" class="pill-btn" style="justify-content:center; padding:10px;">🇺🇸 Américain (US)</button>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="section-label">2. Moteur vocal naturel</div>
+                    <div class="grid-2">
+                        <button type="button" id="ob-eng-ai" class="pill-btn active" style="justify-content:center; padding:10px;">✨ Voix IA Gemini</button>
+                        <button type="button" id="ob-eng-ios" class="pill-btn" style="justify-content:center; padding:10px;">📱 Voix Homme iOS</button>
+                    </div>
+                    <p style="font-size:11px; color:var(--text-light); margin-top:5px;">
+                        Si aucune clé API n'est active, l'app bascule automatiquement vers la meilleure voix masculine iOS (Daniel / Arthur / Aaron).
+                    </p>
+                </div>
+
+                <div style="background:var(--sky-50); border:1px solid var(--sky-200); border-radius:14px; padding:10px 12px; font-size:11px; color:var(--text-muted); line-height:1.45;">
+                    📱 <strong>Écran d'accueil iPhone :</strong> Dans Safari, touchez <strong>Partager</strong> (carré avec flèche ⬆️) puis <strong>Sur l'écran d'accueil</strong> pour l'utiliser en plein écran comme une vraie app !
+                </div>
+
+                <button type="button" id="btn-ob-finish" class="btn-primary">
+                    🚀 Lancer C1 Mastery Coach
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================
+         MODAL 2: VOICE & API SETTINGS
+         =================================================================== -->
+    <div id="settings-modal" class="modal-backdrop hidden">
+        <div class="modal-sheet stack">
+            <div class="row-between" style="border-bottom:1px solid var(--sky-100); padding-bottom:10px;">
+                <div>
+                    <h3 style="font-size:16px; font-weight:800;">⚙️ Voix du Prof & Clé API</h3>
+                    <p style="font-size:11px; color:var(--text-light);">Voix IA naturelle gratuite & voix masculines iOS</p>
+                </div>
+                <button type="button" id="btn-close-settings" class="btn-ghost">✕</button>
+            </div>
+
+            <!-- Voice Engine Switch -->
+            <div>
+                <div class="section-label">Moteur Vocal</div>
+                <div class="grid-2">
+                    <button type="button" id="set-eng-ai" class="pill-btn active" style="justify-content:center; padding:9px;">✨ Voix IA Gemini</button>
+                    <button type="button" id="set-eng-ios" class="pill-btn" style="justify-content:center; padding:9px;">📱 Voix iOS Hors-ligne</button>
+                </div>
+            </div>
+
+            <!-- Gemini AI Male Voice Picker -->
+            <div id="set-ai-voice-box">
+                <div class="section-label">Voix Masculine IA Gemini (Gratuite)</div>
+                <div class="grid-2" id="ai-voice-grid">
+                    <button type="button" class="pill-btn active" data-aivoice="Charon" style="justify-content:center; padding:8px;">🎙️ Charon (Posé)</button>
+                    <button type="button" class="pill-btn" data-aivoice="Fenrir" style="justify-content:center; padding:8px;">🎙️ Fenrir (Dynamique)</button>
+                    <button type="button" class="pill-btn" data-aivoice="Orus" style="justify-content:center; padding:8px;">🎙️ Orus (Ferme)</button>
+                    <button type="button" class="pill-btn" data-aivoice="Puck" style="justify-content:center; padding:8px;">🎙️ Puck (Chaleureux)</button>
+                </div>
+            </div>
+
+            <!-- Accent Switch -->
+            <div>
+                <div class="section-label">Accent (Micro & Voix iOS)</div>
+                <div class="grid-2">
+                    <button type="button" id="set-acc-uk" class="pill-btn active" style="justify-content:center; padding:9px;">🇬🇧 Britannique (UK)</button>
+                    <button type="button" id="set-acc-us" class="pill-btn" style="justify-content:center; padding:9px;">🇺🇸 Américain (US)</button>
+                </div>
+            </div>
+
+            <!-- iOS Voices List & Pitch -->
+            <div class="stack" style="gap:6px;">
+                <div class="section-label" style="margin:0;">Voix iOS / Navigateur (Secours Hors-ligne)</div>
+                <select id="ios-voice-select" class="input-field" style="padding:9px 10px; font-size:12px;"></select>
+                <div style="background:var(--sky-50); border:1px solid var(--sky-100); border-radius:12px; padding:9px 10px;">
+                    <div class="row-between" style="font-size:11px; font-weight:700; margin-bottom:4px;">
+                        <span>Timbre (grave / naturel)</span>
+                        <span id="set-pitch-val" style="color:var(--sky-700);">0.95</span>
+                    </div>
+                    <input type="range" id="set-pitch-slider" min="0.82" max="1.05" step="0.01" value="0.95" style="width:100%;">
+                    <p style="font-size:10px; color:var(--text-light); margin-top:4px; line-height:1.35;">
+                        💡 <strong>Astuce iPhone :</strong> Allez dans <em>Réglages &gt; Accessibilité &gt; Contenu énoncé &gt; Voix &gt; Anglais</em> et téléchargez gratuitement <strong>Daniel (Améliorée)</strong> ou <strong>Arthur (Premium)</strong>.
+                    </p>
+                </div>
+            </div>
+
+            <!-- API Key Field -->
+            <div class="stack" style="gap:6px; background:#F8FAFC; border:1px solid #E2E8F0; border-radius:14px; padding:10px;">
+                <div class="row-between">
+                    <span style="font-size:12px; font-weight:800;">🔑 Clé API Gemini</span>
+                    <span id="set-key-badge" class="badge badge-sky">Mode Local</span>
+                </div>
+                <div class="row">
+                    <input type="password" id="set-api-key" class="input-field" placeholder="AIzaSy..." style="background:#fff; padding:9px 10px; font-size:12px;">
+                    <button type="button" id="btn-save-key" class="pill-btn active" style="padding:9px 12px;">Enregistrer</button>
+                </div>
+                <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" style="font-size:11px; color:var(--sky-600); font-weight:700; text-decoration:none;">
+                    Obtenir une clé gratuite sur Google AI Studio ↗
+                </a>
+            </div>
+
+            <div class="grid-2">
+                <button type="button" id="btn-test-voice" class="btn-secondary">▶ Tester la voix</button>
+                <button type="button" id="btn-reopen-onboarding" class="btn-ghost">Relancer l'assistant</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================
+         MODAL 3: WHATSAPP SHARE & IPHONE HOME SCREEN INSTALL
+         =================================================================== -->
+    <div id="share-modal" class="modal-backdrop hidden">
+        <div class="modal-sheet stack">
+            <div class="row-between" style="border-bottom:1px solid var(--sky-100); padding-bottom:10px;">
+                <div>
+                    <h3 style="font-size:16px; font-weight:800;">📲 Partager & Installer sur iPhone</h3>
+                    <p style="font-size:11px; color:var(--text-light);">Envoyez l'app sur WhatsApp ou ajoutez-la à l'écran d'accueil</p>
+                </div>
+                <button type="button" id="btn-close-share" class="btn-ghost">✕</button>
+            </div>
+
+            <!-- WhatsApp Share Section -->
+            <div class="stack" style="background:#F0FDF4; border:1px solid #BBF7D0; border-radius:16px; padding:12px;">
+                <div style="font-size:13px; font-weight:800; color:#166534;">💬 Partager l'application sur WhatsApp</div>
+                <p id="share-url-note" style="font-size:11px; color:#15803D; line-height:1.4;">
+                    Le destinataire pourra l'ouvrir dans Safari, l'ajouter sur son écran d'accueil iPhone et renseigner sa propre clé API Gemini gratuite.
+                </p>
+                <button type="button" id="btn-share-whatsapp" class="btn-whatsapp">
+                    <span>💬</span> Partager sur WhatsApp
+                </button>
+                <button type="button" id="btn-share-native" class="btn-secondary hidden">
+                    📤 Partager le fichier / lien (iOS)
+                </button>
+            </div>
+
+            <!-- iPhone Home Screen Guide -->
+            <div id="pwa-install-box" class="stack" style="background:var(--sky-50); border:1px solid var(--sky-200); border-radius:16px; padding:12px;">
+                <div style="font-size:13px; font-weight:800; color:var(--sky-700);">📱 Mettre sur l'écran d'accueil iPhone</div>
+                <div id="pwa-installed-msg" class="hidden badge badge-green" style="justify-content:center; padding:8px;">
+                    ✅ Application déjà installée en mode plein écran !
+                </div>
+                <div id="pwa-steps-list" class="stack" style="gap:8px; font-size:12px; color:var(--text-dark);">
+                    <div class="row">
+                        <span class="badge badge-sky">1</span>
+                        <span>Ouvrez cette page dans <strong>Safari</strong> sur votre iPhone.</span>
+                    </div>
+                    <div class="row">
+                        <span class="badge badge-sky">2</span>
+                        <span>Touchez l'icône <strong>Partager</strong> (carré avec flèche ⬆️) en bas de Safari.</span>
+                    </div>
+                    <div class="row">
+                        <span class="badge badge-sky">3</span>
+                        <span>Faites défiler et touchez <strong>Sur l'écran d'accueil</strong> → <strong>Ajouter</strong>.</span>
+                    </div>
+                </div>
+            </div>
+
+            <button type="button" id="btn-share-relaunch-ob" class="btn-secondary">
+                ⚙️ Configurer ma Clé API & ma Voix
+            </button>
+        </div>
+    </div>
+
+    <!-- ===================================================================
+         APPLICATION JAVASCRIPT (ISOLATED SCOPE, ZERO DEPENDENCIES)
+         =================================================================== -->
+    <script>
+    (function () {
+        'use strict';
+
+        // =================================================================
+        // 1. PWA MANIFEST INJECTION (DATA URI)
+        // =================================================================
+        try {
+            const manifestObj = {
+                name: "C1 Mastery Coach",
+                short_name: "C1 Coach",
+                start_url: ".",
+                display: "standalone",
+                background_color: "#F0F9FF",
+                theme_color: "#0284C7",
+                icons: [{
+                    src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%230284C7'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23FFFFFF' font-family='Georgia,serif' font-weight='700' font-size='78'%3EC1%3C/text%3E%3C/svg%3E",
+                    sizes: "180x180",
+                    type: "image/svg+xml"
+                }]
+            };
+            const mLink = document.createElement('link');
+            mLink.rel = 'manifest';
+            mLink.href = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifestObj));
+            document.head.appendChild(mLink);
+        } catch (e) {}
+
+        // =================================================================
+        // 2. PRE-LOADED 30 C1/C2 LEXICON ITEMS (10 VERBS, 10 NOUNS, 10 ADJ)
+        // =================================================================
+        const INITIAL_LEXICON = [
+            // --- 10 VERBES ---
+            { id: "v1", term: "To mitigate", pos: "Verbe", ipa: "/tə ˈmɪt.ɪ.ɡeɪt/", frPrompt: "Atténuer / limiter les effets négatifs", defEn: "To make something harmful or severe less intense.", defFr: "Atténuer, réduire l'impact négatif (remplace 'reduce a problem').", example: "Daily speaking drills help mitigate fossilized grammatical errors.", b2Source: "We need to reduce the bad effects of these mistakes.", distractors: ["To exacerbate", "To squander", "To procrastinate"], status: "to_review", errorCount: 0, streak: 0 },
+            { id: "v2", term: "To substantiate", pos: "Verbe", ipa: "/tə səbˈstæn.ʃi.eɪt/", frPrompt: "Étayer / prouver par des faits concrets", defEn: "To provide solid evidence to prove the truth of an argument.", defFr: "Étayer, corroborer par des preuves (remplace 'prove').", example: "You must substantiate your thesis with concrete empirical evidence.", b2Source: "You have to prove your argument with real facts.", distractors: ["To fabricate", "To overlook", "To undermine"], status: "to_review", errorCount: 0, streak: 0 },
+            { id: "v3", term: "To grapple with", pos: "Verbe", ipa: "/tə ˈɡræp.əl wɪð/", frPrompt: "Se débattre avec / affronter une difficulté", defEn: "To struggle mentally with a difficult problem or concept.", defFr: "Se débattre avec, tenter de résoudre un problème complexe.", example: "Advanced learners often grapple with subtle nuances between synonyms.", b2Source: "Students often have trouble with subtle word differences.", distractors: ["To breeze through", "To comply with", "To gloss over"], status: "to_review", errorCount: 0, streak: 0 },
+            { id: "v4", term: "To foster", pos: "Verbe", ipa: "/tə ˈfɒs.tər/", frPrompt: "Favoriser / encourager le développement de", defEn: "To encourage or promote the development of something positive.", defFr: "Favoriser, stimuler, nourrir (remplace 'help develop').", example: "Immersive conversation fosters spontaneous fluency and confidence.", b2Source: "Daily speaking helps develop natural fluency.", distractors: ["To hinder", "To jeopardize", "To forsake"], status: "to_review", errorCount: 0, streak: 0 },
+            { id: "v5", term: "To scrutinize", pos: "Verbe", ipa: "/tə ˈskruː.tɪ.naɪz/", frPrompt: "Examiner à la loupe / analyser minutieusement", defEn: "To examine or inspect something closely and thoroughly.", defFr: "Scruter, examiner avec une attention extrême (remplace 'look closely at').", example: "An English teacher must scrutinize every grammatical detail.", b2Source: "A teacher must look very closely at every detail.", distractors: ["To skim", "To dismiss", "To improvise"], status: "to_review", errorCount: 0, streak: 0 },
+            { id: "v6", term: "To take issue with", pos: "Verbe", ipa: "/tə teɪk ˈɪʃ.uː wɪð/", frPrompt: "Contester / exprimer son désaccord avec", defEn: "To disagree strongly with a statement or point of view.", defFr: "Contester, remettre en question (remplace 'disagree with').", example: "I must take issue with the claim that grammar drills stifle creativity.", b2Source: "I strongly disagree with the idea that grammar is useless.", distractors: ["To concur with", "To abide by", "To indulge in"], status: "to_review", errorCount: 0, streak: 0 },
+            { id: "v7", term: "To undermine", pos: "Verbe", ipa: "/tə ˌʌn.dəˈmaɪn/", frPrompt: "Saper / affaiblir progressivement", defEn: "To lessen the effectiveness, power, or confidence of something.", defFr: "Saper, fragiliser, compromettre (remplace 'weaken').", example: "Constant self-doubt can seriously undermine your oral fluency.", b2Source: "Doubting yourself too much can weaken your confidence.", distractors: ["To bolster", "To endorse", "To uphold"], status: "to_review", errorCount: 0, streak: 0 },
+            { id: "v8", term: "To entail", pos: "Verbe", ipa: "/tə ɪnˈteɪl/", frPrompt: "Impliquer / entraîner nécessairement", defEn: "To involve something as a necessary or inevitable consequence.", defFr: "Impliquer, nécessiter (remplace 'involve' ou 'mean').", example: "Reaching C2 proficiency entails consistent exposure to authentic media.", b2Source: "Reaching C2 involves a lot of daily practice.", distractors: ["To evade", "To refute", "To relinquish"], status: "to_review", errorCount: 0, streak: 0 },
+            { id: "v9", term: "To bridge the gap", pos: "Verbe", ipa: "/tə brɪdʒ ðə ɡæp/", frPrompt: "Combler le fossé / réduire l'écart", defEn: "To connect two things or reduce the difference between them.", defFr: "Combler l'écart entre deux niveaux ou deux réalités.", example: "This routine will help you bridge the gap between B2 and C1.", b2Source: "This method helps reduce the difference between B2 and C1.", distractors: ["To widen the rift", "To miss the mark", "To cut corners"], status: "to_review", errorCount: 0, streak: 0 },
+            { id: "v10", term: "To articulate", pos: "Verbe", ipa: "/tə ɑːˈtɪk.jə.leɪt/", frPrompt: "Formuler clairement / exprimer avec précision", defEn: "To express an idea or feeling fluently and coherently.", defFr: "Formuler avec clarté et éloquence (remplace 'express clearly').", example: "She articulated her pedagogical vision with remarkable poise.", b2Source: "She expressed her ideas very clearly.", distractors: ["To mumble", "To obscure", "To distort"], status: "to_review", errorCount: 0, streak: 0 },
+
+            // --- 10 NOMS ---
+            { id: "n1", term: "A caveat", pos: "Nom", ipa: "/ə ˈkæv.i.æt/", frPrompt: "Un bémol / une réserve importante", defEn: "A warning or proviso of specific limitations.", defFr: "Un bémol, une mise en garde (très prisé à l'oral C1).", example: "I endorse this approach, with one major caveat regarding consistency.", b2Source: "I agree with this plan, with one important warning.", distractors: ["A breakthrough", "An asset", "A consensus"], status: "to_review", errorCount: 0, streak: 0 },
+            { id: "n2", term: "A setback", pos: "Nom", ipa: "/ə ˈset.bæk/", frPrompt: "Un revers / un contretemps", defEn: "A reversal or check in progress; an unexpected difficulty.", defFr: "Un revers, un obstacle imprévu (remplace 'a problem').", example: "Despite a temporary setback, she stayed determined to pass C2.", b2Source: "Despite a temporary problem, she stayed determined.", distractors: ["A milestone", "A windfall", "An incentive"], status: "to_review", errorCount: 0, streak: 0 },
+            { id: "n3", term: "An asset", pos: "Nom", ipa: "/ən ˈæs.et/", frPrompt: "Un atout majeur / une qualité précieuse", defEn: "A useful or valuable thing, person, or quality.", defFr: "Un atout, un avantage précieux (remplace 'a good quality').", example: "Mastering phonetics is an undeniable asset for an English teacher.", b2Source: "Good pronunciation is a big advantage for a teacher.", distractors: ["A liability", "A flaw", "A burden"], status: "to_review", errorCount: 0, streak: 0 },
+            { id: "n4", term: "A flaw", pos: "Nom", ipa: "/ə flɔː/", frPrompt: "Une faille / un défaut de raisonnement", defEn: "A mark, fault, or imperfection that mars an argument.", defFr: "Une faille, un défaut, une imperfection (remplace 'a weak point').", example: "There is a fundamental flaw in translating word-for-word from French.", b2Source: "There is a major weak point in word-for-word translation.", distractors: ["A perk", "A knack", "A remedy"], status: "to_review", errorCount: 0, streak: 0 },
+            { id: "n5", term: "A knack (for)", pos: "Nom", ipa: "/ə næk/", frPrompt: "Un don / une facilité naturelle pour", defEn: "An acquired or natural skill at performing a task effortlessly.", defFr: "Un don, le coup de main (très idiomatique).", example: "She has a remarkable knack for picking up British accents.", b2Source: "She has a natural talent for learning accents quickly.", distractors: ["A grudge", "A plight", "A snag"], status: "to_review", errorCount: 0, streak: 0 },
+            { id: "n6", term: "A predicament", pos: "Nom", ipa: "/ə prɪˈdɪk.ə.mənt/", frPrompt: "Une situation délicate / un embarras", defEn: "A difficult, unpleasant, or embarrassing situation.", defFr: "Une impasse, une situation épineuse (remplace 'a difficult situation').", example: "Forgetting the exact word mid-sentence is a classic predicament.", b2Source: "Forgetting a word during a speech is a difficult situation.", distractors: ["A relief", "A pastime", "A breakthrough"], status: "to_review", errorCount: 0, streak: 0 },
+            { id: "n7", term: "An oversight", pos: "Nom", ipa: "/ən ˈəʊ.və.saɪt/", frPrompt: "Un oubli / une erreur d'inattention", defEn: "An unintentional failure to notice or do something.", defFr: "Un oubli involontaire, une étourderie (registre pro C1).", example: "Omitting the third-person 's' was merely a minor oversight.", b2Source: "Forgetting that letter was just a small mistake.", distractors: ["A triumph", "A blueprint", "A prerequisite"], status: "to_review", errorCount: 0, streak: 0 },
+            { id: "n8", term: "A prerequisite", pos: "Nom", ipa: "/ə ˌpriːˈrek.wɪ.zɪt/", frPrompt: "Un prérequis / une condition indispensable", defEn: "A thing required as a prior condition for something else.", defFr: "Un prérequis, une condition sine qua non.", example: "Active listening is a prerequisite for authentic pronunciation.", b2Source: "Listening carefully is a necessary condition for speaking well.", distractors: ["An aftermath", "A bystander", "A drawback"], status: "to_review", errorCount: 0, streak: 0 },
+            { id: "n9", term: "A nuance", pos: "Nom", ipa: "/ə ˈnjuː.ɑːns/", frPrompt: "Une nuance subtile de sens", defEn: "A subtle difference in meaning, expression, or sound.", defFr: "Une nuance fine, essentielle au niveau C1/Professeur.", example: "A skilled teacher explains the subtle nuances between 'few' and 'a few'.", b2Source: "A good teacher explains small differences in meaning.", distractors: ["A cliché", "A blunder", "A deadlock"], status: "to_review", errorCount: 0, streak: 0 },
+            { id: "n10", term: "A milestone", pos: "Nom", ipa: "/ə ˈmaɪl.stəʊn/", frPrompt: "Une étape clé / un jalon majeur", defEn: "A significant stage or event in the development of something.", defFr: "Une étape décisive, un cap franchi.", example: "Reaching C1 fluency is a major milestone in your career.", b2Source: "Reaching C1 is a very important step in your career.", distractors: ["A bottleneck", "A loophole", "A setback"], status: "to_review", errorCount: 0, streak: 0 },
+
+            // --- 10 ADJECTIFS ---
+            { id: "a1", term: "Paramount", pos: "Adjectif", ipa: "/ˈpær.ə.maʊnt/", frPrompt: "Primordial / d'une importance capitale", defEn: "More important than anything else; supreme.", defFr: "Primordial, capital (remplace 'very important').", example: "Phonological clarity is of paramount importance in the classroom.", b2Source: "Clear pronunciation is very important in class.", distractors: ["Trivial", "Negligible", "Obsolete"], status: "to_review", errorCount: 0, streak: 0 },
+            { id: "a2", term: "Ubiquitous", pos: "Adjectif", ipa: "/juːˈbɪk.wɪ.təs/", frPrompt: "Omniprésent / présent partout", defEn: "Present, appearing, or found everywhere.", defFr: "Omniprésent (remplace le basique 'everywhere').", example: "English idioms have become ubiquitous across digital media.", b2Source: "English idioms can be found everywhere online.", distractors: ["Scarce", "Elusive", "Sporadic"], status: "to_review", errorCount: 0, streak: 0 },
+            { id: "a3", term: "Detrimental", pos: "Adjectif", ipa: "/ˌdet.rɪˈmen.təl/", frPrompt: "Néfaste / préjudiciable", defEn: "Tending to cause harm or damage.", defFr: "Néfaste, nuisible (remplace 'very bad for').", example: "Relying solely on subtitles can be detrimental to listening skills.", b2Source: "Always reading subtitles is very bad for listening.", distractors: ["Beneficial", "Conducive", "Wholesome"], status: "to_review", errorCount: 0, streak: 0 },
+            { id: "a4", term: "Compelling", pos: "Adjectif", ipa: "/kəmˈpel.ɪŋ/", frPrompt: "Convaincant / captivant / irréfutable", defEn: "Evoking interest or admiration in a powerfully irresistible way.", defFr: "Convaincant, percutant (remplace 'very convincing').", example: "She put forward a remarkably compelling argument during the debate.", b2Source: "She gave a very convincing and interesting argument.", distractors: ["Mundane", "Far-fetched", "Ambiguous"], status: "to_review", errorCount: 0, streak: 0 },
+            { id: "a5", term: "Meticulous", pos: "Adjectif", ipa: "/məˈtɪk.jə.ləs/", frPrompt: "Méticuleux / extrêmement rigoureux", defEn: "Showing great attention to detail; very careful and precise.", defFr: "Méticuleux, scrupuleux (remplace 'very careful').", example: "Becoming a professor requires meticulous preparation.", b2Source: "Becoming a professor requires very careful preparation.", distractors: ["Sloppy", "Reckless", "Haphazard"], status: "to_review", errorCount: 0, streak: 0 },
+            { id: "a6", term: "Daunting", pos: "Adjectif", ipa: "/ˈdɔːn.tɪŋ/", frPrompt: "Intimidant / ardu par son ampleur", defEn: "Seeming difficult to deal with in anticipation; intimidating.", defFr: "Intimidant, impressionnant (remplace 'scary' ou 'very hard').", example: "Bridging the gap from B2 to C1 may seem daunting at first.", b2Source: "Going from B2 to C1 can seem very hard at first.", distractors: ["Effortless", "Soothing", "Straightforward"], status: "to_review", errorCount: 0, streak: 0 },
+            { id: "a7", term: "Pivotal", pos: "Adjectif", ipa: "/ˈpɪv.ə.təl/", frPrompt: "Décisif / central / charnière", defEn: "Of crucial importance in relation to the development of something.", defFr: "Décisif, fondamental (remplace 'key' ou 'central').", example: "Feedback plays a pivotal role in overcoming language plateaus.", b2Source: "Feedback plays a very important role in learning.", distractors: ["Peripheral", "Redundant", "Superficial"], status: "to_review", errorCount: 0, streak: 0 },
+            { id: "a8", term: "Pragmatic", pos: "Adjectif", ipa: "/præɡˈmæt.ɪk/", frPrompt: "Pragmatique / réaliste et concret", defEn: "Dealing with things sensibly and realistically.", defFr: "Pragmatique, tourné vers l'efficacité concrète.", example: "We need a pragmatic strategy to practice English every morning.", b2Source: "We need a practical and realistic plan.", distractors: ["Dogmatic", "Erratic", "Whimsical"], status: "to_review", errorCount: 0, streak: 0 },
+            { id: "a9", term: "Eloquent", pos: "Adjectif", ipa: "/ˈel.ə.kwənt/", frPrompt: "Éloquent / qui s'exprime avec aisance", defEn: "Fluent or persuasive in speaking or writing.", defFr: "Éloquent, persuasif, au discours fluide.", example: "Her eloquent delivery captivated the entire examination panel.", b2Source: "Her fluent speaking impressed the jury.", distractors: ["Incoherent", "Taciturn", "Blunt"], status: "to_review", errorCount: 0, streak: 0 },
+            { id: "a10", term: "Feasible", pos: "Adjectif", ipa: "/ˈfiː.zə.bəl/", frPrompt: "Réalisable / faisable en pratique", defEn: "Possible to do easily or conveniently.", defFr: "Faisable, réalisable (remplace 'possible to do').", example: "Practicing for fifteen minutes a day is entirely feasible.", b2Source: "Practicing fifteen minutes a day is totally possible.", distractors: ["Unviable", "Implausible", "Futile"], status: "to_review", errorCount: 0, streak: 0 }
+        ];
+
+        // =================================================================
+        // 3. 4 BUILT-IN C1/C2 COURSES
+        // =================================================================
+        const PRESET_COURSES = [
+            {
+                badge: "Cours 1 • Anti-Frenglish",
+                title: "Éradiquer les Pièges du Frenglish (Niveau B2 → C1)",
+                ruleFr: "Un professeur d'anglais se distingue par l'absence de calques du français. Bannissez 'I am agree' (verbe 'to agree'), 'according to me' (utilisez 'to my mind'), 'discuss about' (transitif direct), et les faux-amis comme 'actually' (en fait) vs 'currently' (actuellement).",
+                examples: [
+                    { b2: "According to me, we should discuss about this issue.", c1: "To my mind, we ought to address this pressing issue.", note: "'Discuss' n'a pas de préposition ; 'To my mind' remplace 'according to me'." },
+                    { b2: "I work here since five years and I am agree.", c1: "I have been working here for five years, and I wholeheartedly agree.", note: "Present Perfect Continuous + 'for' (durée) + verbe 'agree' sans 'be'." },
+                    { b2: "Eventually, I will come if I have the time.", c1: "Conceivably, I might drop by, time permitting.", note: "'Eventually' = finalement. Pour 'éventuellement', utilisez 'conceivably'." }
+                ],
+                challengeFr: "Reformulez à l'oral en C1 : « Selon moi, nous devons aborder ce problème qui dure depuis deux ans. »",
+                starterEn: "To my mind, we really ought to address..."
+            },
+            {
+                badge: "Cours 2 • Verbes Puissants C1/C2",
+                title: "Remplacer les Verbes Génériques par des Verbes Précis",
+                ruleFr: "Au niveau B2, on abuse de 'make', 'get', 'reduce', 'prove' ou 'show'. Au niveau C1/Professeur, employez des verbes à haute précision sémantique : 'mitigate', 'substantiate', 'foster', 'scrutinize', 'undermine' ou 'entail'.",
+                examples: [
+                    { b2: "We must reduce the bad effects of this failure.", c1: "We must mitigate the detrimental impact of this setback.", note: "'Mitigate' + 'setback' élève immédiatement le registre." },
+                    { b2: "You need to prove your opinion with facts.", c1: "You ought to substantiate your stance with empirical evidence.", note: "'Substantiate your stance' = étayer sa position." },
+                    { b2: "Doubt can weaken your confidence when speaking.", c1: "Self-doubt can seriously undermine your oral fluency.", note: "'Undermine' = saper / fragiliser." }
+                ],
+                challengeFr: "Expliquez à l'oral qu'un professeur doit examiner minutieusement ('scrutinize') les copies pour repérer les failles ('flaws').",
+                starterEn: "An effective teacher must scrutinize essays in order to..."
+            },
+            {
+                badge: "Cours 3 • Adjectifs de Précision",
+                title: "Bannir « Very + Adjectif » grâce au Lexique C1",
+                ruleFr: "En anglais soutenu, 'very important', 'very bad', 'very careful' ou 'very hard' trahissent un niveau B2. Remplacez-les par un seul adjectif expressif : 'paramount', 'detrimental', 'meticulous', 'daunting', 'compelling' ou 'pivotal'.",
+                examples: [
+                    { b2: "Pronunciation is very important for a teacher.", c1: "Phonological accuracy is of paramount importance for a teacher.", note: "'Of paramount importance' est une collocation clé du C1." },
+                    { b2: "She gave a very convincing speech yesterday.", c1: "She delivered a remarkably compelling speech yesterday.", note: "'Deliver a compelling speech' = prononcer un discours captivant." },
+                    { b2: "Reaching C1 seems very hard, so be very careful.", c1: "Reaching C1 may seem daunting, which calls for meticulous practice.", note: "'Daunting' (ardu/intimidant) + 'meticulous' (rigoureux)." }
+                ],
+                challengeFr: "Dites à l'oral que passer de B2 à C1 peut sembler intimidant ('daunting'), mais qu'une pratique rigoureuse ('meticulous') est décisive ('pivotal').",
+                starterEn: "Bridging the gap from B2 to C1 may seem daunting, yet..."
+            },
+            {
+                badge: "Cours 4 • Connecteurs & Structuration",
+                title: "Articuler un Discours Fluide comme un Professeur",
+                ruleFr: "Remplacez 'but', 'so', 'also' et 'even though' par des marqueurs de cohésion C1/C2 : 'Albeit' (bien que + adj/nom), 'Notwithstanding' (nonobstant), 'By and large' (dans l'ensemble), 'That being said' (cela dit) et 'Consequently'.",
+                examples: [
+                    { b2: "The method is effective, even though it is demanding.", c1: "The method is remarkably effective, albeit demanding.", note: "'Albeit' s'utilise directement devant un adjectif ou un groupe nominal." },
+                    { b2: "In general, I think immersion works best.", c1: "By and large, immersion yields the most lasting results.", note: "'By and large' + 'yield results' = collocation C1 naturelle." },
+                    { b2: "It is hard, but it is still possible to do.", c1: "Notwithstanding the initial hurdle, it remains entirely feasible.", note: "'Notwithstanding' remplace avantageusement 'despite'." }
+                ],
+                challengeFr: "Exprimez à l'oral une idée nuancée en utilisant 'By and large' et 'albeit'.",
+                starterEn: "By and large, learning a language is rewarding, albeit..."
+            }
+        ];
+
+        const DEFAULT_CATEGORIES = {
+            "Frenglish & Calques": { count: 1, desc: "Calques du français ('I am agree', 'according to me', prépositions)." },
+            "Verbes & Phrasal Verbs C1": { count: 1, desc: "Verbes précis (mitigate, foster, substantiate, grapple with)." },
+            "Noms & Adjectifs Nuancés": { count: 1, desc: "Vocabulaire soutenu (caveat, setback, paramount, meticulous)." },
+            "Temps & Modaux": { count: 1, desc: "Present Perfect Continuous, modaux passés et conditionnels." },
+            "Connecteurs & Cohésion": { count: 1, desc: "Structuration C1 (Albeit, Notwithstanding, By and large)." }
+        };
+
+        const INITIAL_GREETING = {
+            role: "coach",
+            coachReply: "Hello there! Welcome to C1 Mastery Coach. Feel free to speak or write about any topic on your mind today—I will reply naturally, keep the conversation flowing, and quietly log any C1 upgrades for you. What would you like to talk about?",
+            score: null,
+            cefrEstimate: "B2 → C1",
+            corrections: [],
+            detectedCategory: "Noms & Adjectifs Nuancés",
+            frenchTip: "Parlez au micro ou écrivez en anglais : le professeur répond automatiquement à voix haute."
+        };
+
+        // =================================================================
+        // 4. STATE & LOCALSTORAGE
+        // =================================================================
+        const STORAGE_KEY = 'c1_mastery_pwa_v1';
+        const API_KEY_STORAGE = 'c1_mastery_gemini_key';
+
+        let state = loadState();
+        let currentTab = 'coach';
+        let quizMode = 'how_to_say';
+        let quizPos = 'all';
+        let currentQuizItem = null;
+        let currentQuizOptions = [];
+        let quizAnswered = false;
+        let lexStatusFilter = 'all';
+        let lexPosFilter = 'all';
+        let lastCoachText = INITIAL_GREETING.coachReply;
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (!parsed.lexicon || parsed.lexicon.length < 10) {
+                        parsed.lexicon = JSON.parse(JSON.stringify(INITIAL_LEXICON));
+                    }
+                    if (!parsed.categories) parsed.categories = JSON.parse(JSON.stringify(DEFAULT_CATEGORIES));
+                    if (!parsed.chatMessages || !parsed.chatMessages.length) parsed.chatMessages = [INITIAL_GREETING];
+                    return parsed;
+                }
+            } catch (e) {}
+            return {
+                onboarded: false,
+                accent: 'en-GB',
+                voiceEngine: 'ai', // 'ai' (Gemini TTS) or 'ios' (Web Speech)
+                aiVoiceName: 'Charon',
+                iosVoiceName: '',
+                pitch: 0.95,
+                rate: 0.96,
+                autoSpeak: true,
+                orientation: 'free_flow',
+                totalTurns: 0,
+                quizStreak: 0,
+                scoresHistory: [],
+                categories: JSON.parse(JSON.stringify(DEFAULT_CATEGORIES)),
+                recentErrors: [
+                    { date: new Date().toLocaleDateString('fr-FR'), original: "I work here since 3 years", correction: "I have been working here for 3 years", rule: "Present Perfect Continuous + 'for' pour une durée." }
+                ],
+                lexicon: JSON.parse(JSON.stringify(INITIAL_LEXICON)),
+                chatMessages: [INITIAL_GREETING]
+            };
+        }
+
+        function saveState() {
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+        }
+
+        function getApiKey() {
+            try { return (localStorage.getItem(API_KEY_STORAGE) || '').trim(); } catch (e) { return ''; }
+        }
+
+        function setApiKey(val) {
+            try {
+                const clean = (val || '').trim();
+                if (clean) localStorage.setItem(API_KEY_STORAGE, clean);
+                else localStorage.removeItem(API_KEY_STORAGE);
+            } catch (e) {}
+        }
+
+        // =================================================================
+        // 5. TOAST & UTILITIES
+        // =================================================================
+        let toastTimer = null;
+        function showToast(msg) {
+            const el = document.getElementById('toast');
+            if (!el) return;
+            el.textContent = msg;
+            el.classList.add('show');
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.remove('show'), 3200);
+        }
+
+        function escapeHTML(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function shuffle(arr) {
+            const c = [...arr];
+            for (let i = c.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [c[i], c[j]] = [c[j], c[i]];
+            }
+            return c;
+        }
+
+        function getTopWeakness() {
+            let best = "Frenglish & Calques";
+            let max = -1;
+            Object.entries(state.categories).forEach(([k, v]) => {
+                if (v.count > max) { max = v.count; best = k; }
+            });
+            return best;
+        }
+
+        // =================================================================
+        // 6. DUAL FREE NATURAL VOICE ENGINE (GEMINI TTS + iOS MALE VOICES)
+        // =================================================================
+        let audioCtx = null;
+        let audioUnlocked = false;
+        let activeAudioEl = null;
+        let isSpeaking = false;
+        let iosVoices = [];
+
+        const MALE_VOICE_KEYWORDS = [
+            'Daniel', 'Arthur', 'Oliver', 'Jamie', 'Malcolm',
+            'Aaron', 'Alex', 'Nathan', 'Evan', 'Google UK English Male',
+            'Nicky', 'Tom', 'Matthew', 'Ryan', 'Guy', 'Microsoft George', 'Male'
+        ];
+
+        function unlockAudioGlobal() {
+            if (audioUnlocked) return;
+            try {
+                const AC = window.AudioContext || window.webkitAudioContext;
+                if (AC && !audioCtx) {
+                    audioCtx = new AC();
+                }
+                if (audioCtx && audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+                if ('speechSynthesis' in window) {
+                    const u = new SpeechSynthesisUtterance('');
+                    u.volume = 0;
+                    window.speechSynthesis.speak(u);
+                }
+                audioUnlocked = true;
+            } catch (e) {}
+        }
+
+        // Silent unlock on first user interaction anywhere on iOS
+        document.addEventListener('touchstart', unlockAudioGlobal, { once: true, passive: true });
+        document.addEventListener('click', unlockAudioGlobal, { once: true });
+
+        function loadIOSVoices() {
+            if (!('speechSynthesis' in window)) return;
+            iosVoices = window.speechSynthesis.getVoices() || [];
+            populateIOSVoiceSelect();
+            updateHeaderVoiceSubtitle();
+        }
+
+        function getBestIOSMaleVoice() {
+            if (!iosVoices.length && 'speechSynthesis' in window) {
+                iosVoices = window.speechSynthesis.getVoices() || [];
+            }
+            if (!iosVoices.length) return null;
+
+            if (state.iosVoiceName) {
+                const exact = iosVoices.find(v => v.name === state.iosVoiceName);
+                if (exact) return exact;
+            }
+
+            const targetLang = state.accent.toLowerCase();
+            // Score voices: Premium/Enhanced + Male keyword + Matching accent
+            const enVoices = iosVoices.filter(v => v.lang.toLowerCase().startsWith('en'));
+            if (!enVoices.length) return iosVoices[0];
+
+            const scored = enVoices.map(v => {
+                let s = 0;
+                const nameLow = v.name.toLowerCase();
+                const langLow = v.lang.replace('_', '-').toLowerCase();
+                if (langLow.startsWith(targetLang)) s += 20;
+                if (MALE_VOICE_KEYWORDS.some(k => nameLow.includes(k.toLowerCase()))) s += 30;
+                if (nameLow.includes('premium') || nameLow.includes('enhanced') || nameLow.includes('siri') || nameLow.includes('natural')) s += 25;
+                return { v, s };
+            }).sort((a, b) => b.s - a.s);
+
+            return scored[0].v;
+        }
+
+        function populateIOSVoiceSelect() {
+            const sel = document.getElementById('ios-voice-select');
+            if (!sel) return;
+            const enVoices = iosVoices.filter(v => v.lang.toLowerCase().startsWith('en'));
+            if (!enVoices.length) {
+                sel.innerHTML = `<option value="">Voix système par défaut (${state.accent})</option>`;
+                return;
+            }
+            const best = getBestIOSMaleVoice();
+            sel.innerHTML = `<option value="">Auto (Meilleure voix homme ${state.accent === 'en-GB' ? 'UK' : 'US'})</option>` +
+                enVoices.map(v => {
+                    const selected = state.iosVoiceName === v.name ? 'selected' : '';
+                    const tag = MALE_VOICE_KEYWORDS.some(k => v.name.toLowerCase().includes(k.toLowerCase())) ? ' [Homme]' : '';
+                    return `<option value="${escapeHTML(v.name)}" ${selected}>${escapeHTML(v.name)} (${v.lang})${tag}</option>`;
+                }).join('');
+        }
+
+        function updateHeaderVoiceSubtitle() {
+            const sub = document.getElementById('header-voice-sub');
+            if (!sub) return;
+            const acc = state.accent === 'en-GB' ? 'UK 🇬🇧' : 'US 🇺🇸';
+            if (state.voiceEngine === 'ai' && getApiKey()) {
+                sub.textContent = `Voix IA : ${state.aiVoiceName} (${acc})`;
+            } else {
+                const v = getBestIOSMaleVoice();
+                const shortName = v ? v.name.replace(/\(.*?\)/g, '').trim() : 'Prof';
+                sub.textContent = `Voix : ${shortName} (${acc})`;
+            }
+        }
+
+        function setSpeakingUI(active) {
+            isSpeaking = active;
+            const ind = document.getElementById('speaking-indicator');
+            const btn = document.getElementById('btn-stop-replay');
+            const icon = document.getElementById('stop-replay-icon');
+            const txt = document.getElementById('stop-replay-text');
+
+            if (ind) ind.classList.toggle('hidden', !active);
+            if (btn && icon && txt) {
+                if (active) {
+                    btn.className = 'pill-btn danger';
+                    icon.textContent = '⏹';
+                    txt.textContent = 'Stop';
+                } else {
+                    btn.className = 'pill-btn';
+                    icon.textContent = '↺';
+                    txt.textContent = 'Répéter';
+                }
+            }
+        }
+
+        function stopAllAudio() {
+            if (activeAudioEl) {
+                try {
+                    activeAudioEl.pause();
+                    activeAudioEl.currentTime = 0;
+                } catch (e) {}
+                activeAudioEl = null;
+            }
+            if ('speechSynthesis' in window) {
+                try { window.speechSynthesis.cancel(); } catch (e) {}
+            }
+            setSpeakingUI(false);
+        }
+
+        // Convert Base64 PCM16 (24kHz mono) from Gemini TTS to playable WAV Blob
+        function pcmBase64ToWavUrl(base64Str, sampleRate = 24000) {
+            const binary = atob(base64Str);
+            const pcmLen = binary.length;
+            const buffer = new ArrayBuffer(44 + pcmLen);
+            const view = new DataView(buffer);
+
+            function writeStr(offset, str) {
+                for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
+            }
+
+            writeStr(0, 'RIFF');
+            view.setUint32(4, 36 + pcmLen, true);
+            writeStr(8, 'WAVE');
+            writeStr(12, 'fmt ');
+            view.setUint32(16, 16, true);
+            view.setUint16(20, 1, true); // PCM
+            view.setUint16(22, 1, true); // Mono
+            view.setUint32(24, sampleRate, true);
+            view.setUint32(28, sampleRate * 2, true);
+            view.setUint16(32, 2, true);
+            view.setUint16(34, 16, true);
+            writeStr(36, 'data');
+            view.setUint32(40, pcmLen, true);
+
+            const bytes = new Uint8Array(buffer, 44);
+            for (let i = 0; i < pcmLen; i++) bytes[i] = binary.charCodeAt(i);
+
+            const blob = new Blob([buffer], { type: 'audio/wav' });
+            return URL.createObjectURL(blob);
+        }
+
+        function speakWithIOS(text) {
+            if (!('speechSynthesis' in window)) return;
+            try {
+                window.speechSynthesis.cancel();
+                const u = new SpeechSynthesisUtterance(text);
+                const voice = getBestIOSMaleVoice();
+                if (voice) {
+                    u.voice = voice;
+                    u.lang = voice.lang;
+                } else {
+                    u.lang = state.accent;
+                }
+                u.pitch = state.pitch || 0.95;
+                u.rate = state.rate || 0.96;
+                u.onstart = () => setSpeakingUI(true);
+                u.onend = () => setSpeakingUI(false);
+                u.onerror = () => setSpeakingUI(false);
+                window.speechSynthesis.speak(u);
+            } catch (e) {
+                setSpeakingUI(false);
+            }
+        }
+
+        async function speakWithGeminiTTS(text) {
+            const key = getApiKey();
+            if (!key) throw new Error('No API key');
+
+            const stylePrefix = state.accent === 'en-GB'
+                ? 'Speak naturally in a warm, refined British English accent like a professor: '
+                : 'Speak naturally in a warm, refined American English accent like a professor: ';
+
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${encodeURIComponent(key)}`;
+            const payload = {
+                contents: [{ parts: [{ text: stylePrefix + text }] }],
+                generationConfig: {
+                    responseModalities: ["AUDIO"],
+                    speechConfig: {
+                        voiceConfig: {
+                            prebuiltVoiceConfig: { voiceName: state.aiVoiceName || "Charon" }
+                        }
+                    }
+                }
+            };
+
+            const res = await fetch(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+
+            if (!res.ok) throw new Error('TTS HTTP ' + res.status);
+            const data = await res.json();
+            const part = data?.candidates?.[0]?.content?.parts?.find(p => p.inlineData?.data);
+            if (!part) throw new Error('No audio data');
+
+            const mime = part.inlineData.mimeType || '';
+            const rateMatch = mime.match(/rate=(\d+)/);
+            const sampleRate = rateMatch ? parseInt(rateMatch[1], 10) : 24000;
+            const wavUrl = pcmBase64ToWavUrl(part.inlineData.data, sampleRate);
+
+            const audio = new Audio(wavUrl);
+            activeAudioEl = audio;
+            audio.onplay = () => setSpeakingUI(true);
+            audio.onended = () => {
+                URL.revokeObjectURL(wavUrl);
+                activeAudioEl = null;
+                setSpeakingUI(false);
+            };
+            audio.onerror = () => {
+                URL.revokeObjectURL(wavUrl);
+                activeAudioEl = null;
+                setSpeakingUI(false);
+                speakWithIOS(text);
+            };
+            await audio.play();
+        }
+
+        async function speakText(text, force = false) {
+            if (!text) return;
+            if (!force && !state.autoSpeak) return;
+            stopAllAudio();
+
+            if (state.voiceEngine === 'ai' && getApiKey()) {
+                setSpeakingUI(true);
+                try {
+                    await speakWithGeminiTTS(text);
+                    return;
+                } catch (err) {
+                    // Instant silent fallback to iOS male voice
+                    setSpeakingUI(false);
+                }
+            }
+            speakWithIOS(text);
+        }
+
+        if ('speechSynthesis' in window) {
+            loadIOSVoices();
+            window.speechSynthesis.onvoiceschanged = loadIOSVoices;
+        }
+
+        // =================================================================
+        // 7. RELIABLE iPHONE MICROPHONE (150ms iOS UNLOCK DELAY)
+        // =================================================================
+        let recognition = null;
+        let isListening = false;
+        let micTarget = 'coach';
+        let micStartTimer = null;
+        let finalTranscript = '';
+
+        function resetMicUI() {
+            isListening = false;
+            document.getElementById('mic-ring')?.classList.add('hidden');
+            document.getElementById('btn-mic-coach')?.classList.remove('recording');
+            const lbl = document.getElementById('mic-label');
+            if (lbl) lbl.textContent = 'Appuyer pour parler au professeur';
+            document.getElementById('live-transcript-box')?.classList.add('hidden');
+
+            const qMic = document.getElementById('btn-quiz-mic');
+            if (qMic) {
+                qMic.className = 'pill-btn active';
+                qMic.textContent = '🎤 Oral';
+            }
+        }
+
+        function stopMicAndProcess() {
+            if (micStartTimer) { clearTimeout(micStartTimer); micStartTimer = null; }
+            const captured = micTarget === 'coach'
+                ? (document.getElementById('live-transcript-text')?.textContent || '').trim()
+                : (document.getElementById('quiz-text-input')?.value || '').trim();
+
+            isListening = false;
+            if (recognition) {
+                try { recognition.stop(); } catch (e) {}
+            }
+            resetMicUI();
+
+            if (captured && captured !== 'Parlez en anglais maintenant...') {
+                if (micTarget === 'coach') sendUserMessage(captured);
+                else submitQuizFreeAnswer();
+            }
+        }
+
+        function toggleMicrophone(target = 'coach') {
+            unlockAudioGlobal();
+            stopAllAudio();
+            closeAllModals();
+
+            if (isListening) {
+                stopMicAndProcess();
+                return;
+            }
+
+            if (micStartTimer) { clearTimeout(micStartTimer); micStartTimer = null; }
+            if (recognition) {
+                try { recognition.abort(); } catch (e) {}
+                recognition = null;
+            }
+
+            const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SpeechRec) {
+                document.getElementById('mic-error-box')?.classList.remove('hidden');
+                showToast('Micro non supporté ici : utilisez le champ texte.');
+                return;
+            }
+
+            micTarget = target;
+            finalTranscript = '';
+
+            const rec = new SpeechRec();
+            rec.continuous = true;
+            rec.interimResults = true;
+            rec.lang = state.accent;
+
+            rec.onstart = () => {
+                isListening = true;
+                document.getElementById('mic-error-box')?.classList.add('hidden');
+                if (micTarget === 'coach') {
+                    document.getElementById('mic-ring')?.classList.remove('hidden');
+                    document.getElementById('btn-mic-coach')?.classList.add('recording');
+                    document.getElementById('mic-label').textContent = 'Je vous écoute... Appuyez pour envoyer';
+                    document.getElementById('live-transcript-box')?.classList.remove('hidden');
+                    document.getElementById('live-transcript-text').textContent = 'Parlez en anglais maintenant...';
+                } else if (micTarget === 'quiz') {
+                    const qMic = document.getElementById('btn-quiz-mic');
+                    if (qMic) {
+                        qMic.className = 'pill-btn danger';
+                        qMic.textContent = '⏹ Stop';
+                    }
+                }
+            };
+
+            rec.onresult = (ev) => {
+                let interim = '';
+                for (let i = ev.resultIndex; i < ev.results.length; i++) {
+                    if (ev.results[i].isFinal) finalTranscript += ev.results[i][0].transcript + ' ';
+                    else interim += ev.results[i][0].transcript;
+                }
+                const text = (finalTranscript + interim).trim();
+                if (text) {
+                    if (micTarget === 'coach') {
+                        document.getElementById('live-transcript-text').textContent = text;
+                    } else {
+                        const inp = document.getElementById('quiz-text-input');
+                        if (inp) inp.value = text;
+                    }
+                }
+            };
+
+            rec.onerror = (ev) => {
+                const code = ev.error || 'unknown';
+                resetMicUI();
+                if (code === 'not-allowed' || code === 'service-not-allowed') {
+                    document.getElementById('mic-error-box')?.classList.remove('hidden');
+                    showToast('Accès micro refusé : utilisez le champ texte.');
+                } else if (code === 'no-speech') {
+                    showToast('Aucune voix détectée. Réessayez.');
+                }
+            };
+
+            rec.onend = () => {
+                if (isListening) stopMicAndProcess();
+            };
+
+            recognition = rec;
+            if (micTarget === 'coach') {
+                document.getElementById('mic-label').textContent = 'Ouverture du micro...';
+            }
+
+            // 150ms delay to let iOS release hardware audio channel cleanly
+            micStartTimer = setTimeout(() => {
+                try {
+                    recognition.start();
+                } catch (e) {
+                    resetMicUI();
+                    document.getElementById('mic-error-box')?.classList.remove('hidden');
+                }
+            }, 150);
+        }
+
+        // =================================================================
+        // 8. GEMINI API CLIENT + SMART LOCAL FALLBACK
+        // =================================================================
+        async function callGeminiJSON(promptText, systemInstruction, schema) {
+            const key = getApiKey();
+            if (!key) throw new Error('NO_KEY');
+
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`;
+            const payload = {
+                contents: [{ role: 'user', parts: [{ text: promptText }] }],
+                generationConfig: {
+                    responseMimeType: 'application/json',
+                    responseSchema: schema
+                }
+            };
+            if (systemInstruction) {
+                payload.systemInstruction = { parts: [{ text: systemInstruction }] };
+            }
+
+            const res = await fetch(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+
+            if (!res.ok) throw new Error('HTTP_' + res.status);
+            const data = await res.json();
+            const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+            if (!txt) throw new Error('EMPTY');
+            return JSON.parse(txt);
+        }
+
+        function localAnalyze(userText) {
+            const corrections = [];
+            let score = 82;
+            let cat = 'Noms & Adjectifs Nuancés';
+
+            const checks = [
+                { re: /\bi\s+am\s+agree\b/i, alt: 'I wholeheartedly agree', exp: "Le verbe 'to agree' ne prend jamais l'auxiliaire 'be'.", c: 'Frenglish & Calques' },
+                { re: /\baccording\s+to\s+me\b/i, alt: 'To my mind / In my view', exp: "Calque du français : utilisez 'To my mind' pour votre avis.", c: 'Frenglish & Calques' },
+                { re: /\bdiscuss\s+about\b/i, alt: 'discuss / address', exp: "'Discuss' est transitif direct (pas de 'about').", c: 'Frenglish & Calques' },
+                { re: /\bsince\s+(\d+|a\s+few|many|several)\s+(year|month|week|day)/i, alt: 'for + durée (avec Present Perfect)', exp: "'Since' = point de départ ; 'for' = durée.", c: 'Temps & Modaux' },
+                { re: /\bvery\s+important\b/i, alt: 'of paramount importance', exp: "En C1, remplacez 'very important' par 'paramount'.", c: 'Noms & Adjectifs Nuancés' },
+                { re: /\bvery\s+difficult\b/i, alt: 'daunting / arduous', exp: "Préférez 'daunting' à 'very difficult'.", c: 'Noms & Adjectifs Nuancés' },
+                { re: /\bvery\s+bad\b/i, alt: 'detrimental', exp: "Préférez 'detrimental' à 'very bad'.", c: 'Noms & Adjectifs Nuancés' }
+            ];
+
+            checks.forEach(ch => {
+                const m = userText.match(ch.re);
+                if (m) {
+                    corrections.push({ original: m[0], c1Alternative: ch.alt, explanationFr: ch.exp });
+                    cat = ch.c;
+                    score -= 7;
+                }
+            });
+
+            const words = userText.trim().split(/\s+/).length;
+            if (words >= 12) score = Math.min(95, score + 6);
+            if (words < 5) score = Math.max(68, score - 6);
+
+            const replies = {
+                free_flow: [
+                    "That is a compelling perspective! How would you substantiate that viewpoint if someone took issue with it?",
+                    "I see where you're coming from. What do you consider to be the main caveat in that situation?"
+                ],
+                debate: [
+                    "A thought-provoking point, albeit a controversial one. How could we mitigate the potential drawbacks?",
+                    "Interesting stance! What empirical evidence would you cite to bolster that argument?"
+                ],
+                executive: [
+                    "From a strategic standpoint, what was the decisive asset that helped you overcome that setback?",
+                    "That sounds like a classic predicament. How did you articulate your priorities to the team?"
+                ],
+                everyday: [
+                    "It is fascinating how ubiquitous that habit has become! Do you find it beneficial or rather detrimental?",
+                    "You have a real knack for spotting cultural nuances. What else strikes you about everyday English?"
+                ]
+            };
+
+            const pool = replies[state.orientation] || replies.free_flow;
+            const reply = pool[Math.floor(Math.random() * pool.length)];
+
+            return {
+                role: 'coach',
+                coachReply: reply,
+                score: score,
+                cefrEstimate: score >= 88 ? 'C1' : 'B2+ → C1',
+                corrections: corrections,
+                detectedCategory: cat,
+                newLexiconItems: [],
+                frenchTip: getApiKey() ? "Diagnostic enregistré." : "Mode local actif (ajoutez votre clé API gratuite dans ⚙️ pour des réponses IA sur-mesure)."
+            };
+        }
+
+        // =================================================================
+        // 9. TAB 1: CONV. LIBRE LOGIC
+        // =================================================================
+        async function sendUserMessage(userText) {
+            state.chatMessages.push({ role: 'user', text: userText });
+            saveState();
+            renderChat();
+
+            const stream = document.getElementById('chat-stream');
+            const loader = document.createElement('div');
+            loader.className = 'bubble-coach row';
+            loader.innerHTML = `<div class="spinner"></div><span style="font-size:12px; color:var(--text-muted);">Le professeur prépare sa réponse vocale...</span>`;
+            stream.appendChild(loader);
+            stream.scrollTop = stream.scrollHeight;
+
+            const orientMap = {
+                free_flow: "Sujet Libre: React naturally, weave C1 vocabulary, ask an open follow-up.",
+                debate: "Débat & Idées: Politely challenge assumptions and ask the user to substantiate their view.",
+                executive: "Pro & Finance: Discuss strategy, leadership or projects in a crisp executive C1 register.",
+                everyday: "Quotidien & Culture: Chat warmly about daily life and culture using authentic idioms."
+            };
+
+            const history = state.chatMessages.slice(-5).map(m => (m.role === 'user' ? 'User: ' + m.text : 'Prof: ' + m.coachReply)).join('\n');
+            const sysPrompt = `You are a warm, articulate male English Professor coaching a French native speaker from B2 to C1/C2.
+Accent: ${state.accent === 'en-GB' ? 'British English (UK)' : 'American English (US)'}.
+Orientation: ${orientMap[state.orientation] || orientMap.free_flow}
+User's #1 weakness: ${getTopWeakness()}.
+Conversation:\n${history}
+Return JSON:
+- coachReply: 2-3 natural spoken C1 sentences ending with an open question
+- score: integer 0-100
+- cefrEstimate: e.g. "B2+ -> C1" or "C1"
+- corrections: array of {original, c1Alternative, explanationFr} hunting Frenglish or B2 phrasing
+- detectedCategory: one of "Frenglish & Calques", "Verbes & Phrasal Verbs C1", "Noms & Adjectifs Nuancés", "Temps & Modaux", "Connecteurs & Cohésion"
+- newLexiconItems: 1 new C1 word/expression used or useful here {term, pos ("Verbe"|"Nom"|"Adjectif"), ipa, frPrompt, defEn, defFr, example, b2Source, distractors (3 strings)}
+- frenchTip: 1 short pedagogical tip in French`;
+
+            const schema = {
+                type: 'OBJECT',
+                properties: {
+                    coachReply: { type: 'STRING' },
+                    score: { type: 'INTEGER' },
+                    cefrEstimate: { type: 'STRING' },
+                    corrections: {
+                        type: 'ARRAY',
+                        items: {
+                            type: 'OBJECT',
+                            properties: {
+                                original: { type: 'STRING' },
+                                c1Alternative: { type: 'STRING' },
+                                explanationFr: { type: 'STRING' }
+                            },
+                            required: ['original', 'c1Alternative', 'explanationFr']
+                        }
+                    },
+                    detectedCategory: {
+                        type: 'STRING',
+                        enum: ["Frenglish & Calques", "Verbes & Phrasal Verbs C1", "Noms & Adjectifs Nuancés", "Temps & Modaux", "Connecteurs & Cohésion"]
+                    },
+                    newLexiconItems: {
+                        type: 'ARRAY',
+                        items: {
+                            type: 'OBJECT',
+                            properties: {
+                                term: { type: 'STRING' },
+                                pos: { type: 'STRING', enum: ['Verbe', 'Nom', 'Adjectif'] },
+                                ipa: { type: 'STRING' },
+                                frPrompt: { type: 'STRING' },
+                                defEn: { type: 'STRING' },
+                                defFr: { type: 'STRING' },
+                                example: { type: 'STRING' },
+                                b2Source: { type: 'STRING' },
+                                distractors: { type: 'ARRAY', items: { type: 'STRING' } }
+                            },
+                            required: ['term', 'pos', 'ipa', 'frPrompt', 'defEn', 'defFr', 'example', 'b2Source', 'distractors']
+                        }
+                    },
+                    frenchTip: { type: 'STRING' }
+                },
+                required: ['coachReply', 'score', 'cefrEstimate', 'corrections', 'detectedCategory', 'newLexiconItems', 'frenchTip']
+            };
+
+            let res;
+            try {
+                res = await callGeminiJSON(userText, sysPrompt, schema);
+            } catch (err) {
+                res = localAnalyze(userText);
+            }
+
+            loader.remove();
+            res.role = 'coach';
+            state.chatMessages.push(res);
+            if (state.chatMessages.length > 30) state.chatMessages = state.chatMessages.slice(-30);
+
+            // Update stats, weaknesses & lexicon
+            state.totalTurns += 1;
+            if (typeof res.score === 'number') state.scoresHistory.push(res.score);
+            if (state.categories[res.detectedCategory]) {
+                state.categories[res.detectedCategory].count += (res.corrections && res.corrections.length ? 1 : 0.25);
+            }
+            if (res.corrections && res.corrections.length) {
+                res.corrections.forEach(c => {
+                    state.recentErrors.unshift({
+                        date: new Date().toLocaleDateString('fr-FR'),
+                        original: c.original,
+                        correction: c.c1Alternative,
+                        rule: c.explanationFr
+                    });
+                });
+                state.recentErrors = state.recentErrors.slice(0, 25);
+            }
+            if (res.newLexiconItems && res.newLexiconItems.length) {
+                res.newLexiconItems.forEach((item, idx) => {
+                    const exists = state.lexicon.some(l => l.term.toLowerCase() === item.term.toLowerCase());
+                    if (!exists) {
+                        state.lexicon.unshift({
+                            id: 'ai-' + Date.now() + '-' + idx,
+                            term: item.term,
+                            pos: item.pos || 'Verbe',
+                            ipa: item.ipa || '/.../',
+                            frPrompt: item.frPrompt || item.defFr,
+                            defEn: item.defEn,
+                            defFr: item.defFr,
+                            example: item.example,
+                            b2Source: item.b2Source || '',
+                            distractors: item.distractors || [],
+                            status: 'to_review',
+                            errorCount: 0,
+                            streak: 0
+                        });
+                        document.getElementById('dot-lexicon')?.classList.remove('hidden');
+                        document.getElementById('dot-quiz')?.classList.remove('hidden');
+                    }
+                });
+            }
+
+            saveState();
+            lastCoachText = res.coachReply;
+            updateCoachTopBar(res.score, res.cefrEstimate, res.detectedCategory);
+            renderChat();
+            speakText(res.coachReply, false);
+        }
+
+        function updateCoachTopBar(score, cefr, cat) {
+            if (score !== null && score !== undefined) document.getElementById('coach-score').textContent = score;
+            if (cefr) {
+                document.getElementById('coach-cefr').textContent = cefr;
+                document.getElementById('coach-status').textContent = score >= 88 ? 'Expression C1 solide' : 'Progression active';
+            }
+            if (cat) document.getElementById('coach-focus').textContent = 'Axe : ' + cat;
+        }
+
+        function renderChat() {
+            const stream = document.getElementById('chat-stream');
+            if (!stream) return;
+            stream.innerHTML = '';
+
+            state.chatMessages.forEach(msg => {
+                if (msg.role === 'user') {
+                    const div = document.createElement('div');
+                    div.className = 'bubble-user';
+                    div.textContent = msg.text;
+                    stream.appendChild(div);
+                } else {
+                    const card = document.createElement('div');
+                    card.className = 'bubble-coach';
+
+                    let diagHTML = '';
+                    if (msg.corrections && msg.corrections.length) {
+                        diagHTML = `
+                            <details class="diagnostic-box">
+                                <summary>
+                                    <span>💡 Correction C1 & Diagnostic enregistré (${msg.corrections.length})</span>
+                                    <span style="text-decoration:underline; font-size:11px;">Voir</span>
+                                </summary>
+                                <div class="stack" style="margin-top:8px; padding-top:8px; border-top:1px solid var(--sky-200); gap:6px;">
+                                    ${msg.corrections.map(c => `
+                                        <div>
+                                            <div><span class="strike">${escapeHTML(c.original)}</span> → <span class="good">${escapeHTML(c.c1Alternative)}</span></div>
+                                            <div style="font-size:11px; color:var(--text-muted); margin-top:2px;">${escapeHTML(c.explanationFr)}</div>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </details>
+                        `;
+                    } else if (msg.score !== null) {
+                        diagHTML = `<div class="badge badge-green" style="justify-content:flex-start; padding:6px 10px;">✓ Syntaxe naturelle et fluide !</div>`;
+                    }
+
+                    card.innerHTML = `
+                        <div class="row-between">
+                            <div class="row" style="gap:6px;">
+                                <span style="font-size:11px; font-weight:800; color:var(--sky-700);">🎓 Professeur C1</span>
+                                ${msg.score !== null ? `<span class="badge badge-sky">${msg.score}/100</span>` : ''}
+                            </div>
+                            <button type="button" class="pill-btn btn-speak-inline" style="padding:4px 9px;">🔊 Écouter</button>
+                        </div>
+                        <div class="coach-text">"${escapeHTML(msg.coachReply)}"</div>
+                        ${diagHTML}
+                        ${msg.frenchTip ? `<div style="font-size:11px; color:var(--text-light); font-style:italic; border-top:1px solid var(--sky-50); padding-top:6px;">💡 ${escapeHTML(msg.frenchTip)}</div>` : ''}
+                    `;
+
+                    card.querySelector('.btn-speak-inline').addEventListener('click', () => {
+                        unlockAudioGlobal();
+                        speakText(msg.coachReply, true);
+                    });
+
+                    stream.appendChild(card);
+                }
+            });
+
+            stream.scrollTop = stream.scrollHeight;
+        }
+
+        // =================================================================
+        // 10. TAB 2: JEUX & QUIZ (« COMMENT ON DIT... ? »)
+        // =================================================================
+        function updateQuizStats() {
+            document.getElementById('quiz-streak').textContent = '🔥 ' + (state.quizStreak || 0);
+            const unm = state.lexicon.filter(l => l.status !== 'mastered').length;
+            document.getElementById('quiz-unmastered').textContent = unm;
+        }
+
+        function loadNextQuiz() {
+            quizAnswered = false;
+            updateQuizStats();
+
+            let pool = state.lexicon;
+            if (quizPos !== 'all') pool = pool.filter(i => i.pos === quizPos);
+            if (quizMode === 'unmastered') {
+                const unm = pool.filter(i => i.status !== 'mastered');
+                if (unm.length) pool = unm;
+            }
+            if (!pool.length) pool = state.lexicon;
+
+            // Prioritize errors & to_review items
+            const weighted = [];
+            pool.forEach(item => {
+                const w = item.status === 'to_review' ? 3 + (item.errorCount || 0) : (item.status === 'learning' ? 2 : 1);
+                for (let i = 0; i < w; i++) weighted.push(item);
+            });
+
+            let chosen = weighted[Math.floor(Math.random() * weighted.length)];
+            if (currentQuizItem && chosen.id === currentQuizItem.id && pool.length > 1) {
+                const others = pool.filter(p => p.id !== currentQuizItem.id);
+                chosen = others[Math.floor(Math.random() * others.length)];
+            }
+            currentQuizItem = chosen;
+
+            let dist = [...(chosen.distractors || [])];
+            if (dist.length < 3) {
+                const fallback = state.lexicon.filter(l => l.id !== chosen.id).map(l => l.term);
+                while (dist.length < 3 && fallback.length) {
+                    const r = fallback[Math.floor(Math.random() * fallback.length)];
+                    if (!dist.includes(r) && r !== chosen.term) dist.push(r);
+                }
+            }
+            currentQuizOptions = shuffle([chosen.term, ...dist.slice(0, 3)]);
+            renderQuizCard();
+        }
+
+        function renderQuizCard() {
+            const box = document.getElementById('quiz-card');
+            const item = currentQuizItem;
+            if (!box || !item) return;
+
+            const posClass = item.pos === 'Verbe' ? 'badge-sky' : (item.pos === 'Nom' ? 'badge-indigo' : 'badge-green');
+            const stBadge = item.status === 'mastered'
+                ? '<span class="badge badge-green">Maîtrisé ✓</span>'
+                : (item.errorCount > 0 ? `<span class="badge badge-red">Raté ${item.errorCount}x</span>` : '<span class="badge badge-amber">À réviser</span>');
+
+            const promptHTML = quizMode === 'b2_to_c1'
+                ? `<div class="section-label" style="color:var(--sky-700);">Remplacez la tournure B2 par l'expression C1 :</div>
+                   <div style="background:#F8FAFC; border:1px solid #E2E8F0; padding:10px; border-radius:12px; font-style:italic; font-size:13px;">"${escapeHTML(item.b2Source || item.defEn)}"</div>`
+                : `<div class="section-label" style="color:var(--sky-700);">Comment dit-on en anglais C1 :</div>
+                   <div style="font-size:18px; font-weight:800; color:var(--text-dark);">« ${escapeHTML(item.frPrompt || item.defFr)} »</div>`;
+
+            box.innerHTML = `
+                <div class="row-between">
+                    <span class="badge ${posClass}">${escapeHTML(item.pos)}</span>
+                    ${stBadge}
+                </div>
+                <div>${promptHTML}</div>
+                <div class="stack" id="quiz-opts-list" style="gap:8px;">
+                    ${currentQuizOptions.map((opt, idx) => `
+                        <button type="button" class="quiz-opt" data-idx="${idx}">
+                            <span>${escapeHTML(opt)}</span>
+                            <span style="font-size:11px; color:var(--text-light);">${['A', 'B', 'C', 'D'][idx]}</span>
+                        </button>
+                    `).join('')}
+                </div>
+                <div style="border-top:1px solid var(--sky-100); padding-top:10px;">
+                    <div style="font-size:11px; color:var(--text-light); margin-bottom:6px;">Ou répondez directement (écrit ou micro) :</div>
+                    <div class="row">
+                        <input type="text" id="quiz-text-input" class="input-field" placeholder="Tapez l'expression anglaise..." style="padding:9px 11px; font-size:13px;">
+                        <button type="button" id="btn-quiz-ok" class="pill-btn" style="padding:9px 12px;">OK</button>
+                        <button type="button" id="btn-quiz-mic" class="pill-btn active" style="padding:9px 12px;">🎤 Oral</button>
+                    </div>
+                </div>
+                <div id="quiz-feedback" class="hidden"></div>
+            `;
+
+            box.querySelectorAll('.quiz-opt').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    if (quizAnswered) return;
+                    unlockAudioGlobal();
+                    const idx = parseInt(btn.dataset.idx, 10);
+                    evaluateQuiz(currentQuizOptions[idx], idx);
+                });
+            });
+
+            document.getElementById('btn-quiz-ok').addEventListener('click', submitQuizFreeAnswer);
+            document.getElementById('quiz-text-input').addEventListener('keydown', e => {
+                if (e.key === 'Enter') submitQuizFreeAnswer();
+            });
+            document.getElementById('btn-quiz-mic').addEventListener('click', () => toggleMicrophone('quiz'));
+        }
+
+        function submitQuizFreeAnswer() {
+            if (quizAnswered) return;
+            unlockAudioGlobal();
+            const val = (document.getElementById('quiz-text-input')?.value || '').trim();
+            if (!val) return;
+            evaluateQuiz(val, -1);
+        }
+
+        function normTerm(s) {
+            return s.toLowerCase().replace(/^(to|a|an|the)\s+/i, '').replace(/[^a-z\s-]/g, '').trim();
+        }
+
+        function evaluateQuiz(answer, selectedIdx) {
+            quizAnswered = true;
+            const item = currentQuizItem;
+            const isCorrect = normTerm(answer) === normTerm(item.term) || answer.toLowerCase().trim() === item.term.toLowerCase().trim();
+
+            document.querySelectorAll('#quiz-opts-list .quiz-opt').forEach((btn, idx) => {
+                btn.disabled = true;
+                if (currentQuizOptions[idx] === item.term) btn.classList.add('correct');
+                else if (idx === selectedIdx && !isCorrect) btn.classList.add('wrong');
+            });
+
+            const rec = state.lexicon.find(l => l.id === item.id);
+            state.totalTurns += 1;
+
+            if (isCorrect) {
+                state.quizStreak = (state.quizStreak || 0) + 1;
+                if (rec) {
+                    rec.streak = (rec.streak || 0) + 1;
+                    if (rec.streak >= 2) rec.status = 'mastered';
+                    else if (rec.status === 'to_review') rec.status = 'learning';
+                }
+            } else {
+                state.quizStreak = 0;
+                if (rec) {
+                    rec.status = 'to_review';
+                    rec.streak = 0;
+                    rec.errorCount = (rec.errorCount || 0) + 1;
+                }
+                const catKey = item.pos === 'Verbe' ? 'Verbes & Phrasal Verbs C1' : 'Noms & Adjectifs Nuancés';
+                if (state.categories[catKey]) state.categories[catKey].count += 1;
+                state.recentErrors.unshift({
+                    date: new Date().toLocaleDateString('fr-FR'),
+                    original: `Quiz (${item.frPrompt}) : "${answer}"`,
+                    correction: `${item.term} ${item.ipa}`,
+                    rule: item.defFr
+                });
+                state.recentErrors = state.recentErrors.slice(0, 25);
+            }
+
+            saveState();
+            updateQuizStats();
+            speakText(`${item.term}. ${item.example}`, false);
+
+            const fb = document.getElementById('quiz-feedback');
+            fb.classList.remove('hidden');
+            fb.style.cssText = `border-radius:14px; padding:12px; background:${isCorrect ? 'var(--green-bg)' : 'var(--red-bg)'}; border:1px solid ${isCorrect ? 'var(--green-border)' : 'var(--red-border)'};`;
+            fb.innerHTML = `
+                <div class="row-between" style="margin-bottom:8px;">
+                    <strong style="font-size:12px; color:${isCorrect ? '#065F46' : '#991B1B'};">
+                        ${isCorrect ? (rec?.status === 'mastered' ? '🎉 Bravo ! Terme MAÎTRISÉ ✓' : '✅ Exact ! (+1 vers la maîtrise)') : '❌ Raté ! Ajouté aux Non-Maîtrisés 🎯'}
+                    </strong>
+                    <button type="button" id="btn-fb-speak" class="pill-btn" style="padding:4px 8px;">🔊</button>
+                </div>
+                <div style="background:#fff; border-radius:10px; padding:10px; font-size:12px; margin-bottom:10px;">
+                    <div><strong>${escapeHTML(item.term)}</strong> <span class="ipa">${escapeHTML(item.ipa)}</span></div>
+                    <div style="color:var(--text-muted); margin-top:3px;">${escapeHTML(item.defFr)}</div>
+                    <div style="font-style:italic; margin-top:4px; color:var(--text-dark);">"${escapeHTML(item.example)}"</div>
+                </div>
+                <button type="button" id="btn-next-quiz" class="btn-primary">Question suivante →</button>
+            `;
+
+            document.getElementById('btn-fb-speak').addEventListener('click', () => speakText(`${item.term}. ${item.example}`, true));
+            document.getElementById('btn-next-quiz').addEventListener('click', loadNextQuiz);
+        }
+
+        async function generate5AIWords() {
+            const btn = document.getElementById('btn-gen-ai-words');
+            const oldText = btn.textContent;
+            btn.disabled = true;
+            btn.textContent = '⏳ Génération de 5 mots C1...';
+
+            const existing = state.lexicon.slice(0, 35).map(l => l.term).join(', ');
+            const prompt = `Generate 5 brand-new C1/C2 English vocabulary items for a French speaker (mix of Verbs "Verbe", Nouns "Nom", Adjectives "Adjectif"). Do NOT repeat: ${existing}.`;
+            const schema = {
+                type: 'ARRAY',
+                items: {
+                    type: 'OBJECT',
+                    properties: {
+                        term: { type: 'STRING' },
+                        pos: { type: 'STRING', enum: ['Verbe', 'Nom', 'Adjectif'] },
+                        ipa: { type: 'STRING' },
+                        frPrompt: { type: 'STRING' },
+                        defEn: { type: 'STRING' },
+                        defFr: { type: 'STRING' },
+                        example: { type: 'STRING' },
+                        b2Source: { type: 'STRING' },
+                        distractors: { type: 'ARRAY', items: { type: 'STRING' } }
+                    },
+                    required: ['term', 'pos', 'ipa', 'frPrompt', 'defEn', 'defFr', 'example', 'b2Source', 'distractors']
+                }
+            };
+
+            try {
+                const items = await callGeminiJSON(prompt, null, schema);
+                let added = 0;
+                items.forEach((it, idx) => {
+                    if (!state.lexicon.some(l => l.term.toLowerCase() === it.term.toLowerCase())) {
+                        state.lexicon.unshift({
+                            id: 'ai-' + Date.now() + '-' + idx,
+                            ...it,
+                            status: 'to_review',
+                            errorCount: 0,
+                            streak: 0
+                        });
+                        added++;
+                    }
+                });
+                saveState();
+                updateQuizStats();
+                loadNextQuiz();
+                showToast(`✨ ${added} nouveaux mots C1 ajoutés !`);
+            } catch (err) {
+                showToast("Ajoutez votre clé API Gemini dans ⚙️ pour générer de nouveaux mots IA.");
+            } finally {
+                btn.disabled = false;
+                btn.textContent = oldText;
+            }
+        }
+
+        // =================================================================
+        // 11. TAB 3: LEXIQUE C1/C2
+        // =================================================================
+        function renderLexicon() {
+            const list = document.getElementById('lexicon-list');
+            const badge = document.getElementById('lex-count-badge');
+            const q = (document.getElementById('lex-search')?.value || '').toLowerCase().trim();
+
+            const filtered = state.lexicon.filter(item => {
+                const okSt = lexStatusFilter === 'all' || item.status === lexStatusFilter;
+                const okPos = lexPosFilter === 'all' || item.pos === lexPosFilter;
+                const okQ = !q || item.term.toLowerCase().includes(q) || (item.defFr || '').toLowerCase().includes(q) || (item.frPrompt || '').toLowerCase().includes(q);
+                return okSt && okPos && okQ;
+            });
+
+            if (badge) badge.textContent = `${filtered.length} / ${state.lexicon.length} mots`;
+            if (!list) return;
+
+            if (!filtered.length) {
+                list.innerHTML = `<div class="card" style="text-align:center; font-size:12px; color:var(--text-light);">Aucun mot ne correspond à ce filtre.</div>`;
+                return;
+            }
+
+            const stMap = {
+                to_review: { label: 'À réviser', cls: 'badge-red' },
+                learning: { label: 'En cours', cls: 'badge-amber' },
+                mastered: { label: 'Maîtrisé ✓', cls: 'badge-green' }
+            };
+
+            list.innerHTML = '';
+            filtered.forEach(item => {
+                const st = stMap[item.status] || stMap.to_review;
+                const posCls = item.pos === 'Verbe' ? 'badge-sky' : (item.pos === 'Nom' ? 'badge-indigo' : 'badge-green');
+                const card = document.createElement('div');
+                card.className = 'card stack';
+                card.style.marginBottom = '0';
+                card.innerHTML = `
+                    <div class="row-between" style="align-items:flex-start;">
+                        <div>
+                            <div class="row" style="flex-wrap:wrap; gap:6px;">
+                                <strong style="font-size:15px;">${escapeHTML(item.term)}</strong>
+                                <span class="ipa">${escapeHTML(item.ipa)}</span>
+                            </div>
+                            <div class="row" style="margin-top:4px; gap:6px;">
+                                <span class="badge ${posCls}">${escapeHTML(item.pos)}</span>
+                                ${item.errorCount > 0 ? `<span style="font-size:10px; font-weight:700; color:var(--red);">Raté ${item.errorCount}x</span>` : ''}
+                            </div>
+                        </div>
+                        <div class="row" style="gap:6px;">
+                            <button type="button" class="pill-btn btn-lex-audio" style="padding:6px 9px;">🔊</button>
+                            <button type="button" class="badge ${st.cls} btn-lex-status" style="padding:6px 9px; cursor:pointer;">${st.label}</button>
+                        </div>
+                    </div>
+                    <div style="font-size:12px; line-height:1.45;">
+                        <div><strong style="color:var(--sky-700);">EN:</strong> ${escapeHTML(item.defEn)}</div>
+                        <div style="color:var(--text-muted); margin-top:2px;"><strong>FR:</strong> ${escapeHTML(item.defFr)}</div>
+                    </div>
+                    <div class="row-between" style="background:var(--sky-50); border:1px solid var(--sky-100); border-radius:12px; padding:9px 10px;">
+                        <span style="font-size:12px; font-style:italic; color:var(--text-dark);">"${escapeHTML(item.example)}"</span>
+                        <button type="button" class="pill-btn btn-lex-ex-audio" style="padding:5px 8px; flex-shrink:0;">▶</button>
+                    </div>
+                    <button type="button" class="btn-secondary btn-lex-practice" style="padding:8px; font-size:12px;">🎤 Pratiquer au micro avec le Prof</button>
+                `;
+
+                card.querySelector('.btn-lex-audio').addEventListener('click', () => { unlockAudioGlobal(); speakText(item.term, true); });
+                card.querySelector('.btn-lex-ex-audio').addEventListener('click', () => { unlockAudioGlobal(); speakText(item.example, true); });
+                card.querySelector('.btn-lex-status').addEventListener('click', () => {
+                    const order = ['to_review', 'learning', 'mastered'];
+                    item.status = order[(order.indexOf(item.status) + 1) % order.length];
+                    if (item.status === 'mastered') item.streak = 2;
+                    saveState();
+                    renderLexicon();
+                });
+                card.querySelector('.btn-lex-practice').addEventListener('click', () => {
+                    unlockAudioGlobal();
+                    switchTab('coach');
+                    const challenge = `Let's practice "${item.term}"! Try creating your own sentence using "${item.term}" right now.`;
+                    state.chatMessages.push({
+                        role: 'coach',
+                        coachReply: challenge,
+                        score: null,
+                        corrections: [],
+                        frenchTip: `Sens : ${item.defFr}`
+                    });
+                    saveState();
+                    lastCoachText = challenge;
+                    renderChat();
+                    speakText(challenge, false);
+                });
+
+                list.appendChild(card);
+            });
+        }
+
+        // =================================================================
+        // 12. TAB 4: COURS & LACUNES
+        // =================================================================
+        function renderCoursesTab() {
+            // Global Progress
+            const total = state.lexicon.length || 1;
+            const mastered = state.lexicon.filter(l => l.status === 'mastered').length;
+            const avg = state.scoresHistory.length
+                ? Math.round(state.scoresHistory.reduce((a, b) => a + b, 0) / state.scoresHistory.length)
+                : 0;
+            const pct = Math.min(100, Math.round(((mastered / total) * 60) + (avg * 0.4)));
+
+            document.getElementById('global-progress-pct').textContent = pct + '%';
+            document.getElementById('global-progress-bar').style.width = Math.max(8, pct) + '%';
+            document.getElementById('stat-turns').textContent = state.totalTurns;
+            document.getElementById('stat-avg').textContent = avg ? avg + '%' : '--';
+            document.getElementById('stat-mastered').textContent = `${mastered}/${total}`;
+            document.getElementById('adaptive-target-text').innerHTML = `Axe prioritaire : <strong>${escapeHTML(getTopWeakness())}</strong>`;
+
+            // Weaknesses List
+            const wList = document.getElementById('weaknesses-list');
+            wList.innerHTML = '';
+            const sorted = Object.entries(state.categories).sort((a, b) => b[1].count - a[1].count);
+            const maxC = Math.max(...sorted.map(s => s[1].count), 1);
+
+            sorted.forEach(([name, data]) => {
+                const p = Math.min(100, Math.round((data.count / maxC) * 100));
+                const div = document.createElement('div');
+                div.className = 'card stack';
+                div.style.marginBottom = '0';
+                div.innerHTML = `
+                    <div class="row-between">
+                        <strong style="font-size:13px;">${escapeHTML(name)}</strong>
+                        <span class="badge badge-sky">${Math.round(data.count)}x</span>
+                    </div>
+                    <div class="progress-track" style="height:6px;"><div class="progress-fill" style="width:${p}%; background:linear-gradient(90deg,var(--sky-400),var(--red));"></div></div>
+                    <div style="font-size:11px; color:var(--text-light);">${escapeHTML(data.desc)}</div>
+                `;
+                wList.appendChild(div);
+            });
+
+            // Recent Errors
+            const eList = document.getElementById('errors-history-list');
+            if (!state.recentErrors.length) {
+                eList.innerHTML = `<div class="card" style="font-size:12px; color:var(--text-light); text-align:center;">Aucune reformulation enregistrée pour le moment.</div>`;
+            } else {
+                eList.innerHTML = '';
+                state.recentErrors.slice(0, 8).forEach(err => {
+                    const d = document.createElement('div');
+                    d.className = 'card stack';
+                    d.style.marginBottom = '0';
+                    d.style.gap = '4px';
+                    d.innerHTML = `
+                        <div class="row-between">
+                            <span style="font-size:10px; color:var(--text-light);">${escapeHTML(err.date || '')}</span>
+                            <button type="button" class="pill-btn btn-err-speak" style="padding:3px 7px;">🔊</button>
+                        </div>
+                        <div style="font-size:12px;"><span class="strike">${escapeHTML(err.original)}</span> → <span class="good">${escapeHTML(err.correction)}</span></div>
+                        <div style="font-size:11px; color:var(--text-muted);">${escapeHTML(err.rule)}</div>
+                    `;
+                    d.querySelector('.btn-err-speak').addEventListener('click', () => { unlockAudioGlobal(); speakText(err.correction, true); });
+                    eList.appendChild(d);
+                });
+            }
+        }
+
+        function renderCourseCard(course) {
+            const box = document.getElementById('course-display');
+            if (!box || !course) return;
+            box.innerHTML = `
+                <div class="card stack" style="border-top:4px solid var(--sky-500);">
+                    <div>
+                        <span class="badge badge-sky">${escapeHTML(course.badge || 'Micro-Cours C1')}</span>
+                        <h3 style="font-size:16px; font-weight:800; margin-top:6px;">${escapeHTML(course.title)}</h3>
+                    </div>
+                    <div style="background:var(--sky-50); border:1px solid var(--sky-100); border-radius:12px; padding:10px; font-size:12px; line-height:1.5; color:var(--text-dark);">
+                        ${escapeHTML(course.ruleFr)}
+                    </div>
+                    <div class="stack" style="gap:8px;">
+                        ${course.examples.map((ex, i) => `
+                            <div style="background:#fff; border:1px solid var(--sky-100); border-radius:12px; padding:10px;">
+                                <div class="row-between" style="align-items:flex-start;">
+                                    <div style="font-size:12px;">
+                                        <div class="strike">${escapeHTML(ex.b2)}</div>
+                                        <div class="good" style="margin-top:2px;">${escapeHTML(ex.c1)}</div>
+                                    </div>
+                                    <button type="button" class="pill-btn btn-ex-speak" data-i="${i}" style="padding:5px 8px; flex-shrink:0;">🔊</button>
+                                </div>
+                                <div style="font-size:11px; color:var(--text-light); font-style:italic; margin-top:4px;">${escapeHTML(ex.note)}</div>
+                            </div>
+                        `).join('')}
+                    </div>
+                    <div style="background:var(--sky-50); border:1px solid var(--sky-300); border-radius:14px; padding:12px;" class="stack">
+                        <strong style="font-size:12px; color:var(--sky-700);">🎤 Défi Oral d'Application</strong>
+                        <p style="font-size:12px; color:var(--text-dark);">${escapeHTML(course.challengeFr)}</p>
+                        <div style="background:#fff; border:1px solid var(--sky-200); border-radius:10px; padding:8px 10px; font-size:12px; font-weight:700; color:var(--sky-700);">
+                            Amorce : "${escapeHTML(course.starterEn)}"
+                        </div>
+                        <button type="button" id="btn-launch-challenge" class="btn-primary">Pratiquer ce défi avec le Prof →</button>
+                    </div>
+                </div>
+            `;
+
+            box.querySelectorAll('.btn-ex-speak').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    unlockAudioGlobal();
+                    speakText(course.examples[parseInt(btn.dataset.i, 10)].c1, true);
+                });
+            });
+
+            document.getElementById('btn-launch-challenge').addEventListener('click', () => {
+                unlockAudioGlobal();
+                switchTab('coach');
+                const prompt = `Here is your speaking challenge! Complete this sentence in polished C1 English: "${course.starterEn}"`;
+                state.chatMessages.push({ role: 'coach', coachReply: prompt, score: null, corrections: [], frenchTip: course.challengeFr });
+                saveState();
+                lastCoachText = prompt;
+                renderChat();
+                speakText(prompt, false);
+            });
+        }
+
+        async function generateAdaptiveCourse(type) {
+            const box = document.getElementById('course-display');
+            const target = getTopWeakness();
+            box.innerHTML = `<div class="card row" style="justify-content:center; padding:24px;"><div class="spinner"></div><span style="font-size:12px;">Génération du micro-cours IA...</span></div>`;
+
+            const prompt = type === 'weakness'
+                ? `Create a C1/C2 English micro-lesson (in French + English) targeting "${target}". Recent errors: ${JSON.stringify(state.recentErrors.slice(0, 4))}.`
+                : `Create a C1/C2 English Vocabulary micro-lesson (Verbs, Nouns, Adjectives) for a French speaker.`;
+
+            const schema = {
+                type: 'OBJECT',
+                properties: {
+                    title: { type: 'STRING' },
+                    ruleFr: { type: 'STRING' },
+                    examples: {
+                        type: 'ARRAY',
+                        items: {
+                            type: 'OBJECT',
+                            properties: { b2: { type: 'STRING' }, c1: { type: 'STRING' }, note: { type: 'STRING' } },
+                            required: ['b2', 'c1', 'note']
+                        }
+                    },
+                    challengeFr: { type: 'STRING' },
+                    starterEn: { type: 'STRING' }
+                },
+                required: ['title', 'ruleFr', 'examples', 'challengeFr', 'starterEn']
+            };
+
+            try {
+                const course = await callGeminiJSON(prompt, null, schema);
+                course.badge = type === 'weakness' ? `Cours IA • ${target}` : 'Cours IA • Vocabulaire C1';
+                renderCourseCard(course);
+            } catch (err) {
+                renderCourseCard(PRESET_COURSES[type === 'vocab' ? 1 : 0]);
+                showToast("Module intégré chargé (ajoutez votre clé API dans ⚙️ pour des cours IA infinis).");
+            }
+        }
+
+        // =================================================================
+        // 13. NAVIGATION, MODALS, ONBOARDING & WHATSAPP SHARE
+        // =================================================================
+        function switchTab(tab) {
+            currentTab = tab;
+            ['coach', 'quiz', 'lexicon', 'courses'].forEach(t => {
+                document.getElementById('tab-' + t)?.classList.toggle('hidden', t !== tab);
+            });
+            document.querySelectorAll('.nav-item').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.tab === tab);
+            });
+
+            if (tab === 'quiz') {
+                document.getElementById('dot-quiz')?.classList.add('hidden');
+                if (!currentQuizItem) loadNextQuiz();
+                else updateQuizStats();
+            } else if (tab === 'lexicon') {
+                document.getElementById('dot-lexicon')?.classList.add('hidden');
+                renderLexicon();
+            } else if (tab === 'courses') {
+                renderCoursesTab();
+            }
+        }
+
+        function closeAllModals() {
+            document.getElementById('onboarding-modal')?.classList.add('hidden');
+            document.getElementById('settings-modal')?.classList.add('hidden');
+            document.getElementById('share-modal')?.classList.add('hidden');
+        }
+
+        function openOnboarding(step = 1) {
+            closeAllModals();
+            showOnboardingStep(step);
+            const inp = document.getElementById('ob-api-key');
+            if (inp) inp.value = getApiKey();
+            document.getElementById('onboarding-modal').classList.remove('hidden');
+        }
+
+        function showOnboardingStep(n) {
+            [1, 2, 3].forEach(i => {
+                document.getElementById('ob-step-' + i)?.classList.toggle('hidden', i !== n);
+                document.getElementById('ob-dot-' + i)?.classList.toggle('active', i === n);
+            });
+        }
+
+        function syncSettingsUI() {
+            const isAI = state.voiceEngine === 'ai';
+            document.getElementById('set-eng-ai').classList.toggle('active', isAI);
+            document.getElementById('set-eng-ios').classList.toggle('active', !isAI);
+            document.getElementById('set-ai-voice-box').classList.toggle('hidden', !isAI);
+
+            document.querySelectorAll('#ai-voice-grid button').forEach(b => {
+                b.classList.toggle('active', b.dataset.aivoice === state.aiVoiceName);
+            });
+
+            const isUK = state.accent === 'en-GB';
+            document.getElementById('set-acc-uk').classList.toggle('active', isUK);
+            document.getElementById('set-acc-us').classList.toggle('active', !isUK);
+
+            document.getElementById('set-pitch-slider').value = state.pitch;
+            document.getElementById('set-pitch-val').textContent = Number(state.pitch).toFixed(2);
+            document.getElementById('set-api-key').value = getApiKey();
+
+            const badge = document.getElementById('set-key-badge');
+            if (getApiKey()) {
+                badge.textContent = 'Clé Active ✓';
+                badge.className = 'badge badge-green';
+            } else {
+                badge.textContent = 'Mode Local';
+                badge.className = 'badge badge-sky';
+            }
+            populateIOSVoiceSelect();
+            updateHeaderVoiceSubtitle();
+        }
+
+        function openShareModal() {
+            closeAllModals();
+            const isStandalone = window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
+            document.getElementById('pwa-installed-msg').classList.toggle('hidden', !isStandalone);
+            document.getElementById('pwa-steps-list').classList.toggle('hidden', isStandalone);
+
+            const isHttps = location.protocol === 'https:' || location.protocol === 'http:';
+            const nativeBtn = document.getElementById('btn-share-native');
+            if (navigator.share) nativeBtn.classList.remove('hidden');
+            else nativeBtn.classList.add('hidden');
+
+            const note = document.getElementById('share-url-note');
+            if (!isHttps) {
+                note.textContent = "Note : L'application est ouverte en fichier local. Pour qu'un proche l'installe d'un clic via WhatsApp, hébergez ce fichier HTML sur une URL HTTPS (ex: Netlify Drop ou GitHub Pages) ou partagez directement le fichier.";
+            }
+
+            document.getElementById('share-modal').classList.remove('hidden');
+        }
+
+        function buildWhatsAppMessage() {
+            const isWeb = location.protocol === 'https:' || location.protocol === 'http:';
+            const linkLine = isWeb ? `\n🔗 Lien de l'app : ${location.href}\n` : `\n(Ouvre le fichier HTML dans Safari sur ton iPhone)\n`;
+            return `🇬🇧 Découvre *C1 Mastery Coach*, mon prof d'anglais IA sur iPhone pour passer de B2 à C1/C2 !${linkLine}\n📱 *Pour l'installer sur ton iPhone :*\n1. Ouvre le lien dans Safari\n2. Touche Partager (⬆️) → *Sur l'écran d'accueil*\n3. Renseigne ta propre clé API Gemini gratuite (aistudio.google.com/apikey) dans l'assistant de démarrage pour activer les voix IA naturelles !`;
+        }
+
+        // =================================================================
+        // 14. EVENT BINDINGS & BOOTSTRAP (DOMContentLoaded)
+        // =================================================================
+        document.addEventListener('DOMContentLoaded', () => {
+            // Header buttons
+            document.getElementById('btn-stop-replay').addEventListener('click', () => {
+                unlockAudioGlobal();
+                if (isSpeaking) stopAllAudio();
+                else speakText(lastCoachText, true);
+            });
+
+            document.getElementById('btn-autospeak').addEventListener('click', () => {
+                state.autoSpeak = !state.autoSpeak;
+                saveState();
+                const btn = document.getElementById('btn-autospeak');
+                const icon = document.getElementById('autospeak-icon');
+                const txt = document.getElementById('autospeak-text');
+                if (state.autoSpeak) {
+                    unlockAudioGlobal();
+                    btn.className = 'pill-btn active';
+                    icon.textContent = '🔊';
+                    txt.textContent = 'Auto';
+                    showToast('Voix automatique activée 🔊');
+                } else {
+                    stopAllAudio();
+                    btn.className = 'pill-btn muted';
+                    icon.textContent = '🔇';
+                    txt.textContent = 'Muet';
+                    showToast('Mode muet activé 🔇');
+                }
+            });
+
+            document.getElementById('btn-open-share').addEventListener('click', openShareModal);
+            document.getElementById('btn-open-settings').addEventListener('click', () => {
+                closeAllModals();
+                loadIOSVoices();
+                syncSettingsUI();
+                document.getElementById('settings-modal').classList.remove('hidden');
+            });
+
+            // Bottom navigation
+            document.querySelectorAll('.nav-item').forEach(btn => {
+                btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+            });
+
+            // Coach Tab events
+            document.querySelectorAll('#orientation-grid button').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    unlockAudioGlobal();
+                    state.orientation = btn.dataset.orient;
+                    saveState();
+                    document.querySelectorAll('#orientation-grid button').forEach(b => b.classList.toggle('active', b === btn));
+                    const starters = {
+                        free_flow: "Let's keep it completely open! What's on your mind today?",
+                        debate: "Let's debate! Do you think AI enhances human creativity or undermines critical thinking?",
+                        executive: "Let's switch to a professional register. Tell me about a complex decision you had to make recently.",
+                        everyday: "Let's chat about culture and daily life. What English expression or habit fascinates you most?"
+                    };
+                    const msg = starters[state.orientation];
+                    state.chatMessages.push({ role: 'coach', coachReply: msg, score: null, corrections: [], frenchTip: 'Répondez librement au micro ou par écrit.' });
+                    saveState();
+                    lastCoachText = msg;
+                    renderChat();
+                    speakText(msg, false);
+                });
+            });
+
+            document.getElementById('btn-new-chat').addEventListener('click', () => {
+                unlockAudioGlobal();
+                state.chatMessages = [INITIAL_GREETING];
+                lastCoachText = INITIAL_GREETING.coachReply;
+                saveState();
+                renderChat();
+                speakText(INITIAL_GREETING.coachReply, false);
+                showToast('Nouvelle discussion démarrée');
+            });
+
+            document.getElementById('btn-mic-coach').addEventListener('click', () => toggleMicrophone('coach'));
+            document.getElementById('btn-send-live').addEventListener('click', stopMicAndProcess);
+            document.getElementById('btn-close-mic-err').addEventListener('click', () => {
+                document.getElementById('mic-error-box').classList.add('hidden');
+            });
+
+            const submitText = () => {
+                unlockAudioGlobal();
+                const inp = document.getElementById('coach-text-input');
+                const txt = inp.value.trim();
+                if (!txt) return;
+                inp.value = '';
+                sendUserMessage(txt);
+            };
+            document.getElementById('btn-send-text').addEventListener('click', submitText);
+            document.getElementById('coach-text-input').addEventListener('keydown', e => {
+                if (e.key === 'Enter') submitText();
+            });
+
+            // Quiz Tab events
+            document.querySelectorAll('#quiz-mode-grid button').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    quizMode = btn.dataset.qmode;
+                    document.querySelectorAll('#quiz-mode-grid button').forEach(b => b.classList.toggle('active', b === btn));
+                    loadNextQuiz();
+                });
+            });
+            document.querySelectorAll('#quiz-pos-grid button').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    quizPos = btn.dataset.qpos;
+                    document.querySelectorAll('#quiz-pos-grid button').forEach(b => b.classList.toggle('active', b === btn));
+                    loadNextQuiz();
+                });
+            });
+            document.getElementById('btn-gen-ai-words').addEventListener('click', generate5AIWords);
+
+            // Lexicon Tab events
+            document.getElementById('lex-search').addEventListener('input', renderLexicon);
+            document.querySelectorAll('#lex-status-filters button').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    lexStatusFilter = btn.dataset.lstatus;
+                    document.querySelectorAll('#lex-status-filters button').forEach(b => b.classList.toggle('active', b === btn));
+                    renderLexicon();
+                });
+            });
+            document.querySelectorAll('#lex-pos-filters button').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    lexPosFilter = btn.dataset.lpos;
+                    document.querySelectorAll('#lex-pos-filters button').forEach(b => b.classList.toggle('active', b === btn));
+                    renderLexicon();
+                });
+            });
+
+            // Courses Tab events
+            document.querySelectorAll('#preset-courses-grid button').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('#preset-courses-grid button').forEach(b => b.classList.toggle('active', b === btn));
+                    renderCourseCard(PRESET_COURSES[parseInt(btn.dataset.course, 10)]);
+                });
+            });
+            document.getElementById('btn-gen-course-weak').addEventListener('click', () => generateAdaptiveCourse('weakness'));
+            document.getElementById('btn-gen-course-vocab').addEventListener('click', () => generateAdaptiveCourse('vocab'));
+
+            // Export / Import JSON
+            document.getElementById('btn-export-json').addEventListener('click', () => {
+                const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `c1-mastery-backup-${new Date().toISOString().slice(0, 10)}.json`;
+                a.click();
+                URL.revokeObjectURL(url);
+                showToast('Sauvegarde JSON exportée ✓');
+            });
+
+            document.getElementById('input-import-json').addEventListener('change', (ev) => {
+                const file = ev.target.files?.[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    try {
+                        const imp = JSON.parse(e.target.result);
+                        if (imp && imp.lexicon && imp.categories) {
+                            state = imp;
+                            saveState();
+                            renderChat();
+                            renderCoursesTab();
+                            renderLexicon();
+                            showToast('Progression restaurée avec succès ✓');
+                        } else {
+                            showToast('Fichier JSON invalide.');
+                        }
+                    } catch (err) {
+                        showToast('Erreur de lecture du fichier.');
+                    }
+                };
+                reader.readAsText(file);
+            });
+
+            // Onboarding events
+            document.getElementById('btn-ob-next-1').addEventListener('click', () => {
+                unlockAudioGlobal();
+                showOnboardingStep(2);
+            });
+
+            document.getElementById('btn-ob-test-key').addEventListener('click', async () => {
+                const val = document.getElementById('ob-api-key').value.trim();
+                const statusEl = document.getElementById('ob-key-status');
+                if (!val) {
+                    statusEl.style.color = 'var(--red)';
+                    statusEl.textContent = 'Veuillez coller une clé API Gemini.';
+                    return;
+                }
+                statusEl.style.color = 'var(--sky-700)';
+                statusEl.textContent = '⏳ Test de connexion...';
+                try {
+                    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(val)}`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ contents: [{ parts: [{ text: 'Say OK' }] }] })
+                    });
+                    if (r.ok) {
+                        setApiKey(val);
+                        statusEl.style.color = 'var(--green)';
+                        statusEl.textContent = '✅ Clé API valide et enregistrée !';
+                    } else {
+                        statusEl.style.color = 'var(--red)';
+                        statusEl.textContent = '❌ Clé refusée (vérifiez votre clé AI Studio).';
+                    }
+                } catch (e) {
+                    statusEl.style.color = 'var(--red)';
+                    statusEl.textContent = '❌ Erreur réseau lors du test.';
+                }
+            });
+
+            document.getElementById('btn-ob-skip-2').addEventListener('click', () => showOnboardingStep(3));
+            document.getElementById('btn-ob-next-2').addEventListener('click', () => {
+                const val = document.getElementById('ob-api-key').value.trim();
+                if (val) setApiKey(val);
+                showOnboardingStep(3);
+            });
+
+            document.getElementById('ob-acc-uk').addEventListener('click', () => {
+                state.accent = 'en-GB';
+                document.getElementById('ob-acc-uk').classList.add('active');
+                document.getElementById('ob-acc-us').classList.remove('active');
+            });
+            document.getElementById('ob-acc-us').addEventListener('click', () => {
+                state.accent = 'en-US';
+                document.getElementById('ob-acc-us').classList.add('active');
+                document.getElementById('ob-acc-uk').classList.remove('active');
+            });
+            document.getElementById('ob-eng-ai').addEventListener('click', () => {
+                state.voiceEngine = 'ai';
+                document.getElementById('ob-eng-ai').classList.add('active');
+                document.getElementById('ob-eng-ios').classList.remove('active');
+            });
+            document.getElementById('ob-eng-ios').addEventListener('click', () => {
+                state.voiceEngine = 'ios';
+                document.getElementById('ob-eng-ios').classList.add('active');
+                document.getElementById('ob-eng-ai').classList.remove('active');
+            });
+
+            document.getElementById('btn-ob-finish').addEventListener('click', () => {
+                unlockAudioGlobal();
+                state.onboarded = true;
+                saveState();
+                updateHeaderVoiceSubtitle();
+                closeAllModals();
+                speakText(lastCoachText, false);
+            });
+
+            // Settings Modal events
+            document.getElementById('btn-close-settings').addEventListener('click', closeAllModals);
+            document.getElementById('set-eng-ai').addEventListener('click', () => {
+                state.voiceEngine = 'ai'; saveState(); syncSettingsUI();
+            });
+            document.getElementById('set-eng-ios').addEventListener('click', () => {
+                state.voiceEngine = 'ios'; saveState(); syncSettingsUI();
+            });
+            document.querySelectorAll('#ai-voice-grid button').forEach(b => {
+                b.addEventListener('click', () => {
+                    state.aiVoiceName = b.dataset.aivoice;
+                    saveState(); syncSettingsUI();
+                });
+            });
+            document.getElementById('set-acc-uk').addEventListener('click', () => {
+                state.accent = 'en-GB'; state.iosVoiceName = ''; saveState(); syncSettingsUI();
+            });
+            document.getElementById('set-acc-us').addEventListener('click', () => {
+                state.accent = 'en-US'; state.iosVoiceName = ''; saveState(); syncSettingsUI();
+            });
+            document.getElementById('ios-voice-select').addEventListener('change', (e) => {
+                state.iosVoiceName = e.target.value; saveState(); updateHeaderVoiceSubtitle();
+            });
+            document.getElementById('set-pitch-slider').addEventListener('input', (e) => {
+                state.pitch = parseFloat(e.target.value);
+                document.getElementById('set-pitch-val').textContent = state.pitch.toFixed(2);
+                saveState();
+            });
+            document.getElementById('btn-save-key').addEventListener('click', () => {
+                setApiKey(document.getElementById('set-api-key').value);
+                syncSettingsUI();
+                showToast(getApiKey() ? 'Clé API Gemini enregistrée ✓' : 'Clé effacée (Mode local actif)');
+            });
+            document.getElementById('btn-test-voice').addEventListener('click', () => {
+                unlockAudioGlobal();
+                speakText("Hello! I am your English professor. Let's refine your vocabulary and reach C1 mastery together.", true);
+            });
+            document.getElementById('btn-reopen-onboarding').addEventListener('click', () => openOnboarding(1));
+
+            // Share Modal events
+            document.getElementById('btn-close-share').addEventListener('click', closeAllModals);
+            document.getElementById('btn-share-whatsapp').addEventListener('click', () => {
+                const msg = encodeURIComponent(buildWhatsAppMessage());
+                window.open(`https://wa.me/?text=${msg}`, '_blank');
+            });
+            document.getElementById('btn-share-native').addEventListener('click', async () => {
+                if (!navigator.share) return;
+                try {
+                    await navigator.share({
+                        title: 'C1 Mastery Coach',
+                        text: buildWhatsAppMessage(),
+                        url: (location.protocol === 'https:' || location.protocol === 'http:') ? location.href : undefined
+                    });
+                } catch (e) {}
+            });
+            document.getElementById('btn-share-relaunch-ob').addEventListener('click', () => openOnboarding(2));
+
+            // Initial Render
+            loadIOSVoices();
+            if (!state.autoSpeak) {
+                document.getElementById('btn-autospeak').className = 'pill-btn muted';
+                document.getElementById('autospeak-icon').textContent = '🔇';
+                document.getElementById('autospeak-text').textContent = 'Muet';
+            }
+            document.querySelectorAll('#orientation-grid button').forEach(b => {
+                b.classList.toggle('active', b.dataset.orient === state.orientation);
+            });
+            if (state.scoresHistory.length) {
+                updateCoachTopBar(state.scoresHistory[state.scoresHistory.length - 1], null, getTopWeakness());
+            }
+            const lastCoach = [...state.chatMessages].reverse().find(m => m.role === 'coach');
+            if (lastCoach) lastCoachText = lastCoach.coachReply;
+
+            renderChat();
+            renderCourseCard(PRESET_COURSES[0]);
+
+            if (!state.onboarded) {
+                openOnboarding(1);
+            }
+        });
+    })();
+    </script>
+</body>
+</html>
