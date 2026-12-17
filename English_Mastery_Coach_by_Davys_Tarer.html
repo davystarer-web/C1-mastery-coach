@@ -591,7 +591,7 @@
   <div class="modal-overlay" id="api-modal">
     <div class="modal">
       <h2>🔑 Configuration Clé API Gemini</h2>
-      <p>Ta clé est enregistrée uniquement sur ton téléphone (localStorage) pour faire fonctionner le Coach IA.</p>
+      <p>Ta clé est enregistrée uniquement sur ton téléphone (localStorage) pour faire fonctionner le Coach IA et la voix IA Gemini.</p>
       <input type="password" id="api-key-input" placeholder="Colle ta clé API Gemini (AIza...)">
       <div class="api-link-box">
         Pas encore de clé API ?<br>
@@ -608,12 +608,19 @@
 
   <script>
     // ==========================================
-    // 1. GESTIONNAIRE AUDIO iOS (SANS CONFLIT MICRO)
+    // 1. MOTEUR VOCAL DOUBLE : VOIX IA GEMINI (PRIORITÉ) + VOIX iOS NATURELLE (SECOURS)
     // ==========================================
     let currentPlayId = 0;
     let activeSpeakBtn = null;
     let speechUnlocked = false;
     let activeRequestId = 0;
+    let audioCtx = null;
+    let activeAudioSource = null;
+    let activeTtsAbort = null;
+    let ttsCooldownUntil = 0;
+    const ttsAudioCache = new Map();
+    const TTS_SEED_MODELS = ['gemini-2.5-flash-preview-tts'];
+    let discoveredTtsModels = [];
     window._utteranceQueue = [];
 
     function setStatus(msg) {
@@ -631,12 +638,28 @@
       }
     }
 
-    /**
-     * Déverrouille speechSynthesis sur iOS Safari sur un toucher normal
-     * (JAMAIS sur le bouton micro pour éviter le conflit AVAudioSession)
-     */
+    function ensureAudioContextUnlocked() {
+      if (isRecording) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        if (!audioCtx) audioCtx = new AudioCtx();
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+        // Débloque iOS WebAudio avec 1 échantillon silencieux
+        const buf = audioCtx.createBuffer(1, 1, 22050);
+        const src = audioCtx.createBufferSource();
+        src.buffer = buf;
+        src.connect(audioCtx.destination);
+        src.start(0);
+      } catch (e) {}
+    }
+
     function unlockSpeechOnIOS() {
-      if (speechUnlocked || !('speechSynthesis' in window) || isRecording) return;
+      if (isRecording) return;
+      ensureAudioContextUnlocked();
+      if (speechUnlocked || !('speechSynthesis' in window)) return;
       try {
         const silent = new SpeechSynthesisUtterance('');
         silent.volume = 0;
@@ -653,25 +676,219 @@
     function stopAllAudio() {
       currentPlayId++;
       resetActiveSpeakBtn();
+
+      if (activeTtsAbort) {
+        try { activeTtsAbort.abort(); } catch (e) {}
+        activeTtsAbort = null;
+      }
+
+      if (activeAudioSource) {
+        try { activeAudioSource.stop(); } catch (e) {}
+        try { activeAudioSource.disconnect(); } catch (e) {}
+        activeAudioSource = null;
+      }
+
       if ('speechSynthesis' in window) {
         try { window.speechSynthesis.cancel(); } catch (e) {}
       }
       window._utteranceQueue = [];
+
       const status = document.getElementById('coach-status');
-      if (status && status.textContent.includes('parle')) {
+      if (status && (status.textContent.includes('parle') || status.textContent.includes('Voix IA'))) {
         setStatus('Prêt · Parle ou écris en anglais');
       }
     }
 
-    function getBestMaleEnglishVoice() {
+    // --- Décodage PCM / Audio Gemini TTS ---
+    function parseSampleRate(mimeType) {
+      const m = /rate=(\d+)/i.exec(mimeType || '');
+      return m ? parseInt(m[1], 10) : 24000;
+    }
+
+    function base64ToArrayBuffer(b64) {
+      const binary = atob(b64);
+      const len = binary.length;
+      const bytes = new Uint8Array(len);
+      for (let i = 0; i < len; i++) {
+        bytes[i] = binary.charCodeAt(i);
+      }
+      return bytes.buffer;
+    }
+
+    function pcm16ToAudioBuffer(ctx, arrayBuffer, sampleRate) {
+      const view = new DataView(arrayBuffer);
+      const samples = Math.floor(arrayBuffer.byteLength / 2);
+      const buffer = ctx.createBuffer(1, samples, sampleRate);
+      const channel = buffer.getChannelData(0);
+      for (let i = 0; i < samples; i++) {
+        channel[i] = view.getInt16(i * 2, true) / 32768;
+      }
+      return buffer;
+    }
+
+    async function decodeGeminiAudio(base64Data, mimeType) {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) throw new Error('WebAudio non supporté');
+      if (!audioCtx) audioCtx = new AudioCtx();
+      if (audioCtx.state === 'suspended') {
+        await audioCtx.resume();
+      }
+      const rawBuf = base64ToArrayBuffer(base64Data);
+      if (/pcm|l16/i.test(mimeType || '')) {
+        const rate = parseSampleRate(mimeType);
+        return pcm16ToAudioBuffer(audioCtx, rawBuf, rate);
+      }
+      return await audioCtx.decodeAudioData(rawBuf.slice(0));
+    }
+
+    async function playDecodedAudioBuffer(audioBuffer, playId) {
+      if (playId !== currentPlayId) return false;
+      if (!audioCtx) return false;
+      if (audioCtx.state === 'suspended') {
+        try { await audioCtx.resume(); } catch (e) {}
+      }
+      if (audioCtx.state !== 'running') return false;
+
+      return new Promise((resolve) => {
+        const source = audioCtx.createBufferSource();
+        source.buffer = audioBuffer;
+        source.connect(audioCtx.destination);
+        activeAudioSource = source;
+
+        setStatus('🔊 Voix IA Gemini...');
+
+        source.onended = () => {
+          if (playId === currentPlayId) {
+            activeAudioSource = null;
+            resetActiveSpeakBtn();
+            setStatus('Prêt · Parle ou écris en anglais');
+          }
+          resolve(true);
+        };
+
+        try {
+          source.start(0);
+        } catch (e) {
+          activeAudioSource = null;
+          resolve(false);
+        }
+      });
+    }
+
+    async function fetchGeminiTTSBuffer(apiKey, text, playId) {
+      if (ttsAudioCache.has(text)) {
+        return ttsAudioCache.get(text);
+      }
+      if (Date.now() < ttsCooldownUntil) return null;
+
+      const ttsModels = [...new Set([...discoveredTtsModels, ...TTS_SEED_MODELS])];
+
+      for (const model of ttsModels) {
+        if (playId !== currentPlayId) return null;
+
+        const controller = new AbortController();
+        activeTtsAbort = controller;
+        const timer = setTimeout(() => controller.abort(), 5500);
+
+        try {
+          const response = await fetch(
+            `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`,
+            {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              signal: controller.signal,
+              body: JSON.stringify({
+                contents: [{ parts: [{ text }] }],
+                generationConfig: {
+                  responseModalities: ['AUDIO'],
+                  speechConfig: {
+                    voiceConfig: {
+                      prebuiltVoiceConfig: {
+                        voiceName: 'Charon'
+                      }
+                    }
+                  }
+                }
+              })
+            }
+          );
+
+          clearTimeout(timer);
+          if (activeTtsAbort === controller) activeTtsAbort = null;
+
+          if (response.status === 429) {
+            ttsCooldownUntil = Date.now() + 90 * 1000;
+            return null;
+          }
+          if (response.status === 503) {
+            ttsCooldownUntil = Date.now() + 30 * 1000;
+            continue;
+          }
+          if (!response.ok) continue;
+
+          const data = await response.json();
+          const parts = data.candidates?.[0]?.content?.parts || [];
+          const audioPart = parts.find(p => p.inlineData && p.inlineData.data);
+          if (!audioPart) continue;
+
+          if (playId !== currentPlayId) return null;
+
+          const decoded = await decodeGeminiAudio(
+            audioPart.inlineData.data,
+            audioPart.inlineData.mimeType || 'audio/L16;codec=pcm;rate=24000'
+          );
+
+          // Mise en cache (max 25 phrases) pour relecture instantanée
+          if (ttsAudioCache.size >= 25) {
+            const firstKey = ttsAudioCache.keys().next().value;
+            ttsAudioCache.delete(firstKey);
+          }
+          ttsAudioCache.set(text, decoded);
+          return decoded;
+        } catch (e) {
+          clearTimeout(timer);
+          if (activeTtsAbort === controller) activeTtsAbort = null;
+          if (playId !== currentPlayId) return null;
+        }
+      }
+
+      return null;
+    }
+
+    // --- Sélecteur de la meilleure voix naturelle iPhone (en excluant les voix robotiques) ---
+    function getBestNaturalEnglishVoice() {
       if (!('speechSynthesis' in window)) return null;
       const voices = window.speechSynthesis.getVoices() || [];
-      const preferred = ['Daniel', 'Arthur', 'Oliver', 'Alex', 'Aaron', 'Google UK English Male'];
-      for (const name of preferred) {
-        const v = voices.find(voice => voice.name.includes(name) && voice.lang.startsWith('en'));
-        if (v) return v;
+      const enVoices = voices.filter(v => v.lang && v.lang.toLowerCase().startsWith('en'));
+      if (enVoices.length === 0) return null;
+
+      const banned = /eloquence|albert|bad news|bahh|bells|boing|bubbles|cellos|eddy|flo|good news|grandma|grandpa|jester|organ|ralph|reed|rocko|sandy|shelley|superstar|trinoids|whisper|wobble|zarvox|kathy|fred|junior/i;
+      const preferredNatural = /arthur|jamie|oliver|serena|martha|samantha|ava|allison|aaron|evan|nicky|daniel|kate|stephanie|google uk|google us/i;
+
+      let best = null;
+      let bestScore = -9999;
+
+      for (const v of enVoices) {
+        const id = `${v.name || ''} ${v.voiceURI || ''}`;
+        if (banned.test(id)) continue;
+
+        let score = 0;
+        if (/premium|siri/i.test(id)) score += 120;
+        else if (/enhanced|neural|natural/i.test(id)) score += 85;
+        if (/compact/i.test(id)) score -= 45;
+
+        if (preferredNatural.test(v.name || '')) score += 40;
+        if (/arthur|jamie|serena|ava|samantha/i.test(v.name || '')) score += 20;
+        if (/^en-GB/i.test(v.lang)) score += 15;
+        else if (/^en-US/i.test(v.lang)) score += 12;
+
+        if (score > bestScore) {
+          bestScore = score;
+          best = v;
+        }
       }
-      return voices.find(v => v.lang.startsWith('en-GB')) || voices.find(v => v.lang.startsWith('en')) || null;
+
+      return best || enVoices[0];
     }
 
     function splitIntoSentences(text) {
@@ -681,33 +898,20 @@
       return parts.map(p => p.trim()).filter(Boolean);
     }
 
-    function speakCoachReply(text, btnEl = null) {
-      if (!text || !text.trim() || !('speechSynthesis' in window)) return;
-
-      const wasMicActive = isRecording;
-      if (isRecording) {
-        abortActiveMic();
+    function speakNativeiOS(cleanText, playId, delayMs = 40) {
+      if (playId !== currentPlayId || !('speechSynthesis' in window)) {
+        resetActiveSpeakBtn();
+        return;
       }
 
-      const wasSpeaking = window.speechSynthesis.speaking || window.speechSynthesis.pending;
-      stopAllAudio();
-      const myPlayId = currentPlayId;
-
-      if (btnEl) {
-        if (!btnEl.dataset.origLabel) btnEl.dataset.origLabel = btnEl.textContent;
-        activeSpeakBtn = btnEl;
-        btnEl.classList.add('playing');
-        btnEl.textContent = '🔊 Lecture...';
-      }
-
-      const chunks = splitIntoSentences(text);
+      const chunks = splitIntoSentences(cleanText);
       if (chunks.length === 0) {
         resetActiveSpeakBtn();
         return;
       }
 
       const speakChunk = (idx) => {
-        if (myPlayId !== currentPlayId) return;
+        if (playId !== currentPlayId) return;
         if (idx >= chunks.length) {
           resetActiveSpeakBtn();
           setStatus('Prêt · Parle ou écris en anglais');
@@ -715,29 +919,33 @@
         }
 
         const utterance = new SpeechSynthesisUtterance(chunks[idx]);
-        utterance.lang = 'en-GB';
+        const voice = getBestNaturalEnglishVoice();
+        if (voice) {
+          utterance.voice = voice;
+          utterance.lang = voice.lang || 'en-GB';
+        } else {
+          utterance.lang = 'en-GB';
+        }
         utterance.rate = 0.96;
+        utterance.pitch = 1.0;
         utterance.volume = 1;
-
-        const voice = getBestMaleEnglishVoice();
-        if (voice) utterance.voice = voice;
 
         window._utteranceQueue = [utterance];
 
         utterance.onstart = () => {
-          if (myPlayId === currentPlayId) {
-            setStatus('🔊 Le coach parle...');
+          if (playId === currentPlayId) {
+            setStatus('🔊 Le coach parle (voix iPhone)...');
           }
         };
         utterance.onend = () => {
-          if (myPlayId === currentPlayId) {
+          if (playId === currentPlayId) {
             speakChunk(idx + 1);
           }
         };
         utterance.onerror = () => {
-          if (myPlayId === currentPlayId) {
+          if (playId === currentPlayId) {
             resetActiveSpeakBtn();
-            setStatus('Prêt · Touche 🔊 Écouter si le son est bloqué');
+            setStatus('Prêt · Touche 🔊 Écouter si le son est coupé');
           }
         };
 
@@ -749,13 +957,51 @@
         }
       };
 
-      // Délai court pour laisser iOS libérer la session audio du micro ou d'un cancel()
-      const delay = wasMicActive ? 220 : (wasSpeaking ? 80 : 30);
-      setTimeout(() => speakChunk(0), delay);
+      setTimeout(() => speakChunk(0), delayMs);
+    }
+
+    async function speakCoachReply(text, btnEl = null) {
+      if (!text || !text.trim()) return;
+
+      const wasMicActive = isRecording;
+      if (isRecording) abortActiveMic();
+
+      const wasSpeaking = ('speechSynthesis' in window) && (window.speechSynthesis.speaking || window.speechSynthesis.pending);
+      stopAllAudio();
+      const myPlayId = currentPlayId;
+
+      if (btnEl) {
+        if (!btnEl.dataset.origLabel) btnEl.dataset.origLabel = btnEl.textContent;
+        activeSpeakBtn = btnEl;
+        btnEl.classList.add('playing');
+        btnEl.textContent = '🔊 Lecture...';
+      }
+
+      const cleanText = text.replace(/[*_`#]/g, '').replace(/\s+/g, ' ').trim();
+      const apiKey = localStorage.getItem('gemini_api_key');
+
+      // 1. PRIORITÉ : Voix IA Gemini studio
+      if (apiKey && Date.now() >= ttsCooldownUntil) {
+        if (!ttsAudioCache.has(cleanText)) {
+          setStatus('🔊 Voix IA Gemini...');
+        }
+        const aiBuffer = await fetchGeminiTTSBuffer(apiKey, cleanText, myPlayId);
+        if (myPlayId !== currentPlayId) return;
+
+        if (aiBuffer) {
+          const played = await playDecodedAudioBuffer(aiBuffer, myPlayId);
+          if (played || myPlayId !== currentPlayId) return;
+        }
+      }
+
+      // 2. SECOURS AUTOMATIQUE : Meilleure voix naturelle iPhone
+      if (myPlayId !== currentPlayId) return;
+      const delay = wasMicActive ? 180 : (wasSpeaking ? 75 : 25);
+      speakNativeiOS(cleanText, myPlayId, delay);
     }
 
     if ('speechSynthesis' in window) {
-      window.speechSynthesis.onvoiceschanged = () => getBestMaleEnglishVoice();
+      window.speechSynthesis.onvoiceschanged = () => getBestNaturalEnglishVoice();
     }
 
     // ==========================================
@@ -768,12 +1014,8 @@
       document.getElementById('tab-' + tabName).classList.add('active');
       if (btn) btn.classList.add('active');
 
-      if (tabName === 'lexique') {
-        document.getElementById('dot-lexique').classList.remove('show');
-      }
-      if (tabName === 'cours') {
-        document.getElementById('dot-cours').classList.remove('show');
-      }
+      if (tabName === 'lexique') document.getElementById('dot-lexique').classList.remove('show');
+      if (tabName === 'cours') document.getElementById('dot-cours').classList.remove('show');
     }
 
     function openApiModal() {
@@ -791,64 +1033,59 @@
         localStorage.setItem('gemini_api_key', key);
         cachedDiscoveredModels = null;
         lastWorkingModel = null;
-        localStorage.removeItem('emc_models_cache_v2');
+        deadModels.clear();
+        modelCooldowns.clear();
+        ttsCooldownUntil = 0;
+        localStorage.removeItem('emc_models_cache_v3');
+        localStorage.removeItem('emc_last_model_v3');
         closeApiModal();
         setStatus('✅ Clé API enregistrée');
-        discoverActiveModels(key); // Pré-charge la liste des modèles réels immédiatement
+        discoverActiveModels(key, true);
       } else {
         alert('Merci de coller une clé API valide.');
       }
     }
 
     // ==========================================
-    // 3. MOTEUR API GEMINI ULTRA-FIABLE & ÉVOLUTIF
+    // 3. MOTEUR API GEMINI ULTRA-RAPIDE (COURSE PARALLÈLE + AUTO-MAJ)
     // ==========================================
-    const SEED_MODELS = [
-      'gemini-2.5-flash',
+    const FAST_SEED_MODELS = [
       'gemini-2.5-flash-lite',
-      'gemini-flash-latest',
+      'gemini-2.5-flash',
       'gemini-flash-lite-latest',
-      'gemini-2.0-flash',
-      'gemini-2.0-flash-lite'
+      'gemini-flash-latest',
+      'gemini-2.0-flash-lite',
+      'gemini-2.0-flash'
     ];
 
     let cachedDiscoveredModels = null;
-    let lastWorkingModel = localStorage.getItem('emc_last_model_v2') || null;
+    let lastWorkingModel = localStorage.getItem('emc_last_model_v3') || null;
+    const deadModels = new Set();
+    const modelCooldowns = new Map(); // model -> timestamp fin de quarantaine
 
-    function wait(ms) {
-      return new Promise(resolve => setTimeout(resolve, ms));
+    function isModelReady(model) {
+      if (!model || deadModels.has(model)) return false;
+      const until = modelCooldowns.get(model) || 0;
+      return Date.now() >= until;
     }
 
-    async function fetchWithTimeout(url, options = {}, timeoutMs = 14000) {
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), timeoutMs);
-      try {
-        return await fetch(url, { ...options, signal: controller.signal });
-      } finally {
-        clearTimeout(timer);
-      }
-    }
-
-    function scoreModelForChat(name) {
+    function scoreFastChatModel(name) {
       const n = name.toLowerCase();
       let score = 0;
-      if (n.includes('flash-lite')) score += 260;
-      else if (n.includes('flash')) score += 300;
-      else if (n.includes('pro')) score += 120;
+
+      // Priorité absolue à la rapidité (Flash-Lite & Flash stables)
+      if (n.includes('flash-lite')) score += 420;
+      else if (n.includes('flash')) score += 380;
+      else if (n.includes('pro')) score += 100;
 
       if (n.includes('latest')) score += 40;
-      if (n.includes('preview') || n.includes('exp')) score -= 60;
-      if (n.includes('thinking')) score -= 50;
+      if (n.includes('preview') || n.includes('exp') || n.includes('thinking')) score -= 180;
 
-      const verMatch = n.match(/gemini-(\d+(?:\.\d+)?)/);
-      if (verMatch) score += parseFloat(verMatch[1]) * 30;
+      const ver = n.match(/gemini-(\d+(?:\.\d+)?)/);
+      if (ver) score += parseFloat(ver[1]) * 25;
       return score;
     }
 
-    /**
-     * Interroge Google AI Studio pour connaître les modèles réellement actifs
-     * sur la clé API (y compris les futures versions Gemini).
-     */
     async function discoverActiveModels(apiKey, forceRefresh = false) {
       if (!forceRefresh && cachedDiscoveredModels && cachedDiscoveredModels.length > 0) {
         return cachedDiscoveredModels;
@@ -856,94 +1093,149 @@
 
       if (!forceRefresh) {
         try {
-          const saved = JSON.parse(localStorage.getItem('emc_models_cache_v2') || 'null');
+          const saved = JSON.parse(localStorage.getItem('emc_models_cache_v3') || 'null');
           if (saved && Array.isArray(saved.models) && saved.models.length > 0 && (Date.now() - saved.ts) < 6 * 3600 * 1000) {
             cachedDiscoveredModels = saved.models;
+            discoveredTtsModels = saved.ttsModels || [];
             return cachedDiscoveredModels;
           }
         } catch (e) {}
       }
 
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 5000);
       try {
-        const res = await fetchWithTimeout(
+        const res = await fetch(
           `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`,
-          {},
-          8000
+          { signal: controller.signal }
         );
+        clearTimeout(timer);
         if (!res.ok) return [];
         const data = await res.json();
-        const models = (data.models || [])
-          .filter(m =>
-            Array.isArray(m.supportedGenerationMethods) &&
-            m.supportedGenerationMethods.includes('generateContent') &&
-            m.name && m.name.toLowerCase().includes('gemini') &&
-            !/(tts|image|live|embedding|transcribe|robotics|omni|veo|lyria|aqa|computer-use|deep-research|nano|vision|bison|gecko)/i.test(m.name)
-          )
+        const rawList = (data.models || []).filter(m =>
+          Array.isArray(m.supportedGenerationMethods) &&
+          m.supportedGenerationMethods.includes('generateContent') &&
+          m.name && m.name.toLowerCase().includes('gemini')
+        );
+
+        discoveredTtsModels = rawList
+          .filter(m => /tts/i.test(m.name))
+          .map(m => m.name.replace(/^models\//, ''))
+          .sort((a, b) => (a.includes('flash') ? -1 : 1));
+
+        const chatModels = rawList
+          .filter(m => !/(tts|image|live|embedding|transcribe|robotics|omni|veo|lyria|aqa|computer-use|deep-research|nano|vision|bison|gecko)/i.test(m.name))
           .map(m => m.name.replace(/^models\//, ''));
 
-        models.sort((a, b) => scoreModelForChat(b) - scoreModelForChat(a));
-        cachedDiscoveredModels = [...new Set(models)].slice(0, 10);
+        chatModels.sort((a, b) => scoreFastChatModel(b) - scoreFastChatModel(a));
+        cachedDiscoveredModels = [...new Set(chatModels)].slice(0, 8);
 
         try {
-          localStorage.setItem('emc_models_cache_v2', JSON.stringify({
+          localStorage.setItem('emc_models_cache_v3', JSON.stringify({
             ts: Date.now(),
-            models: cachedDiscoveredModels
+            models: cachedDiscoveredModels,
+            ttsModels: discoveredTtsModels
           }));
         } catch (e) {}
 
         return cachedDiscoveredModels;
       } catch (e) {
+        clearTimeout(timer);
         return [];
       }
     }
 
     /**
-     * Boucle intelligente multi-passes :
-     * - Priorise les modèles réels actifs sur ta clé API
-     * - Ignore instantanément les 404
-     * - Teste sans responseMimeType si un modèle refuse le JSON strict (400)
-     * - Bascule entre plusieurs modèles en cas de surcharge (503 / 429)
-     * - Sort IMMÉDIATEMENT dès le premier résultat valide
+     * Requête ultra-rapide par "Hedged Race" :
+     * - Démarre sur le modèle le plus rapide connu
+     * - Si aucune réponse après 1.8s (ou erreur immédiate), lance le modèle suivant en parallèle
+     * - Dès le 1er retour valide, coupe les autres requêtes et sort instantanément !
      */
-    async function callGeminiWithRetry(apiKey, payload, statusCallback) {
-      let lastError = 'Serveur temporairement saturé';
-      const discovered = await discoverActiveModels(apiKey);
+    async function callGeminiFast(apiKey, payload, statusCallback, isAudioTurn = false) {
+      // Ne bloque pas l'envoi si la découverte n'est pas encore en cache : on lance en arrière-plan
+      let discovered = cachedDiscoveredModels || [];
+      if (discovered.length === 0) {
+        discoverActiveModels(apiKey);
+      }
 
-      const candidates = [...new Set([
+      let candidates = [...new Set([
         ...(lastWorkingModel ? [lastWorkingModel] : []),
-        ...discovered,
-        ...SEED_MODELS
-      ])].filter(Boolean);
+        ...FAST_SEED_MODELS,
+        ...discovered
+      ])].filter(isModelReady);
 
-      const deadModels = new Set();
-      let attemptNum = 0;
+      // Si tous les modèles étaient temporairement en quarantaine, on réinitialise les cooldowns (hors 404)
+      if (candidates.length === 0) {
+        modelCooldowns.clear();
+        candidates = [...new Set([...FAST_SEED_MODELS, ...discovered])].filter(m => !deadModels.has(m));
+      }
 
-      for (let pass = 1; pass <= 2; pass++) {
-        for (const model of candidates) {
-          if (deadModels.has(model)) continue;
+      const timeoutMs = isAudioTurn ? 10500 : 7500;
+      const hedgeDelayMs = isAudioTurn ? 2600 : 1800;
 
-          attemptNum++;
-          if (statusCallback) {
-            statusCallback(
-              attemptNum === 1
-                ? '⏳ Le coach réfléchit...'
-                : `⏳ Connexion optimisée (essai ${attemptNum})...`
-            );
+      return new Promise((resolve, reject) => {
+        let nextIdx = 0;
+        let inFlight = 0;
+        let settled = false;
+        let lastError = 'Serveur temporairement saturé';
+        const controllers = new Set();
+        let hedgeInterval = null;
+
+        const cleanupAll = () => {
+          if (hedgeInterval) {
+            clearInterval(hedgeInterval);
+            hedgeInterval = null;
           }
+          controllers.forEach(c => {
+            try { c.abort(); } catch (e) {}
+          });
+          controllers.clear();
+        };
+
+        const finishSuccess = (model, text) => {
+          if (settled) return;
+          settled = true;
+          cleanupAll();
+          lastWorkingModel = model;
+          try { localStorage.setItem('emc_last_model_v3', model); } catch (e) {}
+          resolve(text);
+        };
+
+        const finishError = (msg) => {
+          if (settled) return;
+          settled = true;
+          cleanupAll();
+          reject(new Error(msg));
+        };
+
+        const runSingleModel = async (model) => {
+          inFlight++;
+          const attemptController = new AbortController();
+          controllers.add(attemptController);
 
           let currentPayload = payload;
 
-          for (let modeTry = 0; modeTry < 2; modeTry++) {
-            try {
-              const response = await fetchWithTimeout(
-                `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`,
-                {
-                  method: 'POST',
-                  headers: { 'Content-Type': 'application/json' },
-                  body: JSON.stringify(currentPayload)
-                },
-                14000
-              );
+          try {
+            for (let modeTry = 0; modeTry < 2; modeTry++) {
+              if (settled) return;
+              const tId = setTimeout(() => attemptController.abort(), timeoutMs);
+
+              let response;
+              try {
+                response = await fetch(
+                  `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`,
+                  {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(currentPayload),
+                    signal: attemptController.signal
+                  }
+                );
+              } finally {
+                clearTimeout(tId);
+              }
+
+              if (settled) return;
 
               let data = {};
               try { data = await response.json(); } catch (e) {}
@@ -951,27 +1243,34 @@
               if (response.ok) {
                 const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
                 if (text && text.trim()) {
-                  lastWorkingModel = model;
-                  try { localStorage.setItem('emc_last_model_v2', model); } catch (e) {}
-                  return text; // Succès : sortie immédiate de la boucle !
+                  finishSuccess(model, text);
+                  return;
                 }
               }
 
               const errMsg = data.error?.message || `HTTP ${response.status}`;
               lastError = errMsg;
 
-              // Clé API invalide : inutile de continuer
               if (response.status === 401 || response.status === 403 || errMsg.toLowerCase().includes('api key')) {
-                throw new Error(errMsg);
+                finishError(errMsg);
+                return;
               }
 
-              // Modèle inexistant/déprécié : on l'élimine sans attendre
               if (response.status === 404) {
                 deadModels.add(model);
                 break;
               }
 
-              // Si le modèle refuse responseMimeType: application/json (400), on retente immédiatement sans
+              if (response.status === 429) {
+                modelCooldowns.set(model, Date.now() + 5 * 60 * 1000);
+                break;
+              }
+
+              if (response.status === 503) {
+                modelCooldowns.set(model, Date.now() + 45 * 1000);
+                break;
+              }
+
               if (response.status === 400 && modeTry === 0 && currentPayload.generationConfig?.responseMimeType) {
                 currentPayload = {
                   ...currentPayload,
@@ -979,29 +1278,45 @@
                 };
                 continue;
               }
-
-              // Sur 429 (quota) ou 503 (high demand), on passe vite au modèle suivant
-              if (response.status === 429 || response.status === 503) {
-                await wait(350);
-              }
-              break;
-            } catch (err) {
-              if (err.message && err.message.toLowerCase().includes('api key')) {
-                throw err;
-              }
-              lastError = err.name === 'AbortError' ? 'Délai dépassé' : (err.message || 'Erreur réseau');
               break;
             }
+          } catch (err) {
+            if (!settled) {
+              lastError = err.name === 'AbortError' ? 'Temps de réponse dépassé' : (err.message || 'Erreur réseau');
+            }
+          } finally {
+            controllers.delete(attemptController);
+            inFlight--;
+            if (!settled) {
+              if (nextIdx < candidates.length) {
+                launchNext();
+              } else if (inFlight === 0) {
+                finishError(lastError);
+              }
+            }
           }
-        }
+        };
 
-        // Pause courte avant la 2e passe si tous les modèles étaient occupés
-        if (pass === 1) {
-          await wait(1200);
-        }
-      }
+        const launchNext = () => {
+          if (settled || nextIdx >= candidates.length || inFlight >= 3) return;
+          const model = candidates[nextIdx++];
+          if (statusCallback) {
+            statusCallback(nextIdx === 1 ? '⏳ Le coach réfléchit...' : '⚡ Accélération en cours...');
+          }
+          runSingleModel(model);
+        };
 
-      throw new Error(lastError);
+        // Démarre immédiatement sur le 1er modèle, puis lance en renfort si > 1.8s
+        launchNext();
+        hedgeInterval = setInterval(() => {
+          if (settled || nextIdx >= candidates.length) {
+            clearInterval(hedgeInterval);
+            hedgeInterval = null;
+            return;
+          }
+          launchNext();
+        }, hedgeDelayMs);
+      });
     }
 
     function parseCoachJSON(raw) {
@@ -1020,17 +1335,15 @@
     }
 
     // ==========================================
-    // 4. MICROPHONE DOUBLE-SÉCURITÉ (DICTÉE LIVE + AUDIO DIRECT)
+    // 4. MICROPHONE DOUBLE-SÉCURITÉ (DICTÉE LIVE + AUDIO COMPRESSÉ)
     // ==========================================
     let recognition = null;
     let isRecording = false;
-    let micMode = 'speech'; // 'speech' (dictée live) ou 'audio' (MediaRecorder -> Gemini)
+    let micMode = 'speech';
     let speechFailCount = 0;
     let finalTranscript = '';
     let latestTranscript = '';
-    let micStoppedManually = false;
 
-    // Variables pour le mode de secours Audio Direct (MediaRecorder)
     let mediaRecorder = null;
     let audioChunks = [];
     let activeMediaStream = null;
@@ -1058,23 +1371,21 @@
         return;
       }
 
-      // Si on est déjà en train d'enregistrer, on arrête proprement pour envoyer
       if (isRecording) {
-        micStoppedManually = true;
+        // Débloque l'AudioContext dès que l'utilisateur arrête le micro pour que la voix IA parte automatiquement
         if (micMode === 'speech' && recognition) {
           try { recognition.stop(); } catch (e) {}
         } else if (micMode === 'audio' && mediaRecorder && mediaRecorder.state !== 'inactive') {
           try { mediaRecorder.stop(); } catch (e) {}
         }
+        setTimeout(() => ensureAudioContextUnlocked(), 120);
         return;
       }
 
-      // IMPORTANT iOS : ne jamais lancer speechSynthesis.speak() ici.
-      // Si la voix est en train de parler, on l'arrête et on laisse 180ms à iOS avant d'ouvrir le micro.
-      const wasSpeaking = ('speechSynthesis' in window) && (window.speechSynthesis.speaking || window.speechSynthesis.pending);
-      if (wasSpeaking) {
+      const wasPlaying = Boolean(activeAudioSource) || (('speechSynthesis' in window) && (window.speechSynthesis.speaking || window.speechSynthesis.pending));
+      if (wasPlaying) {
         stopAllAudio();
-        setTimeout(() => startMicCapture(), 180);
+        setTimeout(() => startMicCapture(), 160);
       } else {
         startMicCapture();
       }
@@ -1095,11 +1406,10 @@
 
       finalTranscript = '';
       latestTranscript = '';
-      micStoppedManually = false;
 
       recognition = new SpeechRecognition();
       recognition.lang = 'en-US';
-      recognition.interimResults = true; // Écrit en temps réel dans le champ
+      recognition.interimResults = true;
       recognition.continuous = false;
       recognition.maxAlternatives = 1;
 
@@ -1114,11 +1424,8 @@
         finalTranscript = '';
         for (let i = 0; i < event.results.length; i++) {
           const piece = event.results[i][0].transcript;
-          if (event.results[i].isFinal) {
-            finalTranscript += piece + ' ';
-          } else {
-            interim += piece;
-          }
+          if (event.results[i].isFinal) finalTranscript += piece + ' ';
+          else interim += piece;
         }
         latestTranscript = (finalTranscript + interim).trim();
         if (latestTranscript) {
@@ -1131,17 +1438,16 @@
         const err = event.error || 'unknown';
         if (err === 'aborted') return;
 
-        // En cas de blocage dictée iOS (audio-capture, service-not-allowed, etc.), on passe en mode Audio Direct
         if (err === 'audio-capture' || err === 'service-not-allowed' || err === 'not-allowed') {
           micMode = 'audio';
-          setStatus('🎙️ Bascule sur mode audio direct... Rappuie sur le micro');
+          setStatus('🎙️ Mode Audio Direct activé → rappuie sur 🎙️');
           return;
         }
 
         speechFailCount++;
         if (speechFailCount >= 2 && typeof MediaRecorder !== 'undefined') {
           micMode = 'audio';
-          setStatus('🎙️ Dictée Safari bloquée → Mode Audio Direct activé ! Rappuie sur 🎙️');
+          setStatus('🎙️ Mode Audio Direct activé → rappuie sur 🎙️');
         } else {
           setStatus('🎙️ Aucune voix captée. Réessaie en parlant bien près du micro.');
         }
@@ -1169,9 +1475,6 @@
       }
     }
 
-    /**
-     * Filet de sécurité 100% fiable sur iPhone : enregistre l'audio et l'envoie directement à Gemini
-     */
     async function startDirectAudioRecording() {
       const micBtn = document.getElementById('mic-btn');
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === 'undefined') {
@@ -1188,7 +1491,13 @@
         else if (MediaRecorder.isTypeSupported('audio/webm;codecs=opus')) mimeType = 'audio/webm;codecs=opus';
         else if (MediaRecorder.isTypeSupported('audio/webm')) mimeType = 'audio/webm';
 
-        mediaRecorder = mimeType ? new MediaRecorder(activeMediaStream, { mimeType }) : new MediaRecorder(activeMediaStream);
+        // Bitrate optimisé (24 kbps) pour un envoi quasi instantané
+        const recOptions = mimeType ? { mimeType, audioBitsPerSecond: 24000 } : { audioBitsPerSecond: 24000 };
+        try {
+          mediaRecorder = new MediaRecorder(activeMediaStream, recOptions);
+        } catch (e) {
+          mediaRecorder = mimeType ? new MediaRecorder(activeMediaStream, { mimeType }) : new MediaRecorder(activeMediaStream);
+        }
 
         mediaRecorder.ondataavailable = (e) => {
           if (e.data && e.data.size > 0) audioChunks.push(e.data);
@@ -1209,7 +1518,7 @@
 
           const finalMime = mediaRecorder.mimeType || mimeType || 'audio/mp4';
           const blob = new Blob(audioChunks, { type: finalMime });
-          if (blob.size < 1000) {
+          if (blob.size < 800) {
             setStatus('Audio trop court. Parle au moins 1 seconde.');
             return;
           }
@@ -1220,7 +1529,7 @@
         mediaRecorder.start();
         isRecording = true;
         micBtn.classList.add('recording');
-        setStatus('🎙️ Enregistrement en cours... Appuie sur 🎙️ pour envoyer');
+        setStatus('🎙️ Enregistrement... Appuie sur 🎙️ pour envoyer');
       } catch (err) {
         isRecording = false;
         micBtn.classList.remove('recording');
@@ -1231,10 +1540,7 @@
     function blobToBase64(blob) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
-        reader.onloadend = () => {
-          const result = reader.result || '';
-          resolve(String(result).split(',')[1] || '');
-        };
+        reader.onloadend = () => resolve(String(reader.result || '').split(',')[1] || '');
         reader.onerror = reject;
         reader.readAsDataURL(blob);
       });
@@ -1303,10 +1609,10 @@
       return {
         parts: [{
           text: `You are an elite, warm British/International C1/C2 English Mastery Coach.
-Respond ONLY with a valid JSON object (no markdown, no extra text) using this exact schema:
+Respond ONLY with a compact valid JSON object (no markdown) using this exact schema:
 {
-${extraField}  "reply": "Your natural conversational English reply (2 to 3 sentences max, idiomatic C1/C2).",
-  "tip": "Short phrasing upgrade or correction in French/English if the user made an error or used basic B1/B2 wording, otherwise empty string.",
+${extraField}  "reply": "Natural conversational English reply (2 concise sentences max, idiomatic C1/C2).",
+  "tip": "Short phrasing upgrade or correction in French/English if needed, else empty string.",
   "new_vocab": [
     {
       "word": "Useful C1/C2 word or expression related to the user's message or gap",
@@ -1323,15 +1629,15 @@ ${extraField}  "reply": "Your natural conversational English reply (2 to 3 sente
   }
 }
 Rules:
-- Always provide a natural, encouraging "reply" in English.
-- Add 1 item in "new_vocab" when you spot a useful C1/C2 upgrade for what the user tried to say (max 1 item per turn; empty array [] if nothing to add).
-- Provide "custom_course" ONLY when you spot a clear grammatical, vocabulary, or structural gap worth a focused mini-lesson (otherwise set "custom_course": null).`
+- Keep "reply" concise (max 2 sentences) for instant conversation flow.
+- Add at most 1 item in "new_vocab" when useful (or [] if none).
+- Set "custom_course" ONLY when you spot a clear grammatical, vocabulary, or structural gap (otherwise null).`
         }]
       };
     }
 
     function processCoachResponse(rawReply, myRequestId, userBubbleEl = null) {
-      if (myRequestId !== activeRequestId) return; // Ignore une ancienne requête dépassée
+      if (myRequestId !== activeRequestId) return;
 
       const parsed = parseCoachJSON(rawReply);
 
@@ -1390,7 +1696,7 @@ Rules:
 
       const payload = {
         systemInstruction: buildCoachSystemInstruction(false),
-        contents: conversationHistory.slice(-10),
+        contents: conversationHistory.slice(-8),
         generationConfig: {
           responseMimeType: 'application/json',
           temperature: 0.7
@@ -1398,9 +1704,9 @@ Rules:
       };
 
       try {
-        const rawReply = await callGeminiWithRetry(apiKey, payload, (msg) => {
+        const rawReply = await callGeminiFast(apiKey, payload, (msg) => {
           if (myRequestId === activeRequestId) setStatus(msg);
-        });
+        }, false);
         processCoachResponse(rawReply, myRequestId);
       } catch (err) {
         if (myRequestId !== activeRequestId) return;
@@ -1421,7 +1727,7 @@ Rules:
       const myRequestId = ++activeRequestId;
 
       try {
-        setStatus('⏳ Envoi de ta voix au coach...');
+        setStatus('⏳ Envoi de ta voix...');
         const base64Audio = await blobToBase64(blob);
 
         const audioTurn = {
@@ -1434,16 +1740,16 @@ Rules:
 
         const payload = {
           systemInstruction: buildCoachSystemInstruction(true),
-          contents: [...conversationHistory.slice(-8), audioTurn],
+          contents: [...conversationHistory.slice(-6), audioTurn],
           generationConfig: {
             responseMimeType: 'application/json',
             temperature: 0.7
           }
         };
 
-        const rawReply = await callGeminiWithRetry(apiKey, payload, (msg) => {
+        const rawReply = await callGeminiFast(apiKey, payload, (msg) => {
           if (myRequestId === activeRequestId) setStatus(msg);
-        });
+        }, true);
 
         processCoachResponse(rawReply, myRequestId, userBubbleEl);
       } catch (err) {
@@ -1785,7 +2091,7 @@ ${context} Return ONLY valid JSON.`
       };
 
       try {
-        const raw = await callGeminiWithRetry(apiKey, payload);
+        const raw = await callGeminiFast(apiKey, payload, null, false);
         const cleaned = raw.replace(/```json/gi, '').replace(/```/g, '').trim();
         const parsed = JSON.parse(cleaned.slice(cleaned.indexOf('{'), cleaned.lastIndexOf('}') + 1));
         if (parsed && parsed.q && Array.isArray(parsed.options) && typeof parsed.answer === 'number') {
