@@ -9,9 +9,16 @@
   <meta name="theme-color" content="#0284C7">
   <title>English Mastery Coach — by Davys Tarer</title>
 
-  <!-- Apple Touch Icon (SVG Data URI) -->
-  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%230284C7'/%3E%3Ctext x='90' y='105' font-family='-apple-system,sans-serif' font-size='64' font-weight='800' fill='white' text-anchor='middle'%3EC1%3C/text%3E%3Ctext x='90' y='142' font-family='-apple-system,sans-serif' font-size='18' font-weight='600' fill='%23BAE6FD' text-anchor='middle'%3EDAVYS%3C/text%3E%3C/svg%3E">
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%230284C7'/%3E%3Ctext x='90' y='112' font-family='-apple-system,sans-serif' font-size='72' font-weight='800' fill='white' text-anchor='middle'%3EC1%3C/text%3E%3C/svg%3E">
+  <!-- Logo écran d'accueil iPhone & Android -->
+  <link rel="apple-touch-icon" sizes="180x180" href="https://davystarer-web.github.io/C1-mastery-coach/icon.png">
+  <link rel="icon" type="image/png" href="https://davystarer-web.github.io/C1-mastery-coach/icon.png">
+
+  <!-- Aperçu avec logo dans WhatsApp -->
+  <meta property="og:title" content="Prof. Davys — English Mastery Coach">
+  <meta property="og:description" content="Coach d'anglais C1/C2 : conversation vocale, lexique et cours sur mesure.">
+  <meta property="og:image" content="https://davystarer-web.github.io/C1-mastery-coach/icon.png">
+  <meta property="og:url" content="https://davystarer-web.github.io/C1-mastery-coach/English_Mastery_Coach_by_Davys_Tarer.html">
+  <meta property="og:type" content="website">
 
   <style>
     :root {
@@ -25,6 +32,8 @@
       --text-muted: #64748B;
       --border: #E2E8F0;
       --success: #10B981;
+      --whatsapp: #25D366;
+      --whatsapp-dark: #16A34A;
       --danger: #EF4444;
       --perso-bg: #FEF3C7;
       --perso-text: #92400E;
@@ -53,30 +62,58 @@
     header {
       background: var(--bg-card);
       border-bottom: 1px solid var(--border);
-      padding: 12px 16px;
+      padding: 10px 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
       flex-shrink: 0;
       z-index: 10;
     }
 
+    .brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .brand-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid var(--primary-light);
+      flex-shrink: 0;
+    }
+
+    .brand {
+      min-width: 0;
+    }
+
     .brand h1 {
-      font-size: 1.05rem;
+      font-size: 1rem;
       font-weight: 800;
       color: var(--primary-dark);
       letter-spacing: -0.3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .brand p {
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       color: var(--text-muted);
       font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .header-actions {
       display: flex;
-      gap: 8px;
+      gap: 6px;
+      flex-shrink: 0;
     }
 
     .icon-btn {
@@ -84,18 +121,24 @@
       color: var(--primary-dark);
       border: none;
       border-radius: 10px;
-      padding: 8px 12px;
-      font-size: 0.84rem;
+      padding: 8px 10px;
+      font-size: 0.8rem;
       font-weight: 600;
       cursor: pointer;
       display: flex;
       align-items: center;
-      gap: 5px;
+      gap: 4px;
       touch-action: manipulation;
+      white-space: nowrap;
     }
 
     .icon-btn:active {
       transform: scale(0.96);
+    }
+
+    .icon-btn.share-btn {
+      background: #DCFCE7;
+      color: #166534;
     }
 
     /* Main Content Area */
@@ -373,6 +416,24 @@
       background: var(--primary-dark);
     }
 
+    .whatsapp-btn {
+      width: 100%;
+      background: var(--whatsapp-dark);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      padding: 13px;
+      font-size: 0.94rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 10px;
+      touch-action: manipulation;
+    }
+
+    .whatsapp-btn:active {
+      opacity: 0.9;
+    }
+
     .secondary-btn {
       width: 100%;
       background: var(--primary-light);
@@ -436,15 +497,15 @@
       display: block;
     }
 
-    /* Modal Multi-Clés API */
+    /* Modals */
     .modal-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.55);
+      background: rgba(15, 23, 42, 0.58);
       display: none;
       align-items: center;
       justify-content: center;
-      padding: 18px;
+      padding: 16px;
       z-index: 100;
     }
 
@@ -458,15 +519,41 @@
       padding: 20px;
       width: 100%;
       max-width: 410px;
-      max-height: 86dvh;
+      max-height: 88dvh;
       overflow-y: auto;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.2);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.22);
+      position: relative;
+    }
+
+    .modal-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
     }
 
     .modal h2 {
-      font-size: 1.12rem;
+      font-size: 1.1rem;
       color: var(--primary-dark);
-      margin-bottom: 6px;
+      line-height: 1.3;
+    }
+
+    .modal-close-x {
+      background: #F1F5F9;
+      color: var(--text-muted);
+      border: none;
+      border-radius: 50%;
+      width: 30px;
+      height: 30px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: manipulation;
     }
 
     .modal p {
@@ -476,6 +563,108 @@
       margin-bottom: 12px;
     }
 
+    /* Onboarding Guide Steps */
+    .guide-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      margin-bottom: 12px;
+    }
+
+    .guide-step {
+      background: #F8FAFC;
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 10px 12px;
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+
+    .guide-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #FFFFFF;
+      font-size: 0.78rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .guide-body strong {
+      display: block;
+      font-size: 0.86rem;
+      color: var(--primary-dark);
+      margin-bottom: 2px;
+    }
+
+    .guide-body span {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--text-main);
+      line-height: 1.4;
+    }
+
+    .guide-link-btn {
+      display: block;
+      text-align: center;
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      font-weight: 700;
+      font-size: 0.85rem;
+      padding: 10px 12px;
+      border-radius: 12px;
+      text-decoration: none;
+      margin-bottom: 10px;
+    }
+
+    /* Share / Daily Session Stats */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .stat-box {
+      background: var(--bg-main);
+      border: 1px solid var(--primary-light);
+      border-radius: 13px;
+      padding: 10px 6px;
+      text-align: center;
+    }
+
+    .stat-val {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+    }
+
+    .stat-lbl {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    .share-preview {
+      background: #F0FDF4;
+      border: 1px solid #BBF7D0;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.82rem;
+      color: #14532D;
+      line-height: 1.45;
+      margin-bottom: 8px;
+      white-space: pre-line;
+    }
+
+    /* Keys list */
     .keys-list {
       display: flex;
       flex-direction: column;
@@ -578,13 +767,26 @@
       border-radius: 12px;
       font-size: 0.84rem;
       line-height: 1.4;
-      margin-bottom: 14px;
+      margin-bottom: 10px;
     }
 
     .api-link-box a {
       color: var(--primary-dark);
       font-weight: 700;
       text-decoration: underline;
+    }
+
+    .text-link-btn {
+      background: none;
+      border: none;
+      color: var(--primary);
+      font-size: 0.82rem;
+      font-weight: 600;
+      text-decoration: underline;
+      cursor: pointer;
+      margin-bottom: 12px;
+      padding: 2px 0;
+      display: inline-block;
     }
 
     .modal-actions {
@@ -607,11 +809,15 @@
   <audio id="prof-audio" playsinline preload="auto" style="display:none"></audio>
 
   <header>
-    <div class="brand">
-      <h1>English Mastery Coach</h1>
-      <p>by Davys Tarer · Niveau C1/C2</p>
+    <div class="brand-wrap">
+      <img src="https://davystarer-web.github.io/C1-mastery-coach/icon.png" alt="Prof. Davys" class="brand-avatar" onerror="this.style.display='none'">
+      <div class="brand">
+        <h1>English Mastery Coach</h1>
+        <p>by Davys Tarer · Niveau C1/C2</p>
+      </div>
     </div>
     <div class="header-actions">
+      <button type="button" class="icon-btn share-btn" id="share-header-btn" onclick="openShareModal()" title="Partager ma session sur WhatsApp">🔥 Partager</button>
       <button type="button" class="icon-btn" id="api-header-btn" onclick="openApiModal()" title="Gérer les clés API">🔑 Clé API</button>
     </div>
   </header>
@@ -673,11 +879,65 @@
     </button>
   </nav>
 
-  <!-- MODALE MULTI-CLÉS API -->
+  <!-- MODALE 1 : MODE D'EMPLOI PREMIÈRE OUVERTURE -->
+  <div class="modal-overlay" id="guide-modal">
+    <div class="modal">
+      <div class="modal-top">
+        <h2>👋 Bienvenue sur Prof. Davys</h2>
+        <button type="button" class="modal-close-x" onclick="closeGuideModal(false)" aria-label="Fermer">✕</button>
+      </div>
+      <p>Pour un fonctionnement gratuit et quasi illimité (100 % fluide), suis ce rapide mode d'emploi une seule fois :</p>
+
+      <div class="guide-steps">
+        <div class="guide-step">
+          <div class="guide-num">1</div>
+          <div class="guide-body">
+            <strong>Créer ta Clé n°1 (1er projet)</strong>
+            <span>Ouvre Google AI Studio ci-dessous, appuie sur <b>Créer une clé API</b> sur le projet par défaut et copie-la.</span>
+          </div>
+        </div>
+        <div class="guide-step">
+          <div class="guide-num">2</div>
+          <div class="guide-body">
+            <strong>Créer ta Clé n°2 (2e projet séparé)</strong>
+            <span>Appuie de nouveau sur <b>Créer une clé API</b> en choisissant un <b>nouveau projet</b> : ça double ton quota gratuit.</span>
+          </div>
+        </div>
+        <div class="guide-step">
+          <div class="guide-num">3</div>
+          <div class="guide-body">
+            <strong>Créer ta Clé n°3 (3e projet séparé)</strong>
+            <span>Répète une dernière fois sur un 3e projet : si une clé est occupée, l'appli bascule automatiquement sur la suivante.</span>
+          </div>
+        </div>
+        <div class="guide-step">
+          <div class="guide-num">4</div>
+          <div class="guide-body">
+            <strong>Coller tes clés et parler !</strong>
+            <span>Colle chaque clé dans <b>🔑 Clé API</b> (avec <b>＋</b>), puis utilise le micro 🎙️ ou le clavier pour discuter avec Professeur Davys.</span>
+          </div>
+        </div>
+      </div>
+
+      <a class="guide-link-btn" href="https://aistudio.google.com/api-keys" target="_blank" rel="noopener noreferrer">
+        🔗 Ouvrir Google AI Studio (Créer mes clés) ↗
+      </a>
+
+      <div class="modal-actions">
+        <button type="button" class="secondary-btn" style="margin-top:0; flex:1;" onclick="closeGuideModal(false)">Passer</button>
+        <button type="button" class="primary-btn" style="margin-top:0; flex:1.3;" onclick="closeGuideModal(true)">Coller mes clés →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODALE 2 : MULTI-CLÉS API -->
   <div class="modal-overlay" id="api-modal">
     <div class="modal">
-      <h2>🔑 Clés d'accès Professeur Davys</h2>
-      <p>Tes clés restent stockées uniquement sur ton téléphone pour activer Professeur Davys. Tu peux en ajouter plusieurs : si l'une échoue ou atteint son quota, la suivante prend le relais automatiquement.</p>
+      <div class="modal-top">
+        <h2>🔑 Clés d'accès Professeur Davys</h2>
+        <button type="button" class="modal-close-x" onclick="closeApiModal()" aria-label="Fermer">✕</button>
+      </div>
+      <p>Tes clés restent stockées uniquement sur ton téléphone. Ajoute 2 ou 3 clés issues de projets séparés pour un relais automatique sans coupure.</p>
 
       <div class="keys-list" id="api-keys-list"></div>
 
@@ -687,11 +947,13 @@
       </div>
 
       <div class="api-link-box">
-        Besoin d'une clé gratuite (ou d'une clé de secours) ?<br>
+        Besoin d'une clé gratuite (1er, 2e ou 3e projet) ?<br>
         <a href="https://aistudio.google.com/api-keys" target="_blank" rel="noopener noreferrer">
           Générer une clé sur Google AI Studio ↗
         </a>
       </div>
+
+      <button type="button" class="text-link-btn" onclick="openGuideFromApiModal()">📖 Revoir le mode d'emploi (3 projets)</button>
 
       <div class="modal-actions">
         <button type="button" class="secondary-btn" style="margin-top:0; flex:1;" onclick="closeApiModal()">Fermer</button>
@@ -700,9 +962,189 @@
     </div>
   </div>
 
+  <!-- MODALE 3 : PARTAGE SESSION QUOTIDIENNE WHATSAPP -->
+  <div class="modal-overlay" id="share-modal">
+    <div class="modal">
+      <div class="modal-top">
+        <h2>🔥 Ma session du jour</h2>
+        <button type="button" class="modal-close-x" onclick="closeShareModal()" aria-label="Fermer">✕</button>
+      </div>
+      <p>Partage ta connexion et ta session quotidienne sur WhatsApp pour vous motiver entre potes !</p>
+
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-val" id="stat-streak">1 🔥</div>
+          <div class="stat-lbl">Jours de suite</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" id="stat-turns">0</div>
+          <div class="stat-lbl">Échanges ajd</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" id="stat-learned">0</div>
+          <div class="stat-lbl">Mots / Cours</div>
+        </div>
+      </div>
+
+      <div class="share-preview" id="share-preview-text"></div>
+
+      <button type="button" class="whatsapp-btn" onclick="shareOnWhatsApp()">📲 Envoyer sur WhatsApp</button>
+      <button type="button" class="secondary-btn" id="copy-share-btn" onclick="copyShareMessage()">📋 Copier le message</button>
+    </div>
+  </div>
+
   <script>
+    const APP_PUBLIC_URL = 'https://davystarer-web.github.io/C1-mastery-coach/English_Mastery_Coach_by_Davys_Tarer.html';
+
     // ==========================================
-    // 0. GESTION MULTI-CLÉS API (BASCULE AUTO)
+    // 0A. SUIVI DE SESSION QUOTIDIENNE & PARTAGE WHATSAPP
+    // ==========================================
+    function getTodayDateKey() {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function getYesterdayDateKey() {
+      const d = new Date();
+      d.setDate(d.getDate() - 1);
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function loadDailyStats() {
+      const today = getTodayDateKey();
+      const yesterday = getYesterdayDateKey();
+      let stats = { date: today, streak: 1, turnsToday: 0, vocabToday: 0, coursesToday: 0 };
+
+      try {
+        const saved = JSON.parse(localStorage.getItem('emc_daily_stats_v1') || 'null');
+        if (saved && saved.date) {
+          if (saved.date === today) {
+            stats = saved;
+          } else if (saved.date === yesterday) {
+            stats = {
+              date: today,
+              streak: (saved.streak || 1) + 1,
+              turnsToday: 0,
+              vocabToday: 0,
+              coursesToday: 0
+            };
+          } else {
+            stats = { date: today, streak: 1, turnsToday: 0, vocabToday: 0, coursesToday: 0 };
+          }
+        }
+      } catch (e) {}
+
+      localStorage.setItem('emc_daily_stats_v1', JSON.stringify(stats));
+      return stats;
+    }
+
+    function recordDailyActivity(turnsInc = 0, vocabInc = 0, courseInc = 0) {
+      const stats = loadDailyStats();
+      stats.turnsToday = (stats.turnsToday || 0) + turnsInc;
+      stats.vocabToday = (stats.vocabToday || 0) + vocabInc;
+      stats.coursesToday = (stats.coursesToday || 0) + courseInc;
+      localStorage.setItem('emc_daily_stats_v1', JSON.stringify(stats));
+      return stats;
+    }
+
+    function buildWhatsAppShareMessage() {
+      const stats = loadDailyStats();
+      const shareUrl = (window.location.protocol.startsWith('http')) ? window.location.href : APP_PUBLIC_URL;
+      const learned = (stats.vocabToday || 0) + (stats.coursesToday || 0);
+      const streakLabel = stats.streak > 1 ? `${stats.streak} jours de suite` : `1er jour`;
+
+      if (stats.turnsToday > 0) {
+        const details = [
+          `🔥 Série : ${streakLabel}`,
+          `💬 ${stats.turnsToday} échange${stats.turnsToday > 1 ? 's' : ''} en anglais`
+        ];
+        if (learned > 0) {
+          details.push(`📚 ${learned} nouveau${learned > 1 ? 'x' : ''} point${learned > 1 ? 's' : ''} C1/C2`);
+        }
+        return `✅ Session d'anglais C1/C2 validée aujourd'hui avec Prof. Davys !\n${details.join(' | ')}\n\nÀ ton tour de faire ta session quotidienne 💪👇\n${shareUrl}`;
+      }
+
+      return `👋 Je viens de me connecter sur Prof. Davys pour ma session d'anglais du jour !\n🔥 Série en cours : ${streakLabel}\n\nRejoins-moi et valide la tienne aujourd'hui 💪👇\n${shareUrl}`;
+    }
+
+    function openShareModal() {
+      const stats = loadDailyStats();
+      document.getElementById('stat-streak').textContent = `${stats.streak} 🔥`;
+      document.getElementById('stat-turns').textContent = String(stats.turnsToday || 0);
+      document.getElementById('stat-learned').textContent = String((stats.vocabToday || 0) + (stats.coursesToday || 0));
+      document.getElementById('share-preview-text').textContent = buildWhatsAppShareMessage();
+      document.getElementById('copy-share-btn').textContent = '📋 Copier le message';
+      document.getElementById('share-modal').classList.add('open');
+    }
+
+    function closeShareModal() {
+      document.getElementById('share-modal').classList.remove('open');
+    }
+
+    function shareOnWhatsApp() {
+      const msg = buildWhatsAppShareMessage();
+      const waUrl = `https://wa.me/?text=${encodeURIComponent(msg)}`;
+      window.open(waUrl, '_blank', 'noopener,noreferrer');
+    }
+
+    function copyShareMessage() {
+      const msg = buildWhatsAppShareMessage();
+      const btn = document.getElementById('copy-share-btn');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(msg).then(() => {
+          btn.textContent = '✅ Message copié !';
+        }).catch(() => {
+          fallbackCopyText(msg, btn);
+        });
+      } else {
+        fallbackCopyText(msg, btn);
+      }
+    }
+
+    function fallbackCopyText(text, btn) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        btn.textContent = '✅ Message copié !';
+      } catch (e) {
+        alert(text);
+      }
+      document.body.removeChild(ta);
+    }
+
+    // ==========================================
+    // 0B. MODE D'EMPLOI PREMIÈRE OUVERTURE
+    // ==========================================
+    function openGuideModal() {
+      document.getElementById('guide-modal').classList.add('open');
+    }
+
+    function closeGuideModal(openKeysAfter = false) {
+      localStorage.setItem('emc_onboarding_seen_v1', '1');
+      document.getElementById('guide-modal').classList.remove('open');
+      if (openKeysAfter) {
+        openApiModal();
+      }
+    }
+
+    function openGuideFromApiModal() {
+      closeApiModal();
+      openGuideModal();
+    }
+
+    // ==========================================
+    // 0C. GESTION MULTI-CLÉS API (BASCULE AUTO)
     // ==========================================
     let currentKeyIndex = 0;
     const keyInvalidMap = new Map();
@@ -741,7 +1183,7 @@
     function updateHeaderApiBtn(count) {
       const btn = document.getElementById('api-header-btn');
       if (!btn) return;
-      btn.textContent = count > 1 ? `🔑 Clés (${count})` : '🔑 Clé API';
+      btn.textContent = count > 1 ? `🔑 (${count})` : '🔑 Clé API';
     }
 
     function maskApiKey(key) {
@@ -783,7 +1225,7 @@
 
         const tag = document.createElement('span');
         tag.className = 'key-tag';
-        tag.textContent = idx === 0 ? 'Principale' : `Secours #${idx + 1}`;
+        tag.textContent = idx === 0 ? 'Projet #1' : `Projet #${idx + 1}`;
 
         const mask = document.createElement('span');
         mask.className = 'key-mask';
@@ -908,11 +1350,6 @@
       }
     }
 
-    /**
-     * Déverrouille le lecteur <audio> iOS de façon SYNCHRONE lors d'un clic.
-     * Contrairement à AudioContext et speechSynthesis, <audio> passe sur le canal Média
-     * (audible même en mode silencieux) et ne se bloque pas après le micro.
-     */
     function unlockAudioElementSync() {
       const el = document.getElementById('prof-audio');
       if (!el || audioElUnlocked) return;
@@ -986,7 +1423,6 @@
       }
     }
 
-    // --- Conversion PCM16 -> WAV natif pour <audio> Safari iOS ---
     function parseSampleRate(mimeType) {
       const m = /rate=(\d+)/i.exec(mimeType || '');
       return m ? parseInt(m[1], 10) : 24000;
@@ -1083,10 +1519,9 @@
 
       const orderedKeys = getOrderedApiKeys()
         .filter(k => Date.now() >= (ttsKeyCooldowns.get(k) || 0))
-        .slice(0, 2); // Max 2 clés tentées pour ne jamais faire attendre
+        .slice(0, 2);
       if (orderedKeys.length === 0) return null;
 
-      // Priorité au modèle Flash TTS le plus rapide
       const flashTts = discoveredTtsModels.filter(m => /flash/i.test(m));
       const ttsModel = flashTts[0] || TTS_SEED_MODELS[0];
 
@@ -1171,7 +1606,6 @@
       return null;
     }
 
-    // --- Sélecteur voix naturelle iPhone (secours si hors-ligne ou quota voix atteint) ---
     function getBestNaturalEnglishVoice() {
       if (!('speechSynthesis' in window)) return null;
       const voices = window.speechSynthesis.getVoices() || [];
@@ -1279,7 +1713,6 @@
     async function speakProfDavys(text, btnEl = null) {
       if (!text || !text.trim()) return;
 
-      // Rappuyer sur le bouton actif arrête immédiatement la lecture
       if (btnEl && btnEl === activeSpeakBtn) {
         stopAllAudio();
         return;
@@ -1499,7 +1932,6 @@
           const attemptController = new AbortController();
           controllers.add(attemptController);
 
-          // Désactive le "thinking" sur les modèles 2.5 pour des réponses quasi instantanées
           let currentPayload = {
             ...payload,
             generationConfig: {
@@ -1566,7 +1998,6 @@
                 break;
               }
 
-              // Repli automatique si un modèle refuse thinkingConfig ou responseMimeType (400)
               if (response.status === 400) {
                 if (currentPayload.generationConfig?.thinkingConfig) {
                   const nextCfg = { ...currentPayload.generationConfig };
@@ -1710,7 +2141,6 @@
         } else if (micMode === 'audio' && mediaRecorder && mediaRecorder.state !== 'inactive') {
           try { mediaRecorder.stop(); } catch (e) {}
         }
-        // Déverrouille le lecteur audio de façon SYNCHRONE dans le clic pour garantir la lecture auto
         unlockAudioElementSync();
         return;
       }
@@ -1985,26 +2415,30 @@ Rules:
       conversationHistory.push({ role: 'model', parts: [{ text: parsed.reply }] });
 
       const autoNotes = [];
+      let addedVocab = 0;
+      let addedCourse = 0;
 
       if (Array.isArray(parsed.new_vocab) && parsed.new_vocab.length > 0) {
-        let addedCount = 0;
         parsed.new_vocab.forEach(item => {
           if (item && item.word && item.meaning) {
-            if (saveCustomVocab(item)) addedCount++;
+            if (saveCustomVocab(item)) addedVocab++;
           }
         });
-        if (addedCount > 0) {
-          autoNotes.push(`📚 +${addedCount} ajouté au Lexique`);
+        if (addedVocab > 0) {
+          autoNotes.push(`📚 +${addedVocab} ajouté au Lexique`);
           document.getElementById('dot-lexique').classList.add('show');
         }
       }
 
       if (parsed.custom_course && parsed.custom_course.title && parsed.custom_course.content) {
         if (saveCustomCourse(parsed.custom_course)) {
+          addedCourse = 1;
           autoNotes.push('🎓 Cours particulier créé');
           document.getElementById('dot-cours').classList.add('show');
         }
       }
+
+      recordDailyActivity(1, addedVocab, addedCourse);
 
       const { speakBtn } = appendMessage('coach', parsed.reply, parsed.tip || '', autoNotes);
       speakProfDavys(parsed.reply, speakBtn);
@@ -2446,14 +2880,22 @@ ${context} Return ONLY valid JSON.`
 
     // Initialisation au chargement
     window.addEventListener('DOMContentLoaded', () => {
+      loadDailyStats();
       renderLexique();
       renderCours();
       renderQuiz();
+
       const savedKeys = getApiKeys();
       updateHeaderApiBtn(savedKeys.length);
-      if (savedKeys.length === 0) {
+
+      const guideSeen = localStorage.getItem('emc_onboarding_seen_v1');
+      if (!guideSeen) {
+        openGuideModal();
+      } else if (savedKeys.length === 0) {
         openApiModal();
-      } else {
+      }
+
+      if (savedKeys.length > 0) {
         discoverActiveModels(savedKeys[0]);
       }
     });
