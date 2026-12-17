@@ -32,7 +32,6 @@
       --text-muted: #64748B;
       --border: #E2E8F0;
       --success: #10B981;
-      --whatsapp: #25D366;
       --whatsapp-dark: #16A34A;
       --danger: #EF4444;
       --perso-bg: #FEF3C7;
@@ -841,7 +840,7 @@
 </head>
 <body>
 
-  <!-- Lecteur audio persistant iOS -->
+  <!-- Lecteur audio persistant iOS (passe sur le canal Média, même en mode silencieux) -->
   <audio id="prof-audio" playsinline preload="auto" style="display:none"></audio>
 
   <header>
@@ -854,7 +853,7 @@
     </div>
     <div class="header-actions">
       <button type="button" class="icon-btn share-btn" id="share-header-btn" onclick="openShareModal()" title="Partager ma session sur WhatsApp">🔥 Partager</button>
-      <button type="button" class="icon-btn" id="api-header-btn" onclick="openApiModal()" title="Gérer les clés API">🔑 Clé API</button>
+      <button type="button" class="icon-btn" id="api-header-btn" onclick="openApiModal()" title="Gérer les clés API et la voix">🔑 Clé API</button>
     </div>
   </header>
 
@@ -922,7 +921,7 @@
         <h2>👋 Bienvenue sur Prof. Davys</h2>
         <button type="button" class="modal-close-x" onclick="closeGuideModal(false)" aria-label="Fermer">✕</button>
       </div>
-      <p>Pour un fonctionnement gratuit et quasi illimité (100 % fluide), suis ce rapide mode d'emploi une seule fois :</p>
+      <p>Pour un fonctionnement gratuit et ultra-fluide (avec la voix studio de Prof. Davys), suis ce rapide mode d'emploi une seule fois :</p>
 
       <div class="guide-steps">
         <div class="guide-step">
@@ -966,7 +965,7 @@
     </div>
   </div>
 
-  <!-- MODALE 2 : MULTI-CLÉS API & CHOIX DE VOIX -->
+  <!-- MODALE 2 : MULTI-CLÉS API & OPTION VOIX -->
   <div class="modal-overlay" id="api-modal">
     <div class="modal">
       <div class="modal-top">
@@ -985,9 +984,9 @@
       <div class="voice-mode-box">
         <label class="voice-mode-label" for="ios-voice-fallback-checkbox">
           <input type="checkbox" id="ios-voice-fallback-checkbox">
-          <span>Prof. Davys + iOS Voice (secours)</span>
+          <span>Prof. Davys + iOS Voice (secours 4 s)</span>
         </label>
-        <div class="voice-mode-hint">Décoché : <b>Prof. Davys Voice</b> uniquement (voix IA). Coché : bascule sur la voix iOS si la voix IA dépasse 6 s.</div>
+        <div class="voice-mode-hint">Décoché (défaut) : <b>Prof. Davys Voice</b> uniquement (voix studio IA via tes clés). Coché : bascule sur la voix iOS si la voix IA dépasse 4 secondes.</div>
       </div>
 
       <div class="api-link-box">
@@ -1038,22 +1037,65 @@
   </div>
 
   <script>
+    // ==========================================
+    // CONSTANTES & ÉTAT GLOBAL (DÉCLARÉS EN TÊTE)
+    // ==========================================
     const APP_PUBLIC_URL = 'https://davystarer-web.github.io/C1-mastery-coach/English_Mastery_Coach_by_Davys_Tarer.html';
+    const SILENT_WAV = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
+    const AI_WITH_IOS_TIMEOUT_MS = 4000;   // Si option iOS cochée : secours après 4 s
+    const AI_ONLY_TIMEOUT_MS = 12000;      // Si mode Prof. Davys Voice uniquement : jusqu'à 12 s multi-clés
 
-    // ==========================================
-    // 0A. SUIVI DE SESSION QUOTIDIENNE & PARTAGE WHATSAPP
-    // ==========================================
-    function getTodayDateKey() {
-      const d = new Date();
-      const y = d.getFullYear();
-      const m = String(d.getMonth() + 1).padStart(2, '0');
-      const day = String(d.getDate()).padStart(2, '0');
-      return `${y}-${m}-${day}`;
+    let activeRequestId = 0;
+    let currentPlayId = 0;
+    let activeSpeakBtn = null;
+    let audioElUnlocked = false;
+    let activeTtsControllers = new Set();
+    const ttsUrlCache = new Map();
+    const TTS_SEED_MODELS = ['gemini-2.5-flash-preview-tts'];
+    let discoveredTtsModels = [];
+    window._utteranceQueue = [];
+
+    // État Micro
+    let recognition = null;
+    let isRecording = false;
+    const isStandaloneApp = window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
+    let micMode = isStandaloneApp ? 'audio' : 'speech';
+    let speechFailCount = 0;
+    let finalTranscript = '';
+    let latestTranscript = '';
+    let mediaRecorder = null;
+    let audioChunks = [];
+    let activeMediaStream = null;
+
+    // État Clés API & Modèles
+    let currentKeyIndex = 0;
+    const keyInvalidMap = new Map();
+    const ttsKeyCooldowns = new Map();
+    const FAST_SEED_MODELS = [
+      'gemini-2.5-flash-lite',
+      'gemini-2.5-flash',
+      'gemini-flash-lite-latest',
+      'gemini-flash-latest',
+      'gemini-2.0-flash-lite',
+      'gemini-2.0-flash'
+    ];
+    let cachedDiscoveredModels = null;
+    let lastWorkingModel = localStorage.getItem('emc_last_model_v3') || null;
+    const deadModels = new Set();
+    const modelCooldowns = new Map();
+    const conversationHistory = [];
+
+    function setStatus(msg) {
+      const el = document.getElementById('coach-status');
+      if (el) el.textContent = msg;
     }
 
-    function getYesterdayDateKey() {
+    // ==========================================
+    // 1. SUIVI DE SESSION QUOTIDIENNE & PARTAGE WHATSAPP
+    // ==========================================
+    function getDateKeyOffset(daysOffset = 0) {
       const d = new Date();
-      d.setDate(d.getDate() - 1);
+      d.setDate(d.getDate() + daysOffset);
       const y = d.getFullYear();
       const m = String(d.getMonth() + 1).padStart(2, '0');
       const day = String(d.getDate()).padStart(2, '0');
@@ -1061,8 +1103,8 @@
     }
 
     function loadDailyStats() {
-      const today = getTodayDateKey();
-      const yesterday = getYesterdayDateKey();
+      const today = getDateKeyOffset(0);
+      const yesterday = getDateKeyOffset(-1);
       let stats = { date: today, streak: 1, turnsToday: 0, vocabToday: 0, coursesToday: 0 };
 
       try {
@@ -1078,13 +1120,11 @@
               vocabToday: 0,
               coursesToday: 0
             };
-          } else {
-            stats = { date: today, streak: 1, turnsToday: 0, vocabToday: 0, coursesToday: 0 };
           }
         }
       } catch (e) {}
 
-      localStorage.setItem('emc_daily_stats_v1', JSON.stringify(stats));
+      try { localStorage.setItem('emc_daily_stats_v1', JSON.stringify(stats)); } catch (e) {}
       return stats;
     }
 
@@ -1093,15 +1133,15 @@
       stats.turnsToday = (stats.turnsToday || 0) + turnsInc;
       stats.vocabToday = (stats.vocabToday || 0) + vocabInc;
       stats.coursesToday = (stats.coursesToday || 0) + courseInc;
-      localStorage.setItem('emc_daily_stats_v1', JSON.stringify(stats));
+      try { localStorage.setItem('emc_daily_stats_v1', JSON.stringify(stats)); } catch (e) {}
       return stats;
     }
 
     function buildWhatsAppShareMessage() {
       const stats = loadDailyStats();
-      const shareUrl = (window.location.protocol.startsWith('http')) ? window.location.href : APP_PUBLIC_URL;
+      const shareUrl = window.location.protocol.startsWith('http') ? window.location.href : APP_PUBLIC_URL;
       const learned = (stats.vocabToday || 0) + (stats.coursesToday || 0);
-      const streakLabel = stats.streak > 1 ? `${stats.streak} jours de suite` : `1er jour`;
+      const streakLabel = stats.streak > 1 ? `${stats.streak} jours de suite` : '1er jour';
 
       if (stats.turnsToday > 0) {
         const details = [
@@ -1133,19 +1173,16 @@
 
     function shareOnWhatsApp() {
       const msg = buildWhatsAppShareMessage();
-      const waUrl = `https://wa.me/?text=${encodeURIComponent(msg)}`;
-      window.open(waUrl, '_blank', 'noopener,noreferrer');
+      window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
     }
 
     function copyShareMessage() {
       const msg = buildWhatsAppShareMessage();
       const btn = document.getElementById('copy-share-btn');
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(msg).then(() => {
-          btn.textContent = '✅ Message copié !';
-        }).catch(() => {
-          fallbackCopyText(msg, btn);
-        });
+        navigator.clipboard.writeText(msg)
+          .then(() => { btn.textContent = '✅ Message copié !'; })
+          .catch(() => fallbackCopyText(msg, btn));
       } else {
         fallbackCopyText(msg, btn);
       }
@@ -1168,7 +1205,7 @@
     }
 
     // ==========================================
-    // 0B. MODE D'EMPLOI PREMIÈRE OUVERTURE
+    // 2. MODE D'EMPLOI PREMIÈRE OUVERTURE
     // ==========================================
     function openGuideModal() {
       document.getElementById('guide-modal').classList.add('open');
@@ -1177,9 +1214,7 @@
     function closeGuideModal(openKeysAfter = false) {
       localStorage.setItem('emc_onboarding_seen_v1', '1');
       document.getElementById('guide-modal').classList.remove('open');
-      if (openKeysAfter) {
-        openApiModal();
-      }
+      if (openKeysAfter) openApiModal();
     }
 
     function openGuideFromApiModal() {
@@ -1188,13 +1223,8 @@
     }
 
     // ==========================================
-    // 0C. GESTION MULTI-CLÉS API & OPTION VOIX
+    // 3. GESTION MULTI-CLÉS API & OPTION VOIX
     // ==========================================
-    let currentKeyIndex = 0;
-    const keyInvalidMap = new Map();
-    const ttsKeyCooldowns = new Map();
-
-    // Par défaut : Prof. Davys Voice uniquement (false). Si coché : Prof. Davys + iOS Voice (true).
     function isIosVoiceFallbackEnabled() {
       return localStorage.getItem('emc_ios_voice_fallback_v1') === '1';
     }
@@ -1278,7 +1308,7 @@
 
         const tag = document.createElement('span');
         tag.className = 'key-tag';
-        tag.textContent = idx === 0 ? 'Projet #1' : `Projet #${idx + 1}`;
+        tag.textContent = `Projet #${idx + 1}`;
 
         const mask = document.createElement('span');
         mask.className = 'key-mask';
@@ -1376,30 +1406,14 @@
       localStorage.removeItem('emc_models_cache_v3');
       closeApiModal();
 
-      const voiceLabel = iosFallbackOn ? 'Prof. Davys + iOS Voice' : 'Prof. Davys Voice';
+      const voiceLabel = iosFallbackOn ? 'Prof. Davys + iOS (4 s)' : 'Prof. Davys Voice';
       setStatus(`✅ Enregistré · Mode voix : ${voiceLabel}`);
       discoverActiveModels(keys[0], true);
     }
 
     // ==========================================
-    // 1. MOTEUR VOCAL : PROF. DAVYS VOICE (IA) + SECOURS iOS OPTIONNEL (6s MAX)
+    // 4. MOTEUR VOCAL : PRIORITÉ VOIX IA MULTI-CLÉS + SECOURS iOS OPTIONNEL (4s)
     // ==========================================
-    const SILENT_WAV = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
-    const AI_AUDIO_TIMEOUT_MS = 6000;
-    let currentPlayId = 0;
-    let activeSpeakBtn = null;
-    let audioElUnlocked = false;
-    let activeTtsAbort = null;
-    const ttsUrlCache = new Map();
-    const TTS_SEED_MODELS = ['gemini-2.5-flash-preview-tts'];
-    let discoveredTtsModels = [];
-    window._utteranceQueue = [];
-
-    function setStatus(msg) {
-      const el = document.getElementById('coach-status');
-      if (el) el.textContent = msg;
-    }
-
     function resetActiveSpeakBtn() {
       if (activeSpeakBtn) {
         activeSpeakBtn.classList.remove('playing');
@@ -1410,10 +1424,20 @@
       }
     }
 
-    function unlockAudioElementSync() {
+    /**
+     * Déverrouille le lecteur <audio> iOS de façon SYNCHRONE pendant un toucher.
+     * Le paramètre force=true permet de re-bénir le lecteur après fermeture du micro iOS.
+     */
+    function unlockAudioElementSync(force = false) {
       const el = document.getElementById('prof-audio');
-      if (!el || audioElUnlocked) return;
+      if (!el) return;
+      if (!force && audioElUnlocked) return;
+      if (!force && !el.paused) return;
+
       try {
+        el.onplay = null;
+        el.onended = null;
+        el.onerror = null;
         el.muted = true;
         el.src = SILENT_WAV;
         const p = el.play();
@@ -1437,7 +1461,7 @@
 
     document.addEventListener('pointerdown', (e) => {
       if (e.target && e.target.closest('#mic-btn')) return;
-      unlockAudioElementSync();
+      unlockAudioElementSync(false);
       if (isIosVoiceFallbackEnabled() && ('speechSynthesis' in window)) {
         try { window.speechSynthesis.getVoices(); } catch (err) {}
       }
@@ -1447,14 +1471,13 @@
       currentPlayId++;
       resetActiveSpeakBtn();
 
-      if (activeTtsAbort) {
-        try { activeTtsAbort.abort(); } catch (e) {}
-        activeTtsAbort = null;
-      }
+      activeTtsControllers.forEach(c => { try { c.abort(); } catch (e) {} });
+      activeTtsControllers.clear();
 
       const audioEl = document.getElementById('prof-audio');
       if (audioEl) {
         try {
+          audioEl.onplay = null;
           audioEl.onended = null;
           audioEl.onerror = null;
           audioEl.pause();
@@ -1529,6 +1552,9 @@
           return;
         }
 
+        audioEl.onplay = null;
+        audioEl.onended = null;
+        audioEl.onerror = null;
         audioEl.muted = false;
         audioEl.volume = 1;
         audioEl.src = url;
@@ -1562,103 +1588,158 @@
       });
     }
 
-    async function fetchProfDavysAudioUrl(text, playId, maxWaitMs = AI_AUDIO_TIMEOUT_MS, allowCooldownBypass = false) {
+    /**
+     * Course rapide multi-clés pour la voix IA Professeur Davys :
+     * - Démarre sur la clé prioritaire
+     * - Si pas de réponse rapide (ou erreur quota/surcharge), lance immédiatement la clé suivante en renfort
+     * - Respecte strictement maxWaitMs (4 s si option iOS cochée, 12 s si voix IA uniquement)
+     */
+    function fetchProfDavysAudioUrl(text, playId, maxWaitMs, hedgeDelayMs) {
       if (ttsUrlCache.has(text)) {
-        return ttsUrlCache.get(text);
+        return Promise.resolve(ttsUrlCache.get(text));
       }
 
       const allKeys = getOrderedApiKeys();
-      if (allKeys.length === 0) return null;
+      if (allKeys.length === 0) return Promise.resolve(null);
 
       let candidateKeys = allKeys.filter(k => Date.now() >= (ttsKeyCooldowns.get(k) || 0));
-      if (candidateKeys.length === 0 && allowCooldownBypass) {
+      if (candidateKeys.length === 0) {
         ttsKeyCooldowns.clear();
         candidateKeys = allKeys;
       }
-      candidateKeys = candidateKeys.slice(0, 3);
-      if (candidateKeys.length === 0) return null;
 
       const flashTts = discoveredTtsModels.filter(m => /flash/i.test(m));
       const ttsModel = flashTts[0] || TTS_SEED_MODELS[0];
-      const deadline = Date.now() + maxWaitMs;
 
-      for (const apiKey of candidateKeys) {
-        if (playId !== currentPlayId) return null;
-        const remainingMs = deadline - Date.now();
-        if (remainingMs <= 400) break;
+      return new Promise((resolve) => {
+        let settled = false;
+        let nextIdx = 0;
+        let inFlight = 0;
+        const localControllers = new Set();
+        let hedgeInterval = null;
+        let deadlineTimer = null;
 
-        const controller = new AbortController();
-        activeTtsAbort = controller;
-        const timer = setTimeout(() => controller.abort(), remainingMs);
+        const finish = (url) => {
+          if (settled) return;
+          settled = true;
+          if (hedgeInterval) clearInterval(hedgeInterval);
+          if (deadlineTimer) clearTimeout(deadlineTimer);
+          localControllers.forEach(c => {
+            try { c.abort(); } catch (e) {}
+            activeTtsControllers.delete(c);
+          });
+          localControllers.clear();
+          resolve(url);
+        };
 
-        try {
-          const response = await fetch(
-            `https://generativelanguage.googleapis.com/v1beta/models/${ttsModel}:generateContent?key=${encodeURIComponent(apiKey)}`,
-            {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              signal: controller.signal,
-              body: JSON.stringify({
-                contents: [{ parts: [{ text }] }],
-                generationConfig: {
-                  responseModalities: ['AUDIO'],
-                  speechConfig: {
-                    voiceConfig: {
-                      prebuiltVoiceConfig: {
-                        voiceName: 'Charon'
+        deadlineTimer = setTimeout(() => finish(null), maxWaitMs);
+
+        const tryKey = async (apiKey) => {
+          inFlight++;
+          const controller = new AbortController();
+          localControllers.add(controller);
+          activeTtsControllers.add(controller);
+
+          try {
+            const response = await fetch(
+              `https://generativelanguage.googleapis.com/v1beta/models/${ttsModel}:generateContent?key=${encodeURIComponent(apiKey)}`,
+              {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                signal: controller.signal,
+                body: JSON.stringify({
+                  contents: [{ parts: [{ text }] }],
+                  generationConfig: {
+                    responseModalities: ['AUDIO'],
+                    speechConfig: {
+                      voiceConfig: {
+                        prebuiltVoiceConfig: {
+                          voiceName: 'Charon'
+                        }
                       }
                     }
                   }
-                }
-              })
+                })
+              }
+            );
+
+            if (settled || playId !== currentPlayId) return;
+
+            if (response.status === 401 || response.status === 403) {
+              keyInvalidMap.set(apiKey, true);
+              ttsKeyCooldowns.set(apiKey, Date.now() + 10 * 60 * 1000);
+              return;
             }
-          );
+            if (response.status === 429 || response.status === 503) {
+              ttsKeyCooldowns.set(apiKey, Date.now() + 30 * 1000);
+              return;
+            }
+            if (!response.ok) return;
 
-          clearTimeout(timer);
-          if (activeTtsAbort === controller) activeTtsAbort = null;
+            const data = await response.json();
+            if (settled || playId !== currentPlayId) return;
 
-          if (response.status === 401 || response.status === 403) {
-            keyInvalidMap.set(apiKey, true);
-            ttsKeyCooldowns.set(apiKey, Date.now() + 10 * 60 * 1000);
-            continue;
+            const parts = data.candidates?.[0]?.content?.parts || [];
+            const audioPart = parts.find(p => p.inlineData && p.inlineData.data);
+            if (!audioPart) return;
+
+            const mime = audioPart.inlineData.mimeType || 'audio/L16;codec=pcm;rate=24000';
+            const bytes = base64ToUint8Array(audioPart.inlineData.data);
+            const blob = /pcm|l16/i.test(mime)
+              ? pcm16ToWavBlob(bytes, parseSampleRate(mime))
+              : new Blob([bytes], { type: mime });
+
+            const url = URL.createObjectURL(blob);
+
+            if (ttsUrlCache.size >= 30) {
+              const firstKey = ttsUrlCache.keys().next().value;
+              const oldUrl = ttsUrlCache.get(firstKey);
+              ttsUrlCache.delete(firstKey);
+              try { URL.revokeObjectURL(oldUrl); } catch (e) {}
+            }
+            ttsUrlCache.set(text, url);
+
+            // Mémorise cette clé comme prioritaire
+            const realKeys = getApiKeys();
+            const realIdx = realKeys.indexOf(apiKey);
+            if (realIdx !== -1) currentKeyIndex = realIdx;
+
+            finish(url);
+          } catch (e) {
+            // Erreur réseau ou abort : laisse les autres clés répondre
+          } finally {
+            localControllers.delete(controller);
+            activeTtsControllers.delete(controller);
+            inFlight--;
+            if (!settled) {
+              if (playId !== currentPlayId) {
+                finish(null);
+              } else if (nextIdx < candidateKeys.length) {
+                launchNext();
+              } else if (inFlight === 0) {
+                finish(null);
+              }
+            }
           }
-          if (response.status === 429 || response.status === 503) {
-            ttsKeyCooldowns.set(apiKey, Date.now() + 30 * 1000);
-            continue;
-          }
-          if (!response.ok) continue;
+        };
 
-          const data = await response.json();
-          const parts = data.candidates?.[0]?.content?.parts || [];
-          const audioPart = parts.find(p => p.inlineData && p.inlineData.data);
-          if (!audioPart) continue;
+        const launchNext = () => {
+          if (settled || playId !== currentPlayId || nextIdx >= candidateKeys.length || inFlight >= 3) return;
+          tryKey(candidateKeys[nextIdx++]);
+        };
 
-          if (playId !== currentPlayId) return null;
-
-          const mime = audioPart.inlineData.mimeType || 'audio/L16;codec=pcm;rate=24000';
-          const bytes = base64ToUint8Array(audioPart.inlineData.data);
-          const blob = /pcm|l16/i.test(mime)
-            ? pcm16ToWavBlob(bytes, parseSampleRate(mime))
-            : new Blob([bytes], { type: mime });
-
-          const url = URL.createObjectURL(blob);
-
-          if (ttsUrlCache.size >= 30) {
-            const firstKey = ttsUrlCache.keys().next().value;
-            const oldUrl = ttsUrlCache.get(firstKey);
-            ttsUrlCache.delete(firstKey);
-            try { URL.revokeObjectURL(oldUrl); } catch (e) {}
-          }
-          ttsUrlCache.set(text, url);
-          return url;
-        } catch (e) {
-          clearTimeout(timer);
-          if (activeTtsAbort === controller) activeTtsAbort = null;
-          if (playId !== currentPlayId) return null;
+        launchNext();
+        if (candidateKeys.length > 1) {
+          hedgeInterval = setInterval(() => {
+            if (settled || playId !== currentPlayId || nextIdx >= candidateKeys.length) {
+              clearInterval(hedgeInterval);
+              hedgeInterval = null;
+              return;
+            }
+            launchNext();
+          }, hedgeDelayMs);
         }
-      }
-
-      return null;
+      });
     }
 
     function getBestNaturalEnglishVoice() {
@@ -1739,7 +1820,7 @@
 
         utterance.onstart = () => {
           if (playId === currentPlayId) {
-            setStatus('🔊 Professeur Davys parle (voix iOS)...');
+            setStatus('🔊 Professeur Davys parle (secours iOS)...');
           }
         };
         utterance.onend = () => {
@@ -1750,7 +1831,7 @@
         utterance.onerror = () => {
           if (playId === currentPlayId) {
             resetActiveSpeakBtn();
-            setStatus('Prêt · Touche 🔊 Écouter pour lancer la voix');
+            setStatus('Prêt · Touche 🔊 Écouter');
           }
         };
 
@@ -1766,10 +1847,10 @@
     }
 
     /**
-     * - Si "Prof. Davys + iOS Voice (secours)" est décoché (défaut) :
-     *   utilise UNIQUEMENT la voix IA Prof. Davys (6s max, sans jamais lancer la voix iOS).
-     * - Si coché :
-     *   tente la voix IA jusqu'à 6s max, puis bascule automatiquement sur la voix iOS.
+     * Lecture vocale Professeur Davys :
+     * - Toujours en priorité avec la voix IA multi-clés.
+     * - Si option "Prof. Davys + iOS Voice (secours 4 s)" est COCHÉE : bascule sur iOS après 4 s max.
+     * - Si DÉCOCHÉE (défaut) : uniquement la voix IA Prof. Davys, jamais la voix iOS.
      */
     async function speakProfDavys(text, btnEl = null, isAuto = false) {
       if (!text || !text.trim()) return;
@@ -1779,8 +1860,8 @@
         return;
       }
 
-      if (!isAuto || btnEl) {
-        unlockAudioElementSync();
+      if (!isAuto) {
+        unlockAudioElementSync(true);
       }
 
       if (isRecording) abortActiveMic();
@@ -1800,14 +1881,21 @@
 
       if (getApiKeys().length > 0) {
         if (!ttsUrlCache.has(cleanText)) {
-          setStatus(iosFallbackAllowed ? '🔊 Professeur Davys prépare sa voix (6s max)...' : '🔊 Professeur Davys (voix IA)...');
+          setStatus('🔊 Professeur Davys prépare sa voix...');
         }
-        const audioUrl = await fetchProfDavysAudioUrl(cleanText, myPlayId, AI_AUDIO_TIMEOUT_MS, !iosFallbackAllowed);
+        const maxWait = iosFallbackAllowed ? AI_WITH_IOS_TIMEOUT_MS : AI_ONLY_TIMEOUT_MS;
+        const hedgeMs = iosFallbackAllowed ? 1800 : 2800;
+
+        const audioUrl = await fetchProfDavysAudioUrl(cleanText, myPlayId, maxWait, hedgeMs);
         if (myPlayId !== currentPlayId) return;
 
         if (audioUrl) {
           const played = await playAudioUrl(audioUrl, myPlayId);
           if (played || myPlayId !== currentPlayId) return;
+          // Si l'audio IA est prêt mais bloqué par autoplay iOS, on remet le bouton propre (1 tap = lecture instantanée en cache)
+          resetActiveSpeakBtn();
+          setStatus('🔊 Audio prêt · Touche 🔊 Écouter');
+          return;
         }
       }
 
@@ -1817,7 +1905,7 @@
         speakNativeiOS(cleanText, myPlayId);
       } else {
         resetActiveSpeakBtn();
-        setStatus('Prêt · Touche 🔊 Écouter pour réessayer la voix IA');
+        setStatus('Prêt · Touche 🔊 Écouter pour réessayer');
       }
     }
 
@@ -1826,7 +1914,7 @@
     }
 
     // ==========================================
-    // 2. NAVIGATION
+    // 5. NAVIGATION
     // ==========================================
     function switchTab(tabName, btn) {
       stopAllAudio();
@@ -1840,22 +1928,8 @@
     }
 
     // ==========================================
-    // 3. MOTEUR ULTRA-RAPIDE + RELAIS MULTI-CLÉS
+    // 6. MOTEUR CONVERSATION ULTRA-RAPIDE + RELAIS MULTI-CLÉS
     // ==========================================
-    const FAST_SEED_MODELS = [
-      'gemini-2.5-flash-lite',
-      'gemini-2.5-flash',
-      'gemini-flash-lite-latest',
-      'gemini-flash-latest',
-      'gemini-2.0-flash-lite',
-      'gemini-2.0-flash'
-    ];
-
-    let cachedDiscoveredModels = null;
-    let lastWorkingModel = localStorage.getItem('emc_last_model_v3') || null;
-    const deadModels = new Set();
-    const modelCooldowns = new Map();
-
     function isModelReadyForKey(apiKey, model) {
       if (!model || deadModels.has(model)) return false;
       const until = modelCooldowns.get(`${apiKey}::${model}`) || 0;
@@ -1939,7 +2013,7 @@
     }
 
     async function callProfDavysSingleKey(apiKey, payload, statusCallback, isAudioTurn = false, keyLabel = '') {
-      let discovered = cachedDiscoveredModels || [];
+      const discovered = cachedDiscoveredModels || [];
       if (discovered.length === 0) {
         discoverActiveModels(apiKey);
       }
@@ -1955,7 +2029,7 @@
       }
 
       const timeoutMs = isAudioTurn ? 9500 : 6500;
-      const hedgeDelayMs = isAudioTurn ? 2200 : 1400;
+      const hedgeDelayMs = isAudioTurn ? 2000 : 1300;
 
       return new Promise((resolve, reject) => {
         let nextIdx = 0;
@@ -2105,7 +2179,7 @@
             if (keyLabel) {
               statusCallback(keyLabel);
             } else {
-              statusCallback(nextIdx === 1 ? '⏳ Professeur Davys réfléchit...' : '⚡ Professeur Davys arrive...');
+              statusCallback(nextIdx === 1 ? '⏳ Professeur Davys réfléchit...' : '⚡ Professeur Davys répond...');
             }
           }
           runSingleModel(model);
@@ -2166,20 +2240,8 @@
     }
 
     // ==========================================
-    // 4. MICROPHONE DOUBLE-SÉCURITÉ (ÉCRAN D'ACCUEIL iOS + SAFARI)
+    // 7. MICROPHONE DOUBLE-SÉCURITÉ (ÉCRAN D'ACCUEIL iOS + SAFARI)
     // ==========================================
-    let recognition = null;
-    let isRecording = false;
-    const isStandaloneApp = window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
-    let micMode = isStandaloneApp ? 'audio' : 'speech';
-    let speechFailCount = 0;
-    let finalTranscript = '';
-    let latestTranscript = '';
-
-    let mediaRecorder = null;
-    let audioChunks = [];
-    let activeMediaStream = null;
-
     function abortActiveMic() {
       isRecording = false;
       document.getElementById('mic-btn').classList.remove('recording');
@@ -2208,7 +2270,8 @@
         } else if (micMode === 'audio' && mediaRecorder && mediaRecorder.state !== 'inactive') {
           try { mediaRecorder.stop(); } catch (e) {}
         }
-        unlockAudioElementSync();
+        // Re-déverrouille le lecteur audio de façon SYNCHRONE dans le clic d'envoi
+        unlockAudioElementSync(true);
         return;
       }
 
@@ -2386,10 +2449,8 @@
     }
 
     // ==========================================
-    // 5. CHAT & ANALYSE AUTOMATIQUE DES LACUNES
+    // 8. CHAT & ANALYSE AUTOMATIQUE DES LACUNES
     // ==========================================
-    const conversationHistory = [];
-
     function escapeHtml(str) {
       return String(str)
         .replace(/&/g, '&amp;')
@@ -2430,7 +2491,7 @@
         speakBtn.className = 'speak-mini-btn';
         speakBtn.textContent = '🔊 Écouter';
         speakBtn.addEventListener('click', () => {
-          unlockAudioElementSync();
+          unlockAudioElementSync(true);
           speakProfDavys(text, speakBtn, false);
         });
         actions.appendChild(speakBtn);
@@ -2469,7 +2530,7 @@ ${extraField}  "reply": "Natural conversational English reply (2 concise sentenc
   }
 }
 Rules:
-- Keep "reply" concise (max 2 sentences) for instant conversation flow.
+- Keep "reply" concise (max 2 sentences) for snappy, natural back-and-forth conversation.
 - Add at most 1 item in "new_vocab" when useful (or [] if none).
 - Set "custom_course" ONLY when you spot a clear grammatical, vocabulary, or structural gap (otherwise null).`
         }]
@@ -2519,7 +2580,8 @@ Rules:
     }
 
     async function sendMessage(overrideText = null) {
-      unlockAudioElementSync();
+      stopAllAudio();
+      unlockAudioElementSync(true);
 
       const input = document.getElementById('user-input');
       const text = (overrideText !== null ? overrideText : input.value).trim();
@@ -2530,7 +2592,6 @@ Rules:
         return;
       }
 
-      stopAllAudio();
       appendMessage('user', text);
       input.value = '';
 
@@ -2603,7 +2664,7 @@ Rules:
     }
 
     // ==========================================
-    // 6. LEXIQUE, COURS PARTICULIERS & QUIZ
+    // 9. LEXIQUE, COURS PARTICULIERS & QUIZ
     // ==========================================
     const defaultLexique = [
       { word: "To take something with a pinch of salt", level: "C1 Idiom", meaning: "Prendre quelque chose avec des pincettes / ne pas tout croire aveuglément.", example: "I'd take his forecast with a pinch of salt; he's notoriously optimistic." },
@@ -2705,7 +2766,7 @@ Rules:
         speakBtn.className = 'speak-mini-btn';
         speakBtn.textContent = '🔊 Prononcer';
         speakBtn.addEventListener('click', () => {
-          unlockAudioElementSync();
+          unlockAudioElementSync(true);
           const phrase = item.example ? `${item.word}. ${item.example}` : item.word;
           speakProfDavys(phrase, speakBtn, false);
         });
@@ -2737,7 +2798,7 @@ Rules:
     }
 
     function practiceCourseWithCoach(course) {
-      unlockAudioElementSync();
+      unlockAudioElementSync(true);
       const coachTabBtn = document.getElementById('nav-coach');
       switchTab('coach', coachTabBtn);
       sendMessage(`Let's do a quick practical exercise on this topic: "${course.title}". Give me one short prompt to practice aloud.`);
@@ -2796,7 +2857,7 @@ Rules:
           speakBtn.className = 'speak-mini-btn';
           speakBtn.textContent = '🔊 Écouter';
           speakBtn.addEventListener('click', () => {
-            unlockAudioElementSync();
+            unlockAudioElementSync(true);
             speakProfDavys(c.practice_example, speakBtn, false);
           });
           actions.appendChild(speakBtn);
@@ -2852,7 +2913,7 @@ Rules:
       readBtn.className = 'speak-mini-btn';
       readBtn.textContent = '🔊 Lire';
       readBtn.addEventListener('click', () => {
-        unlockAudioElementSync();
+        unlockAudioElementSync(true);
         speakProfDavys(q.q, readBtn, false);
       });
 
@@ -2951,7 +3012,9 @@ ${context} Return ONLY valid JSON.`
       btn.textContent = '✨ Quiz sur mesure par Prof. Davys';
     }
 
-    // Initialisation au chargement
+    // ==========================================
+    // 10. INITIALISATION AU CHARGEMENT
+    // ==========================================
     window.addEventListener('DOMContentLoaded', () => {
       loadDailyStats();
       renderLexique();
