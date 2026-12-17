@@ -2100,11 +2100,12 @@
     }
 
     // ==========================================
-    // 4. MICROPHONE DOUBLE-SÉCURITÉ (DICTÉE LIVE + AUDIO COMPRESSÉ)
+    // 4. MICROPHONE DOUBLE-SÉCURITÉ (ÉCRAN D'ACCUEIL iOS + SAFARI)
     // ==========================================
     let recognition = null;
     let isRecording = false;
-    let micMode = 'speech';
+    const isStandaloneApp = window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
+    let micMode = isStandaloneApp ? 'audio' : 'speech';
     let speechFailCount = 0;
     let finalTranscript = '';
     let latestTranscript = '';
@@ -2235,6 +2236,13 @@
 
       try {
         recognition.start();
+        setTimeout(() => {
+          if (!isRecording && micMode === 'speech') {
+            try { recognition.abort(); } catch (e) {}
+            micMode = 'audio';
+            startDirectAudioRecording();
+          }
+        }, 1200);
       } catch (e) {
         micMode = 'audio';
         startDirectAudioRecording();
