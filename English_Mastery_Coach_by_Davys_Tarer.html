@@ -719,11 +719,17 @@
       font-size: 0.84rem;
     }
 
+    .key-item.key-warn {
+      border-color: #FCA5A5;
+      background: #FEF2F2;
+    }
+
     .key-item-info {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
       min-width: 0;
+      flex-wrap: wrap;
     }
 
     .key-tag {
@@ -734,6 +740,11 @@
       padding: 2px 7px;
       border-radius: 99px;
       flex-shrink: 0;
+    }
+
+    .key-tag.warn {
+      background: #FEE2E2;
+      color: #B91C1C;
     }
 
     .key-mask {
@@ -865,7 +876,7 @@
         <div class="msg coach">
           <div><strong>Welcome!</strong> I'm Professor Davys, your C1/C2 English Mastery Coach. Tap the microphone or type a message to start a natural conversation. I'll reply in English and automatically log your key improvements into your Vocabulary and Custom Lessons.</div>
           <div class="msg-actions">
-            <button type="button" class="speak-mini-btn" onclick="speakProfDavys('Welcome! I am Professor Davys, your C1 and C2 English Mastery Coach. Tap the microphone or type a message to start a natural conversation.', this, false)">🔊 Écouter</button>
+            <button type="button" class="speak-mini-btn" id="welcome-speak-btn" onclick="speakProfDavys(WELCOME_TEXT, this, false)">🔊 Écouter</button>
           </div>
         </div>
       </div>
@@ -928,7 +939,7 @@
           <div class="guide-num">1</div>
           <div class="guide-body">
             <strong>Créer ta Clé n°1 (1er projet)</strong>
-            <span>Ouvre Google AI Studio ci-dessous, appuie sur <b>Créer une clé API</b> sur le projet par défaut et copie-la.</span>
+            <span>Ouvre Google AI Studio ci-dessous, appuie sur <b>Créer une clé API</b> sur le projet par défaut et copie la clé (elle commence par <b>AIza...</b>).</span>
           </div>
         </div>
         <div class="guide-step">
@@ -949,7 +960,7 @@
           <div class="guide-num">4</div>
           <div class="guide-body">
             <strong>Coller tes clés et parler !</strong>
-            <span>Colle chaque clé dans <b>🔑 Clé API</b> (avec <b>＋</b>), puis utilise le micro 🎙️ ou le clavier pour discuter avec Professeur Davys.</span>
+            <span>Colle chaque clé <b>AIza...</b> dans <b>🔑 Clé API</b> (avec <b>＋</b>), puis utilise le micro 🎙️ ou le clavier pour discuter avec Professeur Davys.</span>
           </div>
         </div>
       </div>
@@ -972,7 +983,7 @@
         <h2>🔑 Clés & Voix Prof. Davys</h2>
         <button type="button" class="modal-close-x" onclick="closeApiModal()" aria-label="Fermer">✕</button>
       </div>
-      <p>Tes clés restent stockées uniquement sur ton téléphone. Ajoute 2 ou 3 clés issues de projets séparés pour un relais automatique sans coupure.</p>
+      <p>Tes clés restent stockées uniquement sur ton téléphone. Utilise uniquement des clés Google AI Studio commençant par <b>AIza...</b> issues de projets séparés.</p>
 
       <div class="keys-list" id="api-keys-list"></div>
 
@@ -986,13 +997,13 @@
           <input type="checkbox" id="ios-voice-fallback-checkbox">
           <span>Prof. Davys + iOS Voice (secours 4 s)</span>
         </label>
-        <div class="voice-mode-hint">Décoché (défaut) : <b>Prof. Davys Voice</b> uniquement (voix studio IA via tes clés). Coché : bascule sur la voix iOS si la voix IA dépasse 4 secondes.</div>
+        <div class="voice-mode-hint">Décoché (défaut) : <b>Prof. Davys Voice</b> uniquement (voix studio IA). Coché : bascule sur la voix iOS si la voix IA dépasse 4 secondes.</div>
       </div>
 
       <div class="api-link-box">
         Besoin d'une clé gratuite (1er, 2e ou 3e projet) ?<br>
         <a href="https://aistudio.google.com/api-keys" target="_blank" rel="noopener noreferrer">
-          Générer une clé sur Google AI Studio ↗
+          Générer une clé AIza sur Google AI Studio ↗
         </a>
       </div>
 
@@ -1038,18 +1049,21 @@
 
   <script>
     // ==========================================
-    // CONSTANTES & ÉTAT GLOBAL (DÉCLARÉS EN TÊTE)
+    // CONSTANTES & ÉTAT GLOBAL
     // ==========================================
     const APP_PUBLIC_URL = 'https://davystarer-web.github.io/C1-mastery-coach/English_Mastery_Coach_by_Davys_Tarer.html';
+    const WELCOME_TEXT = "Welcome! I am Professor Davys, your C1 and C2 English Mastery Coach. Tap the microphone or type a message to start a natural conversation.";
     const SILENT_WAV = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
-    const AI_WITH_IOS_TIMEOUT_MS = 4000;   // Si option iOS cochée : secours après 4 s
-    const AI_ONLY_TIMEOUT_MS = 12000;      // Si mode Prof. Davys Voice uniquement : jusqu'à 12 s multi-clés
+    const AI_WITH_IOS_TIMEOUT_MS = 4000;
+    const AI_ONLY_TIMEOUT_MS = 12000;
 
     let activeRequestId = 0;
     let currentPlayId = 0;
     let activeSpeakBtn = null;
     let audioElUnlocked = false;
+    let welcomeAutoPlayed = false;
     let activeTtsControllers = new Set();
+    let lastTtsErrorReason = '';
     const ttsUrlCache = new Map();
     const TTS_SEED_MODELS = ['gemini-2.5-flash-preview-tts'];
     let discoveredTtsModels = [];
@@ -1233,6 +1247,10 @@
       localStorage.setItem('emc_ios_voice_fallback_v1', enabled ? '1' : '0');
     }
 
+    function isValidAiStudioKey(key) {
+      return typeof key === 'string' && key.startsWith('AIza');
+    }
+
     function getApiKeys() {
       let keys = [];
       try {
@@ -1279,8 +1297,10 @@
       if (keys.length <= 1) return keys;
       const start = currentKeyIndex % keys.length;
       const rotated = [...keys.slice(start), ...keys.slice(0, start)];
+      // Priorise les vraies clés AIza valides avant toute autre clé
       return [
-        ...rotated.filter(k => !keyInvalidMap.get(k)),
+        ...rotated.filter(k => isValidAiStudioKey(k) && !keyInvalidMap.get(k)),
+        ...rotated.filter(k => !isValidAiStudioKey(k) && !keyInvalidMap.get(k)),
         ...rotated.filter(k => keyInvalidMap.get(k))
       ];
     }
@@ -1300,15 +1320,16 @@
       }
 
       keys.forEach((key, idx) => {
+        const validFormat = isValidAiStudioKey(key);
         const row = document.createElement('div');
-        row.className = 'key-item';
+        row.className = 'key-item' + (validFormat ? '' : ' key-warn');
 
         const info = document.createElement('div');
         info.className = 'key-item-info';
 
         const tag = document.createElement('span');
-        tag.className = 'key-tag';
-        tag.textContent = `Projet #${idx + 1}`;
+        tag.className = 'key-tag' + (validFormat ? '' : ' warn');
+        tag.textContent = validFormat ? `Projet #${idx + 1}` : '⚠️ Non AIza';
 
         const mask = document.createElement('span');
         mask.className = 'key-mask';
@@ -1334,7 +1355,7 @@
       const input = document.getElementById('api-key-input');
       const raw = (input.value || '').trim();
       if (!raw) {
-        if (!silent) alert('Colle une clé API avant d\'appuyer sur +.');
+        if (!silent) alert('Colle une clé API (AIza...) avant d\'appuyer sur +.');
         return false;
       }
 
@@ -1342,6 +1363,11 @@
       if (newKeys.length === 0) {
         if (!silent) alert('Cette clé semble trop courte. Vérifie ton copier-coller.');
         return false;
+      }
+
+      const nonAiza = newKeys.filter(k => !isValidAiStudioKey(k));
+      if (nonAiza.length > 0 && !silent) {
+        alert('Attention : une clé Google AI Studio commence toujours par "AIza...". Les clés commençant par "AQ." ne fonctionnent pas ici.');
       }
 
       const existing = getApiKeys();
@@ -1395,7 +1421,7 @@
 
       const keys = getApiKeys();
       if (keys.length === 0) {
-        alert('Ajoute au moins une clé API pour activer Professeur Davys.');
+        alert('Ajoute au moins une clé API (AIza...) pour activer Professeur Davys.');
         return;
       }
 
@@ -1408,7 +1434,8 @@
 
       const voiceLabel = iosFallbackOn ? 'Prof. Davys + iOS (4 s)' : 'Prof. Davys Voice';
       setStatus(`✅ Enregistré · Mode voix : ${voiceLabel}`);
-      discoverActiveModels(keys[0], true);
+      const firstValid = keys.find(isValidAiStudioKey) || keys[0];
+      discoverActiveModels(firstValid, true);
     }
 
     // ==========================================
@@ -1424,10 +1451,6 @@
       }
     }
 
-    /**
-     * Déverrouille le lecteur <audio> iOS de façon SYNCHRONE pendant un toucher.
-     * Le paramètre force=true permet de re-bénir le lecteur après fermeture du micro iOS.
-     */
     function unlockAudioElementSync(force = false) {
       const el = document.getElementById('prof-audio');
       if (!el) return;
@@ -1459,11 +1482,22 @@
       }
     }
 
+    // Au 1er toucher hors boutons/modales : déverrouille l'audio iOS et lit le message Welcome automatiquement
     document.addEventListener('pointerdown', (e) => {
       if (e.target && e.target.closest('#mic-btn')) return;
       unlockAudioElementSync(false);
       if (isIosVoiceFallbackEnabled() && ('speechSynthesis' in window)) {
         try { window.speechSynthesis.getVoices(); } catch (err) {}
+      }
+
+      if (!welcomeAutoPlayed && getApiKeys().length > 0 && conversationHistory.length === 0) {
+        const inModal = e.target && e.target.closest('.modal-overlay');
+        const inActionBtn = e.target && e.target.closest('button, input, a');
+        if (!inModal && !inActionBtn) {
+          welcomeAutoPlayed = true;
+          const welcomeBtn = document.getElementById('welcome-speak-btn');
+          speakProfDavys(WELCOME_TEXT, welcomeBtn, true);
+        }
       }
     }, { passive: true });
 
@@ -1588,13 +1622,8 @@
       });
     }
 
-    /**
-     * Course rapide multi-clés pour la voix IA Professeur Davys :
-     * - Démarre sur la clé prioritaire
-     * - Si pas de réponse rapide (ou erreur quota/surcharge), lance immédiatement la clé suivante en renfort
-     * - Respecte strictement maxWaitMs (4 s si option iOS cochée, 12 s si voix IA uniquement)
-     */
     function fetchProfDavysAudioUrl(text, playId, maxWaitMs, hedgeDelayMs) {
+      lastTtsErrorReason = '';
       if (ttsUrlCache.has(text)) {
         return Promise.resolve(ttsUrlCache.get(text));
       }
@@ -1632,7 +1661,10 @@
           resolve(url);
         };
 
-        deadlineTimer = setTimeout(() => finish(null), maxWaitMs);
+        deadlineTimer = setTimeout(() => {
+          if (!lastTtsErrorReason) lastTtsErrorReason = 'Délai voix IA dépassé';
+          finish(null);
+        }, maxWaitMs);
 
         const tryKey = async (apiKey) => {
           inFlight++;
@@ -1665,16 +1697,30 @@
 
             if (settled || playId !== currentPlayId) return;
 
-            if (response.status === 401 || response.status === 403) {
-              keyInvalidMap.set(apiKey, true);
-              ttsKeyCooldowns.set(apiKey, Date.now() + 10 * 60 * 1000);
+            if (response.status === 401 || response.status === 403 || response.status === 400) {
+              if (!isValidAiStudioKey(apiKey)) {
+                keyInvalidMap.set(apiKey, true);
+                lastTtsErrorReason = 'Clé non AIza détectée';
+              } else {
+                lastTtsErrorReason = `Erreur voix (${response.status})`;
+              }
+              ttsKeyCooldowns.set(apiKey, Date.now() + 2 * 60 * 1000);
               return;
             }
-            if (response.status === 429 || response.status === 503) {
-              ttsKeyCooldowns.set(apiKey, Date.now() + 30 * 1000);
+            if (response.status === 429) {
+              lastTtsErrorReason = 'Quota voix IA atteint (ajoute une clé AIza sur un autre projet)';
+              ttsKeyCooldowns.set(apiKey, Date.now() + 45 * 1000);
               return;
             }
-            if (!response.ok) return;
+            if (response.status === 503) {
+              lastTtsErrorReason = 'Serveur voix IA occupé';
+              ttsKeyCooldowns.set(apiKey, Date.now() + 25 * 1000);
+              return;
+            }
+            if (!response.ok) {
+              lastTtsErrorReason = `Erreur voix (${response.status})`;
+              return;
+            }
 
             const data = await response.json();
             if (settled || playId !== currentPlayId) return;
@@ -1699,14 +1745,13 @@
             }
             ttsUrlCache.set(text, url);
 
-            // Mémorise cette clé comme prioritaire
             const realKeys = getApiKeys();
             const realIdx = realKeys.indexOf(apiKey);
             if (realIdx !== -1) currentKeyIndex = realIdx;
 
             finish(url);
           } catch (e) {
-            // Erreur réseau ou abort : laisse les autres clés répondre
+            // Abort ou réseau
           } finally {
             localControllers.delete(controller);
             activeTtsControllers.delete(controller);
@@ -1846,12 +1891,6 @@
       speakChunk(0);
     }
 
-    /**
-     * Lecture vocale Professeur Davys :
-     * - Toujours en priorité avec la voix IA multi-clés.
-     * - Si option "Prof. Davys + iOS Voice (secours 4 s)" est COCHÉE : bascule sur iOS après 4 s max.
-     * - Si DÉCOCHÉE (défaut) : uniquement la voix IA Prof. Davys, jamais la voix iOS.
-     */
     async function speakProfDavys(text, btnEl = null, isAuto = false) {
       if (!text || !text.trim()) return;
 
@@ -1884,7 +1923,7 @@
           setStatus('🔊 Professeur Davys prépare sa voix...');
         }
         const maxWait = iosFallbackAllowed ? AI_WITH_IOS_TIMEOUT_MS : AI_ONLY_TIMEOUT_MS;
-        const hedgeMs = iosFallbackAllowed ? 1800 : 2800;
+        const hedgeMs = iosFallbackAllowed ? 1600 : 2500;
 
         const audioUrl = await fetchProfDavysAudioUrl(cleanText, myPlayId, maxWait, hedgeMs);
         if (myPlayId !== currentPlayId) return;
@@ -1892,7 +1931,6 @@
         if (audioUrl) {
           const played = await playAudioUrl(audioUrl, myPlayId);
           if (played || myPlayId !== currentPlayId) return;
-          // Si l'audio IA est prêt mais bloqué par autoplay iOS, on remet le bouton propre (1 tap = lecture instantanée en cache)
           resetActiveSpeakBtn();
           setStatus('🔊 Audio prêt · Touche 🔊 Écouter');
           return;
@@ -1905,7 +1943,7 @@
         speakNativeiOS(cleanText, myPlayId);
       } else {
         resetActiveSpeakBtn();
-        setStatus('Prêt · Touche 🔊 Écouter pour réessayer');
+        setStatus(lastTtsErrorReason ? `⚠️ ${lastTtsErrorReason}` : 'Prêt · Touche 🔊 Écouter pour réessayer');
       }
     }
 
@@ -2240,11 +2278,23 @@
     }
 
     // ==========================================
-    // 7. MICROPHONE DOUBLE-SÉCURITÉ (ÉCRAN D'ACCUEIL iOS + SAFARI)
+    // 7. MICROPHONE ULTRA-FIABLE iOS (SANS BUG BITRATE)
     // ==========================================
+    function setMicButtonVisual(recording) {
+      const micBtn = document.getElementById('mic-btn');
+      if (!micBtn) return;
+      if (recording) {
+        micBtn.classList.add('recording');
+        micBtn.textContent = '⏹';
+      } else {
+        micBtn.classList.remove('recording');
+        micBtn.textContent = '🎙️';
+      }
+    }
+
     function abortActiveMic() {
       isRecording = false;
-      document.getElementById('mic-btn').classList.remove('recording');
+      setMicButtonVisual(false);
       if (recognition) {
         try { recognition.abort(); } catch (e) {}
         recognition = null;
@@ -2259,6 +2309,7 @@
     }
 
     function toggleMic() {
+      welcomeAutoPlayed = true;
       if (getApiKeys().length === 0) {
         openApiModal();
         return;
@@ -2268,9 +2319,13 @@
         if (micMode === 'speech' && recognition) {
           try { recognition.stop(); } catch (e) {}
         } else if (micMode === 'audio' && mediaRecorder && mediaRecorder.state !== 'inactive') {
+          try {
+            if (typeof mediaRecorder.requestData === 'function') {
+              mediaRecorder.requestData();
+            }
+          } catch (e) {}
           try { mediaRecorder.stop(); } catch (e) {}
         }
-        // Re-déverrouille le lecteur audio de façon SYNCHRONE dans le clic d'envoi
         unlockAudioElementSync(true);
         return;
       }
@@ -2297,7 +2352,6 @@
     }
 
     function startLiveSpeechRecognition(SpeechRecognition) {
-      const micBtn = document.getElementById('mic-btn');
       const inputEl = document.getElementById('user-input');
 
       finalTranscript = '';
@@ -2311,8 +2365,8 @@
 
       recognition.onstart = () => {
         isRecording = true;
-        micBtn.classList.add('recording');
-        setStatus('🎙️ Parle en anglais... (appuie sur 🎙️ pour envoyer)');
+        setMicButtonVisual(true);
+        setStatus('🎙️ Parle en anglais... (appuie sur ⏹ pour envoyer)');
       };
 
       recognition.onresult = (event) => {
@@ -2351,7 +2405,7 @@
 
       recognition.onend = () => {
         isRecording = false;
-        micBtn.classList.remove('recording');
+        setMicButtonVisual(false);
 
         const textToSend = (latestTranscript || inputEl.value || '').trim();
         if (textToSend) {
@@ -2379,7 +2433,6 @@
     }
 
     async function startDirectAudioRecording() {
-      const micBtn = document.getElementById('mic-btn');
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === 'undefined') {
         alert("L'accès au micro n'est pas disponible sur ce navigateur. Utilise Safari sur iPhone.");
         return;
@@ -2394,12 +2447,8 @@
         else if (MediaRecorder.isTypeSupported('audio/webm;codecs=opus')) mimeType = 'audio/webm;codecs=opus';
         else if (MediaRecorder.isTypeSupported('audio/webm')) mimeType = 'audio/webm';
 
-        const recOptions = mimeType ? { mimeType, audioBitsPerSecond: 24000 } : { audioBitsPerSecond: 24000 };
-        try {
-          mediaRecorder = new MediaRecorder(activeMediaStream, recOptions);
-        } catch (e) {
-          mediaRecorder = mimeType ? new MediaRecorder(activeMediaStream, { mimeType }) : new MediaRecorder(activeMediaStream);
-        }
+        // Pas de audioBitsPerSecond personnalisé (source de blocages sur Safari iOS)
+        mediaRecorder = mimeType ? new MediaRecorder(activeMediaStream, { mimeType }) : new MediaRecorder(activeMediaStream);
 
         mediaRecorder.ondataavailable = (e) => {
           if (e.data && e.data.size > 0) audioChunks.push(e.data);
@@ -2407,35 +2456,36 @@
 
         mediaRecorder.onstop = async () => {
           isRecording = false;
-          micBtn.classList.remove('recording');
+          setMicButtonVisual(false);
           if (activeMediaStream) {
             activeMediaStream.getTracks().forEach(t => t.stop());
             activeMediaStream = null;
           }
 
           if (audioChunks.length === 0) {
-            setStatus('Prêt · Parle ou écris à Professeur Davys');
+            setStatus('⚠️ Aucun son capté (coupe l\'enregistrement d\'écran si actif)');
             return;
           }
 
           const finalMime = mediaRecorder.mimeType || mimeType || 'audio/mp4';
           const blob = new Blob(audioChunks, { type: finalMime });
-          if (blob.size < 800) {
-            setStatus('Audio trop court. Parle au moins 1 seconde.');
+          if (blob.size < 400) {
+            setStatus('⚠️ Audio trop court — parle au moins 1 seconde puis appuie sur ⏹');
             return;
           }
 
           sendAudioMessage(blob, finalMime.split(';')[0]);
         };
 
-        mediaRecorder.start();
+        // Timeslice 250ms : garantit que les données audio sont bien collectées sur iPhone
+        mediaRecorder.start(250);
         isRecording = true;
-        micBtn.classList.add('recording');
-        setStatus('🎙️ Enregistrement... Appuie sur 🎙️ pour envoyer');
+        setMicButtonVisual(true);
+        setStatus('🔴 Parle en anglais... Appuie sur ⏹ pour envoyer');
       } catch (err) {
         isRecording = false;
-        micBtn.classList.remove('recording');
-        setStatus('❌ Autorise l\'accès au micro dans Safari');
+        setMicButtonVisual(false);
+        setStatus('❌ Autorise l\'accès au micro dans les réglages Safari');
       }
     }
 
@@ -2580,6 +2630,7 @@ Rules:
     }
 
     async function sendMessage(overrideText = null) {
+      welcomeAutoPlayed = true;
       stopAllAudio();
       unlockAudioElementSync(true);
 
@@ -3032,7 +3083,8 @@ ${context} Return ONLY valid JSON.`
       }
 
       if (savedKeys.length > 0) {
-        discoverActiveModels(savedKeys[0]);
+        const firstValid = savedKeys.find(isValidAiStudioKey) || savedKeys[0];
+        discoverActiveModels(firstValid);
       }
     });
   </script>
