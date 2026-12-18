@@ -15,10 +15,13 @@
 
   <!-- Aperçu avec logo dans WhatsApp -->
   <meta property="og:title" content="Prof. Davys — English Mastery Coach">
-  <meta property="og:description" content="Coach d'anglais C1/C2 : conversation vocale, lexique et cours sur mesure.">
+  <meta property="og:description" content="Coach d'anglais C1/C2 : conversation vocale, lexique, cours sur mesure et export podcast MP3.">
   <meta property="og:image" content="https://davystarer-web.github.io/C1-mastery-coach/icon.png">
   <meta property="og:url" content="https://davystarer-web.github.io/C1-mastery-coach/English_Mastery_Coach_by_Davys_Tarer.html">
   <meta property="og:type" content="website">
+
+  <!-- Encodeur MP3 léger 100% navigateur (compatible Safari iOS) -->
+  <script src="https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js" defer></script>
 
   <style>
     :root {
@@ -156,6 +159,75 @@
     .tab-panel.active {
       display: flex;
       flex-direction: column;
+    }
+
+    /* Podcast bar in Chat Tab */
+    .podcast-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 6px 8px;
+      margin-bottom: 6px;
+      flex-shrink: 0;
+    }
+
+    .podcast-toggle-btn {
+      border: none;
+      border-radius: 9px;
+      padding: 6px 10px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      touch-action: manipulation;
+      background: #F1F5F9;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .podcast-toggle-btn.active {
+      background: #FEE2E2;
+      color: #B91C1C;
+    }
+
+    .podcast-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .podcast-export-btn {
+      background: var(--primary);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 9px;
+      padding: 6px 10px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      touch-action: manipulation;
+      white-space: nowrap;
+    }
+
+    .podcast-export-btn:active {
+      background: var(--primary-dark);
+    }
+
+    .podcast-clear-btn {
+      background: #F1F5F9;
+      color: var(--text-muted);
+      border: none;
+      border-radius: 9px;
+      padding: 6px 8px;
+      font-size: 0.76rem;
+      cursor: pointer;
+      touch-action: manipulation;
     }
 
     /* Chat / Professeur Davys Tab */
@@ -301,7 +373,7 @@
       background: var(--bg-card);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 16px;
+      padding: 15px;
       margin-bottom: 12px;
       box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
     }
@@ -314,14 +386,28 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .card-badges {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .card-right-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
     }
 
     .badge {
       background: var(--primary-light);
       color: var(--primary-dark);
-      font-size: 0.72rem;
+      font-size: 0.69rem;
       font-weight: 700;
       padding: 3px 8px;
       border-radius: 99px;
@@ -334,8 +420,192 @@
       color: var(--perso-text);
     }
 
+    .badge.theme-badge {
+      background: #F1F5F9;
+      color: #334155;
+      text-transform: none;
+    }
+
+    .badge.lang-badge {
+      background: #EEF2FF;
+      color: #3730A3;
+      text-transform: none;
+    }
+
+    .del-word-btn {
+      background: #FEE2E2;
+      color: #B91C1C;
+      border: none;
+      border-radius: 8px;
+      padding: 6px 8px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    /* Lexique Add & Filter Tools */
+    .lexique-tool-title {
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+      margin-bottom: 8px;
+    }
+
+    .lang-toggle-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 9px;
+    }
+
+    .lang-toggle-btn {
+      border: 1px solid var(--border);
+      background: #F8FAFC;
+      color: var(--text-muted);
+      border-radius: 10px;
+      padding: 8px 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .lang-toggle-btn.active {
+      background: var(--primary-light);
+      border-color: var(--primary);
+      color: var(--primary-dark);
+    }
+
+    .lexique-add-row {
+      display: flex;
+      gap: 7px;
+    }
+
+    .lexique-add-row input {
+      flex: 1;
+      min-width: 0;
+      padding: 10px 11px;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      font-size: 0.9rem;
+      outline: none;
+      background: #F8FAFC;
+      color: var(--text-main);
+    }
+
+    .lexique-add-row input:focus {
+      border-color: var(--primary);
+      background: #FFFFFF;
+    }
+
+    .lexique-add-submit {
+      background: var(--primary);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 11px;
+      padding: 0 13px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      touch-action: manipulation;
+    }
+
+    .lexique-add-submit:disabled {
+      opacity: 0.6;
+    }
+
+    .lexique-feedback {
+      display: none;
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      line-height: 1.4;
+      font-weight: 600;
+    }
+
+    .lexique-feedback.show { display: block; }
+    .lexique-feedback.ok { background: #DCFCE7; color: #166534; }
+    .lexique-feedback.err { background: #FEE2E2; color: #991B1B; }
+    .lexique-feedback.info { background: #E0F2FE; color: #075985; }
+
+    .search-box-wrap {
+      position: relative;
+      margin-bottom: 8px;
+    }
+
+    .search-box-wrap input {
+      width: 100%;
+      padding: 10px 34px 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      font-size: 0.88rem;
+      outline: none;
+      background: #F8FAFC;
+      color: var(--text-main);
+    }
+
+    .search-box-wrap input:focus {
+      border-color: var(--primary);
+      background: #FFFFFF;
+    }
+
+    .search-clear-btn {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      border: none;
+      background: #E2E8F0;
+      color: #475569;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: none;
+    }
+
+    .search-clear-btn.show {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .lexique-filters-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+    }
+
+    .lexique-filters-grid select {
+      width: 100%;
+      padding: 8px 9px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-main);
+      background: #F8FAFC;
+      outline: none;
+    }
+
+    .lexique-filters-grid select.full-span {
+      grid-column: 1 / -1;
+    }
+
+    .lexique-count-bar {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      margin: 2px 4px 8px;
+    }
+
     .word-title {
-      font-size: 1.08rem;
+      font-size: 1.06rem;
       font-weight: 700;
       color: var(--primary-dark);
       margin-bottom: 4px;
@@ -413,6 +683,10 @@
 
     .primary-btn:active {
       background: var(--primary-dark);
+    }
+
+    .primary-btn:disabled {
+      opacity: 0.6;
     }
 
     .whatsapp-btn {
@@ -560,6 +834,66 @@
       color: var(--text-muted);
       line-height: 1.45;
       margin-bottom: 12px;
+    }
+
+    .modal-input-label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+      margin-bottom: 5px;
+    }
+
+    .modal-text-input {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      font-size: 0.92rem;
+      outline: none;
+      margin-bottom: 10px;
+      color: var(--text-main);
+    }
+
+    .modal-text-input:focus {
+      border-color: var(--primary);
+    }
+
+    .podcast-progress-box {
+      display: none;
+      background: var(--bg-main);
+      border: 1px solid var(--primary-light);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--primary-dark);
+      margin-top: 10px;
+      text-align: center;
+    }
+
+    .podcast-progress-box.show {
+      display: block;
+    }
+
+    .podcast-ready-box {
+      display: none;
+      margin-top: 12px;
+      padding: 12px;
+      background: #F0FDF4;
+      border: 1px solid #BBF7D0;
+      border-radius: 14px;
+    }
+
+    .podcast-ready-box.show {
+      display: block;
+    }
+
+    .podcast-ready-title {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #166534;
+      margin-bottom: 8px;
     }
 
     /* Onboarding Guide Steps */
@@ -860,6 +1194,16 @@
   <main>
     <!-- ONGLET 1 : PROFESSEUR DAVYS -->
     <section id="tab-coach" class="tab-panel active">
+      <div class="podcast-bar">
+        <button type="button" class="podcast-toggle-btn active" id="podcast-toggle-btn" onclick="togglePodcastRecording()" title="Activer/Mettre en pause l'enregistrement podcast">
+          🔴 Podcast ON (0)
+        </button>
+        <div class="podcast-actions">
+          <button type="button" class="podcast-export-btn" id="podcast-export-btn" onclick="openPodcastExportModal()">🎧 Exporter MP3</button>
+          <button type="button" class="podcast-clear-btn" onclick="clearPodcastSession()" title="Vider la session podcast">🗑️</button>
+        </div>
+      </div>
+
       <div class="status-bar" id="coach-status">Prêt · Parle ou écris à Professeur Davys</div>
       <div class="chat-box" id="chat-box">
         <div class="msg coach">
@@ -879,6 +1223,46 @@
 
     <!-- ONGLET 2 : LEXIQUE C1/C2 -->
     <section id="tab-lexique" class="tab-panel">
+      <!-- Bloc Ajout Manuel avec Vérification IA -->
+      <div class="card">
+        <div class="lexique-tool-title">➕ Ajouter un mot ou une expression</div>
+        <div class="lang-toggle-group">
+          <button type="button" class="lang-toggle-btn active" id="add-lang-fr" onclick="setAddWordLang('fr')">🇫🇷 Français → 🇬🇧 Anglais</button>
+          <button type="button" class="lang-toggle-btn" id="add-lang-en" onclick="setAddWordLang('en')">🇬🇧 Anglais → 🇫🇷 Français</button>
+        </div>
+        <div class="lexique-add-row">
+          <input type="text" id="lexique-add-input" placeholder="Mot ou expression en français..." autocomplete="off" onkeypress="if(event.key==='Enter') addManualVocab()">
+          <button type="button" class="lexique-add-submit" id="lexique-add-btn" onclick="addManualVocab()">✨ Ajouter</button>
+        </div>
+        <div class="lexique-feedback" id="lexique-add-feedback"></div>
+      </div>
+
+      <!-- Bloc Recherche, Filtres & Tri -->
+      <div class="card" style="padding: 12px;">
+        <div class="search-box-wrap">
+          <input type="text" id="lexique-search-input" placeholder="🔍 Rechercher un mot, traduction, thème..." autocomplete="off" oninput="onLexiqueSearchInput()">
+          <button type="button" class="search-clear-btn" id="lexique-search-clear" onclick="clearLexiqueSearch()" aria-label="Effacer">✕</button>
+        </div>
+        <div class="lexique-filters-grid">
+          <select id="lexique-filter-lang" onchange="renderLexique()" title="Filtrer par langue">
+            <option value="all">🌐 Toutes langues</option>
+            <option value="en">🇬🇧 Anglais → FR</option>
+            <option value="fr">🇫🇷 Français → EN</option>
+          </select>
+          <select id="lexique-filter-theme" onchange="renderLexique()" title="Filtrer par thème">
+            <option value="all">🏷️ Tous thèmes</option>
+          </select>
+          <select id="lexique-sort" class="full-span" onchange="renderLexique()" title="Trier le lexique">
+            <option value="newest">🕒 Tri : Plus récent → Plus ancien</option>
+            <option value="oldest">🕰️ Tri : Plus ancien → Plus récent</option>
+            <option value="alpha">🔤 Tri : Ordre alphabétique (A → Z)</option>
+            <option value="lang">🌐 Tri : Par langue</option>
+            <option value="theme">🏷️ Tri : Par thème</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="lexique-count-bar" id="lexique-count-bar"></div>
       <div id="lexique-list"></div>
     </section>
 
@@ -1036,6 +1420,39 @@
     </div>
   </div>
 
+  <!-- MODALE 4 : EXPORT PODCAST MP3 (IPHONE FICHIERS) -->
+  <div class="modal-overlay" id="podcast-modal">
+    <div class="modal">
+      <div class="modal-top">
+        <h2>🎧 Exporter la conversation en Podcast MP3</h2>
+        <button type="button" class="modal-close-x" onclick="closePodcastExportModal()" aria-label="Fermer">✕</button>
+      </div>
+      <p id="podcast-modal-summary">Enregistre toute ta conversation (tes prises de parole + les réponses de Prof. Davys) dans les Fichiers de ton iPhone pour la réécouter quand tu veux.</p>
+
+      <label class="modal-input-label" for="podcast-filename-input">Comment veux-tu renommer ce podcast ?</label>
+      <input type="text" id="podcast-filename-input" class="modal-text-input" placeholder="Ex. : Entretien_Finance_C1">
+
+      <div class="voice-mode-box" id="podcast-typed-option-wrap" style="display:none;">
+        <label class="voice-mode-label" for="podcast-synth-typed-checkbox">
+          <input type="checkbox" id="podcast-synth-typed-checkbox" checked>
+          <span>Inclure aussi mes messages écrits (voix IA)</span>
+        </label>
+        <div class="voice-mode-hint">Génère une voix distincte pour les messages que tu as tapés au clavier afin d'avoir tout le dialogue dans le podcast.</div>
+      </div>
+
+      <button type="button" class="primary-btn" id="podcast-build-btn" style="margin-top:4px;" onclick="buildPodcastMp3()">⚙️ Préparer le podcast MP3</button>
+
+      <div class="podcast-progress-box" id="podcast-progress-box"></div>
+
+      <div class="podcast-ready-box" id="podcast-ready-box">
+        <div class="podcast-ready-title" id="podcast-ready-title">✅ Podcast MP3 prêt !</div>
+        <audio id="podcast-preview-audio" controls playsinline style="width:100%; margin-bottom:10px;"></audio>
+        <button type="button" class="primary-btn" style="margin-top:0;" onclick="savePodcastToIphoneFiles()">💾 Enregistrer dans Fichiers iPhone (.mp3)</button>
+        <button type="button" class="secondary-btn" onclick="downloadPodcastDirect()">⬇️ Téléchargement direct</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     // ==========================================
     // CONSTANTES & ÉTAT GLOBAL
@@ -1054,6 +1471,7 @@
     let activeTtsControllers = new Set();
     let lastTtsErrorReason = '';
     const ttsUrlCache = new Map();
+    const ttsBlobCache = new Map();
     const TTS_SEED_MODELS = [
       'gemini-2.5-flash-preview-tts',
       'gemini-2.5-pro-preview-tts'
@@ -1091,6 +1509,18 @@
     const deadModels = new Set();
     const modelCooldowns = new Map();
     const conversationHistory = [];
+
+    // État Lexique Manuel
+    let addWordSourceLang = 'fr';
+
+    // État Podcast / Export MP3
+    let isPodcastRecording = true;
+    let podcastSegments = []; // { id, role: 'user'|'coach', text, audioBlob, timestamp }
+    let podcastSeqId = 0;
+    let generatedPodcastBlob = null;
+    let generatedPodcastUrl = null;
+    let generatedPodcastFilename = '';
+    let generatedPodcastExt = 'mp3';
 
     function setStatus(msg) {
       const el = document.getElementById('coach-status');
@@ -1433,10 +1863,6 @@
       }
     }
 
-    /**
-     * Déverrouille le lecteur <audio> iOS de façon SYNCHRONE dans le clic.
-     * IMPORTANT : Toujours appeler APRÈS stopAllAudio(), jamais avant.
-     */
     function unlockAudioElementSync(force = false) {
       const el = document.getElementById('prof-audio');
       if (!el) return;
@@ -1477,8 +1903,9 @@
 
       if (!welcomeAutoPlayed && getApiKeys().length > 0 && conversationHistory.length === 0) {
         const inModal = e.target && e.target.closest('.modal-overlay');
-        const inActionBtn = e.target && e.target.closest('button, input, a');
-        if (!inModal && !inActionBtn) {
+        const inActionBtn = e.target && e.target.closest('button, input, select, a');
+        const inCoachTab = e.target && e.target.closest('#tab-coach');
+        if (inCoachTab && !inModal && !inActionBtn) {
           welcomeAutoPlayed = true;
           const welcomeBtn = document.getElementById('welcome-speak-btn');
           speakProfDavys(WELCOME_TEXT, welcomeBtn, true);
@@ -1607,14 +2034,11 @@
       });
     }
 
-    /**
-     * Génère la voix IA Prof. Davys en testant toutes les paires (modèle TTS × clé API)
-     * avec course parallèle et diagnostic clair en cas de limite ou d'erreur.
-     */
-    function fetchProfDavysAudioUrl(text, playId, maxWaitMs, hedgeDelayMs) {
+    function fetchProfDavysAudioUrl(text, playId, maxWaitMs, hedgeDelayMs, voiceName = 'Charon', ignorePlayId = false) {
       lastTtsErrorReason = '';
-      if (ttsUrlCache.has(text)) {
-        return Promise.resolve(ttsUrlCache.get(text));
+      const cacheKey = `${voiceName}::${text}`;
+      if (ttsUrlCache.has(cacheKey)) {
+        return Promise.resolve({ url: ttsUrlCache.get(cacheKey), blob: ttsBlobCache.get(cacheKey) || null });
       }
 
       const allKeys = getOrderedApiKeys();
@@ -1630,7 +2054,6 @@
         .filter(m => m && !deadTtsModels.has(m));
       if (ttsModels.length === 0) return Promise.resolve(null);
 
-      // Construit la file (clé × modèle) en alternant les clés d'abord sur le modèle le plus rapide
       const jobs = [];
       for (const model of ttsModels) {
         for (const apiKey of candidateKeys) {
@@ -1646,7 +2069,9 @@
         let hedgeInterval = null;
         let deadlineTimer = null;
 
-        const finish = (url) => {
+        const isCancelled = () => !ignorePlayId && playId !== currentPlayId;
+
+        const finish = (result) => {
           if (settled) return;
           settled = true;
           if (hedgeInterval) clearInterval(hedgeInterval);
@@ -1656,7 +2081,7 @@
             activeTtsControllers.delete(c);
           });
           localControllers.clear();
-          resolve(url);
+          resolve(result);
         };
 
         deadlineTimer = setTimeout(() => {
@@ -1669,7 +2094,7 @@
           inFlight++;
           const controller = new AbortController();
           localControllers.add(controller);
-          activeTtsControllers.add(controller);
+          if (!ignorePlayId) activeTtsControllers.add(controller);
 
           try {
             const response = await fetch(
@@ -1685,7 +2110,7 @@
                     speechConfig: {
                       voiceConfig: {
                         prebuiltVoiceConfig: {
-                          voiceName: 'Charon'
+                          voiceName
                         }
                       }
                     }
@@ -1694,7 +2119,7 @@
               }
             );
 
-            if (settled || playId !== currentPlayId) return;
+            if (settled || isCancelled()) return;
 
             let data = {};
             try { data = await response.json(); } catch (e) {}
@@ -1703,13 +2128,13 @@
               const apiMsg = (data.error?.message || '').slice(0, 70);
               if (response.status === 404) {
                 deadTtsModels.add(model);
-                lastTtsErrorReason = `Modèle voix indisponible (404)`;
+                lastTtsErrorReason = 'Modèle voix indisponible (404)';
               } else if (response.status === 429) {
                 ttsKeyCooldowns.set(apiKey, Date.now() + 45 * 1000);
-                lastTtsErrorReason = `Quota voix atteint (429)`;
+                lastTtsErrorReason = 'Quota voix atteint (429)';
               } else if (response.status === 503) {
                 ttsKeyCooldowns.set(apiKey, Date.now() + 20 * 1000);
-                lastTtsErrorReason = `Serveur voix occupé (503)`;
+                lastTtsErrorReason = 'Serveur voix occupé (503)';
               } else {
                 lastTtsErrorReason = `Voix IA (${response.status})${apiMsg ? ' : ' + apiMsg : ''}`;
               }
@@ -1731,19 +2156,21 @@
 
             const url = URL.createObjectURL(blob);
 
-            if (ttsUrlCache.size >= 30) {
+            if (ttsUrlCache.size >= 40) {
               const firstKey = ttsUrlCache.keys().next().value;
               const oldUrl = ttsUrlCache.get(firstKey);
               ttsUrlCache.delete(firstKey);
+              ttsBlobCache.delete(firstKey);
               try { URL.revokeObjectURL(oldUrl); } catch (e) {}
             }
-            ttsUrlCache.set(text, url);
+            ttsUrlCache.set(cacheKey, url);
+            ttsBlobCache.set(cacheKey, blob);
 
             const realKeys = getApiKeys();
             const realIdx = realKeys.indexOf(apiKey);
             if (realIdx !== -1) currentKeyIndex = realIdx;
 
-            finish(url);
+            finish({ url, blob });
           } catch (e) {
             if (!settled && e.name !== 'AbortError') {
               lastTtsErrorReason = 'Erreur réseau voix IA';
@@ -1753,7 +2180,7 @@
             activeTtsControllers.delete(controller);
             inFlight--;
             if (!settled) {
-              if (playId !== currentPlayId) {
+              if (isCancelled()) {
                 finish(null);
               } else if (nextIdx < jobs.length) {
                 launchNext();
@@ -1765,14 +2192,14 @@
         };
 
         const launchNext = () => {
-          if (settled || playId !== currentPlayId || nextIdx >= jobs.length || inFlight >= 3) return;
+          if (settled || isCancelled() || nextIdx >= jobs.length || inFlight >= 3) return;
           tryJob(jobs[nextIdx++]);
         };
 
         launchNext();
         if (jobs.length > 1) {
           hedgeInterval = setInterval(() => {
-            if (settled || playId !== currentPlayId || nextIdx >= jobs.length) {
+            if (settled || isCancelled() || nextIdx >= jobs.length) {
               clearInterval(hedgeInterval);
               hedgeInterval = null;
               return;
@@ -1887,7 +2314,7 @@
       speakChunk(0);
     }
 
-    async function speakProfDavys(text, btnEl = null, isAuto = false) {
+    async function speakProfDavys(text, btnEl = null, isAuto = false, podcastSeg = null) {
       if (!text || !text.trim()) return;
 
       if (btnEl && btnEl === activeSpeakBtn) {
@@ -1897,7 +2324,6 @@
 
       if (isRecording) abortActiveMic();
 
-      // IMPORTANT : On coupe d'abord tout son précédent, PUIS on déverrouille le lecteur <audio>
       stopAllAudio();
       if (!isAuto) {
         unlockAudioElementSync(true);
@@ -1916,17 +2342,22 @@
       const cleanText = text.replace(/[*_`#]/g, '').replace(/\s+/g, ' ').trim();
 
       if (getApiKeys().length > 0) {
-        if (!ttsUrlCache.has(cleanText)) {
+        if (!ttsUrlCache.has(`Charon::${cleanText}`)) {
           setStatus('🔊 Professeur Davys prépare sa voix...');
         }
         const maxWait = iosFallbackAllowed ? AI_WITH_IOS_TIMEOUT_MS : AI_ONLY_TIMEOUT_MS;
         const hedgeMs = iosFallbackAllowed ? 1500 : 2200;
 
-        const audioUrl = await fetchProfDavysAudioUrl(cleanText, myPlayId, maxWait, hedgeMs);
+        const audioRes = await fetchProfDavysAudioUrl(cleanText, myPlayId, maxWait, hedgeMs, 'Charon', false);
+        if (audioRes && audioRes.blob && podcastSeg) {
+          podcastSeg.audioBlob = audioRes.blob;
+          updatePodcastBarUI();
+        }
+
         if (myPlayId !== currentPlayId) return;
 
-        if (audioUrl) {
-          const played = await playAudioUrl(audioUrl, myPlayId);
+        if (audioRes && audioRes.url) {
+          const played = await playAudioUrl(audioRes.url, myPlayId);
           if (played || myPlayId !== currentPlayId) return;
           resetActiveSpeakBtn();
           setStatus('🔊 Voix prête · Touche 🔊 Écouter');
@@ -1958,8 +2389,13 @@
       document.getElementById('tab-' + tabName).classList.add('active');
       if (btn) btn.classList.add('active');
 
-      if (tabName === 'lexique') document.getElementById('dot-lexique').classList.remove('show');
-      if (tabName === 'cours') document.getElementById('dot-cours').classList.remove('show');
+      if (tabName === 'lexique') {
+        document.getElementById('dot-lexique').classList.remove('show');
+        renderLexique();
+      }
+      if (tabName === 'cours') {
+        document.getElementById('dot-cours').classList.remove('show');
+      }
     }
 
     // ==========================================
@@ -2111,7 +2547,7 @@
             ...payload,
             generationConfig: {
               ...(payload.generationConfig || {}),
-              maxOutputTokens: 380,
+              maxOutputTokens: 420,
               ...(/2\.5/.test(model) ? { thinkingConfig: { thinkingBudget: 0 } } : {})
             }
           };
@@ -2259,16 +2695,21 @@
       throw new Error(lastError);
     }
 
+    function extractJsonObject(raw) {
+      const cleaned = String(raw || '').replace(/```json/gi, '').replace(/```/g, '').trim();
+      const start = cleaned.indexOf('{');
+      const end = cleaned.lastIndexOf('}');
+      if (start !== -1 && end !== -1 && end > start) {
+        return JSON.parse(cleaned.slice(start, end + 1));
+      }
+      return null;
+    }
+
     function parseCoachJSON(raw) {
       try {
-        const cleaned = raw.replace(/```json/gi, '').replace(/```/g, '').trim();
-        const start = cleaned.indexOf('{');
-        const end = cleaned.lastIndexOf('}');
-        if (start !== -1 && end !== -1) {
-          const parsed = JSON.parse(cleaned.slice(start, end + 1));
-          if (parsed && typeof parsed.reply === 'string') {
-            return parsed;
-          }
+        const parsed = extractJsonObject(raw);
+        if (parsed && typeof parsed.reply === 'string') {
+          return parsed;
         }
       } catch (e) {}
       return { reply: raw, tip: '', new_vocab: [], custom_course: null, user_transcript: '' };
@@ -2341,7 +2782,8 @@
 
     function startMicCapture() {
       const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SpeechRecognition || micMode === 'audio') {
+      // Si le mode Podcast est actif, on privilégie l'Audio Direct pour capturer ta vraie voix dans le MP3
+      if (!SpeechRecognition || micMode === 'audio' || isPodcastRecording) {
         startDirectAudioRecording();
       } else {
         startLiveSpeechRecognition(SpeechRecognition);
@@ -2494,7 +2936,7 @@
     }
 
     // ==========================================
-    // 8. CHAT & ANALYSE AUTOMATIQUE DES LACUNES
+    // 8. CHAT, PODCAST CAPTURE & ANALYSE DES LACUNES
     // ==========================================
     function escapeHtml(str) {
       return String(str)
@@ -2502,6 +2944,55 @@
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;');
+    }
+
+    function addPodcastSegment(role, text, audioBlob = null) {
+      if (!isPodcastRecording) return null;
+      const seg = {
+        id: ++podcastSeqId,
+        role,
+        text: text || '',
+        audioBlob: audioBlob || null,
+        timestamp: Date.now()
+      };
+      podcastSegments.push(seg);
+      updatePodcastBarUI();
+      return seg;
+    }
+
+    function updatePodcastBarUI() {
+      const btn = document.getElementById('podcast-toggle-btn');
+      if (!btn) return;
+      const count = podcastSegments.length;
+      if (isPodcastRecording) {
+        btn.classList.add('active');
+        btn.textContent = `🔴 Podcast ON (${count})`;
+      } else {
+        btn.classList.remove('active');
+        btn.textContent = `⏸️ Podcast OFF (${count})`;
+      }
+    }
+
+    function togglePodcastRecording() {
+      isPodcastRecording = !isPodcastRecording;
+      updatePodcastBarUI();
+      setStatus(isPodcastRecording
+        ? '🔴 Enregistrement Podcast activé (ta voix + Prof. Davys)'
+        : '⏸️ Enregistrement Podcast mis en pause');
+    }
+
+    function clearPodcastSession() {
+      if (podcastSegments.length === 0) {
+        setStatus('Aucun échange enregistré dans le podcast pour le moment.');
+        return;
+      }
+      if (!confirm(`Effacer les ${podcastSegments.length} extraits enregistrés pour démarrer un nouveau podcast ?`)) {
+        return;
+      }
+      podcastSegments = [];
+      resetGeneratedPodcastPreview();
+      updatePodcastBarUI();
+      setStatus('🗑️ Enregistrement podcast réinitialisé');
     }
 
     function appendMessage(role, text, tip = '', autoNotes = []) {
@@ -2560,8 +3051,9 @@ ${extraField}  "reply": "Natural conversational English reply (2 concise sentenc
   "tip": "Short phrasing upgrade or correction in French/English if needed, else empty string.",
   "new_vocab": [
     {
-      "word": "Useful C1/C2 word or expression related to the user's message or gap",
+      "word": "Useful C1/C2 English word or expression related to the user's message or gap",
       "level": "C1 · Perso",
+      "theme": "Short French theme (e.g. Business & Pro, Vie quotidienne, Expressions & Idioms, Communication, Tech & Société)",
       "meaning": "Traduction / explication claire en français",
       "example": "Natural English example sentence"
     }
@@ -2581,14 +3073,16 @@ Rules:
       };
     }
 
-    function processCoachResponse(rawReply, myRequestId, userBubbleEl = null) {
+    function processCoachResponse(rawReply, myRequestId, userBubbleEl = null, userPodcastSeg = null) {
       if (myRequestId !== activeRequestId) return;
 
       const parsed = parseCoachJSON(rawReply);
 
       if (userBubbleEl && parsed.user_transcript && parsed.user_transcript.trim()) {
-        userBubbleEl.textContent = parsed.user_transcript.trim();
-        conversationHistory.push({ role: 'user', parts: [{ text: parsed.user_transcript.trim() }] });
+        const transcript = parsed.user_transcript.trim();
+        userBubbleEl.textContent = transcript;
+        conversationHistory.push({ role: 'user', parts: [{ text: transcript }] });
+        if (userPodcastSeg) userPodcastSeg.text = transcript;
       }
 
       conversationHistory.push({ role: 'model', parts: [{ text: parsed.reply }] });
@@ -2600,7 +3094,17 @@ Rules:
       if (Array.isArray(parsed.new_vocab) && parsed.new_vocab.length > 0) {
         parsed.new_vocab.forEach(item => {
           if (item && item.word && item.meaning) {
-            if (saveCustomVocab(item)) addedVocab++;
+            if (saveCustomVocab({
+              word: item.word,
+              level: item.level || 'C1 · Perso',
+              meaning: item.meaning,
+              example: item.example || '',
+              sourceLang: 'en',
+              theme: item.theme || 'Expressions & Idioms',
+              isManual: false
+            })) {
+              addedVocab++;
+            }
           }
         });
         if (addedVocab > 0) {
@@ -2619,8 +3123,9 @@ Rules:
 
       recordDailyActivity(1, addedVocab, addedCourse);
 
+      const coachPodcastSeg = addPodcastSegment('coach', parsed.reply, null);
       const { speakBtn } = appendMessage('coach', parsed.reply, parsed.tip || '', autoNotes);
-      speakProfDavys(parsed.reply, speakBtn, true);
+      speakProfDavys(parsed.reply, speakBtn, true, coachPodcastSeg);
     }
 
     async function sendMessage(overrideText = null) {
@@ -2639,6 +3144,7 @@ Rules:
 
       appendMessage('user', text);
       input.value = '';
+      const userPodcastSeg = addPodcastSegment('user', text, null);
 
       const myRequestId = ++activeRequestId;
       conversationHistory.push({ role: 'user', parts: [{ text }] });
@@ -2656,7 +3162,7 @@ Rules:
         const rawReply = await callProfDavysFast(payload, (msg) => {
           if (myRequestId === activeRequestId) setStatus(msg);
         }, false);
-        processCoachResponse(rawReply, myRequestId);
+        processCoachResponse(rawReply, myRequestId, null, userPodcastSeg);
       } catch (err) {
         if (myRequestId !== activeRequestId) return;
         setStatus('❌ Professeur Davys indisponible — vérifie tes clés');
@@ -2672,6 +3178,7 @@ Rules:
 
       stopAllAudio();
       const { contentEl: userBubbleEl } = appendMessage('user', '🎙️ Transcription en cours...');
+      const userPodcastSeg = addPodcastSegment('user', '', blob);
       const myRequestId = ++activeRequestId;
 
       try {
@@ -2699,7 +3206,7 @@ Rules:
           if (myRequestId === activeRequestId) setStatus(msg);
         }, true);
 
-        processCoachResponse(rawReply, myRequestId, userBubbleEl);
+        processCoachResponse(rawReply, myRequestId, userBubbleEl, userPodcastSeg);
       } catch (err) {
         if (myRequestId !== activeRequestId) return;
         userBubbleEl.textContent = '🎙️ (Audio non envoyé)';
@@ -2709,15 +3216,339 @@ Rules:
     }
 
     // ==========================================
-    // 9. LEXIQUE, COURS PARTICULIERS & QUIZ
+    // 9. EXPORT PODCAST EN MP3 (DANS FICHIERS IPHONE)
+    // ==========================================
+    function resetGeneratedPodcastPreview() {
+      if (generatedPodcastUrl) {
+        try { URL.revokeObjectURL(generatedPodcastUrl); } catch (e) {}
+      }
+      generatedPodcastBlob = null;
+      generatedPodcastUrl = null;
+      generatedPodcastFilename = '';
+      const readyBox = document.getElementById('podcast-ready-box');
+      const progBox = document.getElementById('podcast-progress-box');
+      const previewAudio = document.getElementById('podcast-preview-audio');
+      if (readyBox) readyBox.classList.remove('show');
+      if (progBox) {
+        progBox.classList.remove('show');
+        progBox.textContent = '';
+      }
+      if (previewAudio) {
+        previewAudio.pause();
+        previewAudio.removeAttribute('src');
+        previewAudio.load();
+      }
+    }
+
+    function openPodcastExportModal() {
+      stopAllAudio();
+      resetGeneratedPodcastPreview();
+
+      if (podcastSegments.length === 0) {
+        alert("Aucun échange enregistré pour le moment. Parle ou écris à Prof. Davys pendant que 'Podcast ON' est actif, puis clique sur Exporter MP3.");
+        return;
+      }
+
+      const defaultName = `Podcast_Prof_Davys_${getDateKeyOffset(0)}`;
+      document.getElementById('podcast-filename-input').value = defaultName;
+
+      const userAudioCount = podcastSegments.filter(s => s.role === 'user' && s.audioBlob).length;
+      const userTypedCount = podcastSegments.filter(s => s.role === 'user' && !s.audioBlob && s.text).length;
+      const coachCount = podcastSegments.filter(s => s.role === 'coach').length;
+
+      document.getElementById('podcast-modal-summary').textContent =
+        `${podcastSegments.length} prise(s) enregistrée(s) : ${userAudioCount} vocal(aux) perso, ${userTypedCount} message(s) écrit(s) et ${coachCount} réponse(s) de Prof. Davys.`;
+
+      const typedWrap = document.getElementById('podcast-typed-option-wrap');
+      typedWrap.style.display = userTypedCount > 0 ? 'block' : 'none';
+
+      document.getElementById('podcast-build-btn').disabled = false;
+      document.getElementById('podcast-build-btn').textContent = '⚙️ Préparer le podcast MP3';
+      document.getElementById('podcast-modal').classList.add('open');
+    }
+
+    function closePodcastExportModal() {
+      const previewAudio = document.getElementById('podcast-preview-audio');
+      if (previewAudio) previewAudio.pause();
+      document.getElementById('podcast-modal').classList.remove('open');
+    }
+
+    function sanitizeFileName(name) {
+      const clean = String(name || '')
+        .replace(/\.mp3$/i, '')
+        .replace(/\.wav$/i, '')
+        .replace(/[^a-zA-Z0-9À-ÿ _-]/g, '')
+        .trim()
+        .replace(/\s+/g, '_');
+      return clean || `Podcast_Prof_Davys_${getDateKeyOffset(0)}`;
+    }
+
+    function loadExternalScript(src) {
+      return new Promise((resolve) => {
+        const s = document.createElement('script');
+        s.src = src;
+        s.onload = () => resolve(true);
+        s.onerror = () => resolve(false);
+        document.head.appendChild(s);
+      });
+    }
+
+    async function ensureLameJsLoaded() {
+      if (window.lamejs && typeof window.lamejs.Mp3Encoder === 'function') return true;
+      await loadExternalScript('https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js');
+      if (window.lamejs && typeof window.lamejs.Mp3Encoder === 'function') return true;
+      await loadExternalScript('https://cdnjs.cloudflare.com/ajax/libs/lamejs/1.2.1/lame.min.js');
+      return Boolean(window.lamejs && typeof window.lamejs.Mp3Encoder === 'function');
+    }
+
+    async function decodeAndResampleToMono(audioCtx, blob, targetRate = 44100) {
+      const arrayBuf = await blob.arrayBuffer();
+      const decoded = await new Promise((resolve, reject) => {
+        let done = false;
+        const ok = (buf) => { if (!done) { done = true; resolve(buf); } };
+        const ko = (err) => { if (!done) { done = true; reject(err); } };
+        try {
+          const p = audioCtx.decodeAudioData(arrayBuf.slice(0), ok, ko);
+          if (p && typeof p.then === 'function') p.then(ok, ko);
+        } catch (err) {
+          ko(err);
+        }
+      });
+
+      const OfflineCtx = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+      const targetLen = Math.max(1, Math.ceil(decoded.duration * targetRate));
+      const offline = new OfflineCtx(1, targetLen, targetRate);
+      const src = offline.createBufferSource();
+      src.buffer = decoded;
+      src.connect(offline.destination);
+      src.start(0);
+      const rendered = await offline.startRendering();
+      const ch = rendered.getChannelData(0);
+
+      // Équilibrage doux du volume entre ta voix micro et la voix studio IA
+      let peak = 0;
+      for (let i = 0; i < ch.length; i++) {
+        const a = Math.abs(ch[i]);
+        if (a > peak) peak = a;
+      }
+      if (peak > 0.01) {
+        const gain = Math.min(3.5, 0.88 / peak);
+        for (let i = 0; i < ch.length; i++) {
+          ch[i] = Math.max(-1, Math.min(1, ch[i] * gain));
+        }
+      }
+      return ch;
+    }
+
+    async function encodeFloat32ToMp3Blob(samplesFloat32, sampleRate, onProgress) {
+      const int16 = new Int16Array(samplesFloat32.length);
+      for (let i = 0; i < samplesFloat32.length; i++) {
+        const s = Math.max(-1, Math.min(1, samplesFloat32[i]));
+        int16[i] = s < 0 ? Math.round(s * 32768) : Math.round(s * 32767);
+      }
+
+      const mp3Encoder = new window.lamejs.Mp3Encoder(1, sampleRate, 128);
+      const mp3Chunks = [];
+      const blockSize = 1152;
+      let blocksProcessed = 0;
+
+      for (let i = 0; i < int16.length; i += blockSize) {
+        const slice = int16.subarray(i, i + blockSize);
+        const buf = mp3Encoder.encodeBuffer(slice);
+        if (buf.length > 0) mp3Chunks.push(new Uint8Array(buf));
+        blocksProcessed++;
+        if (blocksProcessed % 140 === 0) {
+          if (onProgress) {
+            onProgress(Math.min(99, Math.round((i / int16.length) * 100)));
+          }
+          await new Promise(r => setTimeout(r, 0));
+        }
+      }
+
+      const tail = mp3Encoder.flush();
+      if (tail.length > 0) mp3Chunks.push(new Uint8Array(tail));
+      return new Blob(mp3Chunks, { type: 'audio/mpeg' });
+    }
+
+    async function buildPodcastMp3() {
+      const buildBtn = document.getElementById('podcast-build-btn');
+      const progBox = document.getElementById('podcast-progress-box');
+      const readyBox = document.getElementById('podcast-ready-box');
+      const includeTyped = Boolean(document.getElementById('podcast-synth-typed-checkbox')?.checked);
+      const rawName = document.getElementById('podcast-filename-input').value;
+
+      resetGeneratedPodcastPreview();
+      generatedPodcastFilename = sanitizeFileName(rawName);
+      document.getElementById('podcast-filename-input').value = generatedPodcastFilename;
+
+      buildBtn.disabled = true;
+      buildBtn.textContent = '⏳ Création du podcast...';
+      progBox.classList.add('show');
+      progBox.textContent = '⏳ Préparation des pistes audio...';
+
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      const audioCtx = new AudioCtx();
+
+      try {
+        const blobsToMix = [];
+
+        for (let i = 0; i < podcastSegments.length; i++) {
+          const seg = podcastSegments[i];
+          progBox.textContent = `⏳ Traitement de l'extrait ${i + 1} / ${podcastSegments.length}...`;
+
+          if (seg.audioBlob) {
+            blobsToMix.push(seg.audioBlob);
+            continue;
+          }
+
+          if (seg.role === 'coach' && seg.text) {
+            const clean = seg.text.replace(/[*_`#]/g, '').replace(/\s+/g, ' ').trim();
+            const cached = ttsBlobCache.get(`Charon::${clean}`);
+            if (cached) {
+              seg.audioBlob = cached;
+              blobsToMix.push(cached);
+            } else if (getApiKeys().length > 0) {
+              progBox.textContent = `🎙️ Génération voix Prof. Davys (${i + 1}/${podcastSegments.length})...`;
+              const res = await fetchProfDavysAudioUrl(clean, 0, 12000, 2200, 'Charon', true);
+              if (res && res.blob) {
+                seg.audioBlob = res.blob;
+                blobsToMix.push(res.blob);
+              }
+            }
+          } else if (seg.role === 'user' && includeTyped && seg.text && getApiKeys().length > 0) {
+            const clean = seg.text.replace(/[*_`#]/g, '').replace(/\s+/g, ' ').trim();
+            const cached = ttsBlobCache.get(`Puck::${clean}`);
+            if (cached) {
+              seg.audioBlob = cached;
+              blobsToMix.push(cached);
+            } else {
+              progBox.textContent = `🎙️ Synthèse de ton message écrit (${i + 1}/${podcastSegments.length})...`;
+              const res = await fetchProfDavysAudioUrl(clean, 0, 10000, 2200, 'Puck', true);
+              if (res && res.blob) {
+                seg.audioBlob = res.blob;
+                blobsToMix.push(res.blob);
+              }
+            }
+          }
+        }
+
+        if (blobsToMix.length === 0) {
+          throw new Error("Aucun extrait audio exploitable n'a pu être récupéré.");
+        }
+
+        const sampleRate = 44100;
+        const decodedClips = [];
+        for (let i = 0; i < blobsToMix.length; i++) {
+          progBox.textContent = `🎚️ Mixage de l'extrait ${i + 1} / ${blobsToMix.length}...`;
+          try {
+            const mono = await decodeAndResampleToMono(audioCtx, blobsToMix[i], sampleRate);
+            decodedClips.push(mono);
+          } catch (e) {
+            // Ignore un extrait corrompu sans bloquer le reste du podcast
+          }
+        }
+
+        if (decodedClips.length === 0) {
+          throw new Error("Impossible de décoder les extraits audio sur cet appareil.");
+        }
+
+        const silenceGapSamples = Math.floor(0.65 * sampleRate);
+        const totalLength = decodedClips.reduce((acc, c) => acc + c.length, 0) + silenceGapSamples * Math.max(0, decodedClips.length - 1);
+        const merged = new Float32Array(totalLength);
+
+        let offset = 0;
+        decodedClips.forEach((clip, idx) => {
+          merged.set(clip, offset);
+          offset += clip.length;
+          if (idx < decodedClips.length - 1) offset += silenceGapSamples;
+        });
+
+        progBox.textContent = '🎧 Encodage MP3... 0%';
+        const hasLame = await ensureLameJsLoaded();
+
+        if (hasLame) {
+          generatedPodcastExt = 'mp3';
+          generatedPodcastBlob = await encodeFloat32ToMp3Blob(merged, sampleRate, (pct) => {
+            progBox.textContent = `🎧 Encodage MP3... ${pct}%`;
+          });
+        } else {
+          // Secours hors-ligne si le CDN lamejs est bloqué
+          generatedPodcastExt = 'wav';
+          const int16 = new Int16Array(merged.length);
+          for (let i = 0; i < merged.length; i++) {
+            const s = Math.max(-1, Math.min(1, merged[i]));
+            int16[i] = s < 0 ? Math.round(s * 32768) : Math.round(s * 32767);
+          }
+          generatedPodcastBlob = pcm16ToWavBlob(new Uint8Array(int16.buffer), sampleRate);
+        }
+
+        generatedPodcastUrl = URL.createObjectURL(generatedPodcastBlob);
+        const durationSec = Math.max(1, Math.round(merged.length / sampleRate));
+        const mins = Math.floor(durationSec / 60);
+        const secs = String(durationSec % 60).padStart(2, '0');
+
+        const previewAudio = document.getElementById('podcast-preview-audio');
+        previewAudio.src = generatedPodcastUrl;
+        document.getElementById('podcast-ready-title').textContent =
+          `✅ ${generatedPodcastFilename}.${generatedPodcastExt} prêt (${mins}:${secs})`;
+
+        progBox.classList.remove('show');
+        readyBox.classList.add('show');
+        buildBtn.textContent = '🔄 Regénérer le podcast';
+        buildBtn.disabled = false;
+      } catch (err) {
+        progBox.textContent = `❌ ${err.message || 'Erreur lors de la création du podcast'}`;
+        buildBtn.textContent = '⚙️ Réessayer';
+        buildBtn.disabled = false;
+      } finally {
+        try { await audioCtx.close(); } catch (e) {}
+      }
+    }
+
+    async function savePodcastToIphoneFiles() {
+      if (!generatedPodcastBlob) return;
+      const customName = sanitizeFileName(document.getElementById('podcast-filename-input').value || generatedPodcastFilename);
+      const fullName = `${customName}.${generatedPodcastExt}`;
+      const mimeType = generatedPodcastExt === 'mp3' ? 'audio/mpeg' : 'audio/wav';
+
+      try {
+        const file = new File([generatedPodcastBlob], fullName, { type: mimeType });
+        if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({
+            files: [file],
+            title: customName
+          });
+          return;
+        }
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+
+      downloadPodcastDirect();
+    }
+
+    function downloadPodcastDirect() {
+      if (!generatedPodcastUrl) return;
+      const customName = sanitizeFileName(document.getElementById('podcast-filename-input').value || generatedPodcastFilename);
+      const fullName = `${customName}.${generatedPodcastExt}`;
+      const a = document.createElement('a');
+      a.href = generatedPodcastUrl;
+      a.download = fullName;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    }
+
+    // ==========================================
+    // 10. LEXIQUE INTELLIGENT (AJOUT MANUEL + VÉRIF IA + FILTRES + TRI + RECHERCHE)
     // ==========================================
     const defaultLexique = [
-      { word: "To take something with a pinch of salt", level: "C1 Idiom", meaning: "Prendre quelque chose avec des pincettes / ne pas tout croire aveuglément.", example: "I'd take his forecast with a pinch of salt; he's notoriously optimistic." },
-      { word: "Ubiquitous", level: "C2 Adj", meaning: "Omniprésent, que l'on retrouve partout.", example: "Smartphones have become ubiquitous in modern workplaces." },
-      { word: "To iron out the kinks", level: "C1 Idiom", meaning: "Régler les derniers petits détails / imperfections.", example: "We just need a couple of days to iron out the kinks before launch." },
-      { word: "By and large", level: "C1 Connector", meaning: "Dans l'ensemble, globalement.", example: "By and large, the new strategy has exceeded expectations." },
-      { word: "To play it by ear", level: "C1 Idiom", meaning: "Improviser, aviser sur le moment.", example: "Let's not overplan the weekend—we can just play it by ear." },
-      { word: "A double-edged sword", level: "C1 Idiom", meaning: "Une arme à double tranchant.", example: "Remote work is a double-edged sword: great flexibility, but harder to disconnect." }
+      { word: "To take something with a pinch of salt", level: "C1 Idiom", sourceLang: "en", theme: "Expressions & Idioms", meaning: "Prendre quelque chose avec des pincettes / ne pas tout croire aveuglément.", example: "I'd take his forecast with a pinch of salt; he's notoriously optimistic.", createdAt: 1700000006000 },
+      { word: "Ubiquitous", level: "C2 Adj", sourceLang: "en", theme: "Tech & Société", meaning: "Omniprésent, que l'on retrouve partout.", example: "Smartphones have become ubiquitous in modern workplaces.", createdAt: 1700000005000 },
+      { word: "To iron out the kinks", level: "C1 Idiom", sourceLang: "en", theme: "Business & Pro", meaning: "Régler les derniers petits détails / imperfections.", example: "We just need a couple of days to iron out the kinks before launch.", createdAt: 1700000004000 },
+      { word: "By and large", level: "C1 Connector", sourceLang: "en", theme: "Communication", meaning: "Dans l'ensemble, globalement.", example: "By and large, the new strategy has exceeded expectations.", createdAt: 1700000003000 },
+      { word: "To play it by ear", level: "C1 Idiom", sourceLang: "en", theme: "Vie quotidienne", meaning: "Improviser, aviser sur le moment.", example: "Let's not overplan the weekend—we can just play it by ear.", createdAt: 1700000002000 },
+      { word: "A double-edged sword", level: "C1 Idiom", sourceLang: "en", theme: "Expressions & Idioms", meaning: "Une arme à double tranchant.", example: "Remote work is a double-edged sword: great flexibility, but harder to disconnect.", createdAt: 1700000001000 }
     ];
 
     const defaultCours = [
@@ -2741,82 +3572,341 @@ Rules:
       }
     ];
 
+    function normalizeVocabItem(item, idx = 0) {
+      return {
+        id: item.id || `${item.word}_${item.createdAt || idx}`,
+        word: item.word || '',
+        level: item.level || 'C1 · Perso',
+        meaning: item.meaning || '',
+        example: item.example || '',
+        sourceLang: item.sourceLang === 'fr' ? 'fr' : 'en',
+        theme: (item.theme && String(item.theme).trim()) ? String(item.theme).trim() : 'Expressions & Idioms',
+        createdAt: typeof item.createdAt === 'number' ? item.createdAt : (1710000000000 - idx * 1000),
+        isCustom: Boolean(item.isCustom),
+        isManual: Boolean(item.isManual)
+      };
+    }
+
     function getCustomVocab() {
-      try { return JSON.parse(localStorage.getItem('emc_custom_vocab_v1') || '[]'); } catch (e) { return []; }
+      try {
+        const raw = JSON.parse(localStorage.getItem('emc_custom_vocab_v1') || '[]');
+        if (!Array.isArray(raw)) return [];
+        return raw.map((item, idx) => normalizeVocabItem({ ...item, isCustom: true }, idx));
+      } catch (e) {
+        return [];
+      }
     }
 
     function saveCustomVocab(item) {
       const list = getCustomVocab();
-      const exists = [...list, ...defaultLexique].some(v => v.word.toLowerCase() === item.word.toLowerCase());
+      const targetKey = String(item.word || '').trim().toLowerCase();
+      const exists = [...list, ...defaultLexique].some(v => v.word.toLowerCase() === targetKey);
       if (exists) return false;
-      list.unshift({
-        word: item.word,
+
+      list.unshift(normalizeVocabItem({
+        id: 'v_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        word: String(item.word || '').trim(),
         level: item.level || 'C1 · Perso',
-        meaning: item.meaning,
-        example: item.example || '',
-        isCustom: true
-      });
-      localStorage.setItem('emc_custom_vocab_v1', JSON.stringify(list.slice(0, 50)));
+        meaning: String(item.meaning || '').trim(),
+        example: String(item.example || '').trim(),
+        sourceLang: item.sourceLang === 'fr' ? 'fr' : 'en',
+        theme: item.theme || 'Vie quotidienne',
+        createdAt: Date.now(),
+        isCustom: true,
+        isManual: Boolean(item.isManual)
+      }));
+
+      localStorage.setItem('emc_custom_vocab_v1', JSON.stringify(list.slice(0, 200)));
       renderLexique();
       return true;
     }
 
-    function getCustomCourses() {
-      try { return JSON.parse(localStorage.getItem('emc_custom_courses_v1') || '[]'); } catch (e) { return []; }
+    function deleteCustomVocab(wordToDelete) {
+      const list = getCustomVocab();
+      const updated = list.filter(v => v.word.toLowerCase() !== String(wordToDelete).toLowerCase());
+      localStorage.setItem('emc_custom_vocab_v1', JSON.stringify(updated));
+      renderLexique();
     }
 
-    function saveCustomCourse(course) {
-      const list = getCustomCourses();
-      const exists = list.some(c => c.title.toLowerCase() === course.title.toLowerCase());
-      if (exists) return false;
-      list.unshift({
-        title: course.title,
-        badge: '🎯 Prof. Davys',
-        weakness: course.weakness || '',
-        content: course.content,
-        practice_example: course.practice_example || '',
-        isCustom: true
-      });
-      localStorage.setItem('emc_custom_courses_v1', JSON.stringify(list.slice(0, 30)));
-      renderCours();
-      return true;
+    function setAddWordLang(lang) {
+      addWordSourceLang = lang === 'en' ? 'en' : 'fr';
+      document.getElementById('add-lang-fr').classList.toggle('active', addWordSourceLang === 'fr');
+      document.getElementById('add-lang-en').classList.toggle('active', addWordSourceLang === 'en');
+      const input = document.getElementById('lexique-add-input');
+      input.placeholder = addWordSourceLang === 'fr'
+        ? 'Mot ou expression en français...'
+        : 'Word or expression in English...';
+      showLexiqueFeedback('', '');
+    }
+
+    function showLexiqueFeedback(msg, type = 'info') {
+      const box = document.getElementById('lexique-add-feedback');
+      if (!box) return;
+      if (!msg) {
+        box.className = 'lexique-feedback';
+        box.textContent = '';
+        return;
+      }
+      box.className = `lexique-feedback show ${type}`;
+      box.textContent = msg;
+    }
+
+    async function addManualVocab() {
+      const input = document.getElementById('lexique-add-input');
+      const btn = document.getElementById('lexique-add-btn');
+      const rawTerm = (input.value || '').trim();
+
+      if (!rawTerm) {
+        input.focus();
+        return;
+      }
+
+      if (getApiKeys().length === 0) {
+        openApiModal();
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = '⏳...';
+      showLexiqueFeedback('⏳ Vérification de l\'existence, orthographe et traduction...', 'info');
+
+      const srcLabel = addWordSourceLang === 'fr' ? 'French' : 'English';
+      const tgtLabel = addWordSourceLang === 'fr' ? 'English' : 'French';
+
+      const payload = {
+        contents: [{
+          role: 'user',
+          parts: [{
+            text: `You are a strict bilingual lexicographer (French <-> English, C1/C2 level).
+The user wants to add this ${srcLabel} word or expression to their vocabulary list: "${rawTerm}".
+
+Task:
+1. Check if "${rawTerm}" is a real, valid word, phrasal verb, idiom, or expression in ${srcLabel} (allowing minor spelling typos, missing accents, or small spacing errors that clearly refer to a real ${srcLabel} word/expression).
+2. If it is gibberish, random letters, a non-existent/invented word, or clearly not a real ${srcLabel} term, set "exists": false.
+3. If it exists (with or without spelling correction):
+   - Correct the spelling/accents/capitalization cleanly in "corrected_word" (in ${srcLabel}).
+   - Set "was_corrected": true if you fixed any spelling error/accent/typo, else false.
+   - Provide the best natural C1/C2 translation in ${tgtLabel} in "translation".
+   - Provide ONE natural example sentence in ${tgtLabel} (the OTHER language) using the translated term in "example".
+   - Assign a concise French theme in "theme" (choose from: "Business & Pro", "Vie quotidienne", "Expressions & Idioms", "Finance & Éco", "Communication", "Émotions & Nuances", "Tech & Société", "Voyage & Culture", "Grammaire & Style").
+   - Assign "level" ("B2", "C1", "C2", or "Idiom").
+
+Respond ONLY with strict valid JSON:
+{
+  "exists": true,
+  "was_corrected": false,
+  "corrected_word": "...",
+  "translation": "...",
+  "example": "...",
+  "theme": "...",
+  "level": "C1",
+  "reason": ""
+}`
+          }]
+        }],
+        generationConfig: {
+          responseMimeType: 'application/json',
+          temperature: 0.2
+        }
+      };
+
+      try {
+        const raw = await callProfDavysFast(payload, null, false);
+        const parsed = extractJsonObject(raw);
+
+        if (!parsed || parsed.exists !== true || !parsed.corrected_word || !parsed.translation) {
+          const reason = (parsed && parsed.reason) ? ` (${parsed.reason})` : '';
+          showLexiqueFeedback(`❌ « ${rawTerm} » ne semble pas exister en ${addWordSourceLang === 'fr' ? 'français' : 'anglais'}${reason}. Ajout refusé.`, 'err');
+          return;
+        }
+
+        const added = saveCustomVocab({
+          word: parsed.corrected_word,
+          meaning: parsed.translation,
+          example: parsed.example || '',
+          level: parsed.level || 'C1',
+          sourceLang: addWordSourceLang,
+          theme: parsed.theme || 'Vie quotidienne',
+          isManual: true
+        });
+
+        if (!added) {
+          showLexiqueFeedback(`ℹ️ « ${parsed.corrected_word} » est déjà enregistré dans ton lexique.`, 'info');
+          return;
+        }
+
+        input.value = '';
+        // Remet la recherche à zéro si elle masquait le nouveau mot
+        if (document.getElementById('lexique-search-input').value.trim()) {
+          clearLexiqueSearch();
+        }
+
+        if (parsed.was_corrected && parsed.corrected_word.toLowerCase() !== rawTerm.toLowerCase()) {
+          showLexiqueFeedback(`✅ Corrigé : « ${rawTerm} » → « ${parsed.corrected_word} » et ajouté (${parsed.theme || 'Lexique'}) !`, 'ok');
+        } else {
+          showLexiqueFeedback(`✅ « ${parsed.corrected_word} » ajouté au lexique (${parsed.theme || 'Lexique'}) !`, 'ok');
+        }
+      } catch (err) {
+        showLexiqueFeedback(`❌ Impossible de vérifier pour le moment (${err.message}). Réessaie.`, 'err');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '✨ Ajouter';
+      }
+    }
+
+    function onLexiqueSearchInput() {
+      const val = document.getElementById('lexique-search-input').value;
+      document.getElementById('lexique-search-clear').classList.toggle('show', val.length > 0);
+      renderLexique();
+    }
+
+    function clearLexiqueSearch() {
+      document.getElementById('lexique-search-input').value = '';
+      document.getElementById('lexique-search-clear').classList.remove('show');
+      renderLexique();
     }
 
     function getAllLexique() {
-      return [...getCustomVocab(), ...defaultLexique];
+      return [...getCustomVocab(), ...defaultLexique.map((d, i) => normalizeVocabItem(d, i + 1000))];
     }
 
-    function getAllCours() {
-      return [...getCustomCourses(), ...defaultCours];
+    function refreshThemeFilterOptions(allItems) {
+      const select = document.getElementById('lexique-filter-theme');
+      if (!select) return;
+      const currentVal = select.value || 'all';
+      const themes = [...new Set(allItems.map(i => i.theme).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'fr'));
+
+      select.innerHTML = '<option value="all">🏷️ Tous thèmes</option>';
+      themes.forEach(t => {
+        const opt = document.createElement('option');
+        opt.value = t;
+        opt.textContent = t;
+        select.appendChild(opt);
+      });
+
+      if (themes.includes(currentVal)) {
+        select.value = currentVal;
+      } else {
+        select.value = 'all';
+      }
     }
 
     function renderLexique() {
       const all = getAllLexique();
+      refreshThemeFilterOptions(all);
+
+      const searchQuery = (document.getElementById('lexique-search-input')?.value || '').trim().toLowerCase();
+      const langFilter = document.getElementById('lexique-filter-lang')?.value || 'all';
+      const themeFilter = document.getElementById('lexique-filter-theme')?.value || 'all';
+      const sortMode = document.getElementById('lexique-sort')?.value || 'newest';
+
+      let filtered = all.filter(item => {
+        if (langFilter !== 'all' && item.sourceLang !== langFilter) return false;
+        if (themeFilter !== 'all' && item.theme !== themeFilter) return false;
+        if (searchQuery) {
+          const hay = `${item.word} ${item.meaning} ${item.example} ${item.theme} ${item.level}`.toLowerCase();
+          if (!hay.includes(searchQuery)) return false;
+        }
+        return true;
+      });
+
+      filtered.sort((a, b) => {
+        if (sortMode === 'newest') return b.createdAt - a.createdAt;
+        if (sortMode === 'oldest') return a.createdAt - b.createdAt;
+        if (sortMode === 'alpha') return a.word.localeCompare(b.word, 'fr', { sensitivity: 'base' });
+        if (sortMode === 'lang') {
+          const cmp = a.sourceLang.localeCompare(b.sourceLang);
+          return cmp !== 0 ? cmp : b.createdAt - a.createdAt;
+        }
+        if (sortMode === 'theme') {
+          const cmp = a.theme.localeCompare(b.theme, 'fr', { sensitivity: 'base' });
+          return cmp !== 0 ? cmp : a.word.localeCompare(b.word, 'fr', { sensitivity: 'base' });
+        }
+        return b.createdAt - a.createdAt;
+      });
+
+      const countBar = document.getElementById('lexique-count-bar');
+      if (countBar) {
+        countBar.textContent = `${filtered.length} mot${filtered.length > 1 ? 's' : ''} / expression${filtered.length > 1 ? 's' : ''} affiché${filtered.length > 1 ? 's' : ''} (sur ${all.length})`;
+      }
+
       const container = document.getElementById('lexique-list');
       container.innerHTML = '';
 
-      all.forEach((item) => {
+      if (filtered.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'card';
+        empty.style.textAlign = 'center';
+        empty.style.color = '#64748B';
+        empty.style.fontSize = '0.88rem';
+        empty.textContent = 'Aucun mot ne correspond à ta recherche ou à tes filtres.';
+        container.appendChild(empty);
+        return;
+      }
+
+      filtered.forEach((item) => {
         const card = document.createElement('div');
         card.className = 'card' + (item.isCustom ? ' perso-card' : '');
 
         const header = document.createElement('div');
         header.className = 'card-header';
 
-        const badge = document.createElement('span');
-        badge.className = 'badge' + (item.isCustom ? ' perso' : '');
-        badge.textContent = item.isCustom ? '✨ Prof. Davys' : item.level;
+        const badgesWrap = document.createElement('div');
+        badgesWrap.className = 'card-badges';
+
+        const langBadge = document.createElement('span');
+        langBadge.className = 'badge lang-badge';
+        langBadge.textContent = item.sourceLang === 'fr' ? '🇫🇷 FR → 🇬🇧 EN' : '🇬🇧 EN → 🇫🇷 FR';
+        badgesWrap.appendChild(langBadge);
+
+        const themeBadge = document.createElement('span');
+        themeBadge.className = 'badge theme-badge';
+        themeBadge.textContent = item.theme;
+        badgesWrap.appendChild(themeBadge);
+
+        if (item.isCustom) {
+          const persoBadge = document.createElement('span');
+          persoBadge.className = 'badge perso';
+          persoBadge.textContent = item.isManual ? '✍️ Perso' : '✨ Prof. Davys';
+          badgesWrap.appendChild(persoBadge);
+        }
+
+        const rightActions = document.createElement('div');
+        rightActions.className = 'card-right-actions';
 
         const speakBtn = document.createElement('button');
         speakBtn.type = 'button';
         speakBtn.className = 'speak-mini-btn';
-        speakBtn.textContent = '🔊 Prononcer';
+        speakBtn.textContent = '🔊 EN';
+        speakBtn.title = 'Écouter la prononciation anglaise';
         speakBtn.addEventListener('click', () => {
-          const phrase = item.example ? `${item.word}. ${item.example}` : item.word;
-          speakProfDavys(phrase, speakBtn, false);
+          // Prononce toujours la partie anglaise avec la voix de Prof. Davys
+          let phraseToSpeak = item.word;
+          if (item.sourceLang === 'fr') {
+            phraseToSpeak = item.example ? `${item.meaning}. ${item.example}` : item.meaning;
+          } else if (!item.isManual && item.example) {
+            phraseToSpeak = `${item.word}. ${item.example}`;
+          }
+          speakProfDavys(phraseToSpeak, speakBtn, false);
         });
+        rightActions.appendChild(speakBtn);
 
-        header.appendChild(badge);
-        header.appendChild(speakBtn);
+        if (item.isCustom) {
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'del-word-btn';
+          delBtn.textContent = '🗑️';
+          delBtn.title = 'Supprimer ce mot';
+          delBtn.addEventListener('click', () => {
+            if (confirm(`Supprimer « ${item.word} » du lexique ?`)) {
+              deleteCustomVocab(item.word);
+            }
+          });
+          rightActions.appendChild(delBtn);
+        }
+
+        header.appendChild(badgesWrap);
+        header.appendChild(rightActions);
 
         const title = document.createElement('div');
         title.className = 'word-title';
@@ -2839,6 +3929,34 @@ Rules:
 
         container.appendChild(card);
       });
+    }
+
+    // ==========================================
+    // 11. COURS PARTICULIERS & QUIZ
+    // ==========================================
+    function getCustomCourses() {
+      try { return JSON.parse(localStorage.getItem('emc_custom_courses_v1') || '[]'); } catch (e) { return []; }
+    }
+
+    function saveCustomCourse(course) {
+      const list = getCustomCourses();
+      const exists = list.some(c => c.title.toLowerCase() === course.title.toLowerCase());
+      if (exists) return false;
+      list.unshift({
+        title: course.title,
+        badge: '🎯 Prof. Davys',
+        weakness: course.weakness || '',
+        content: course.content,
+        practice_example: course.practice_example || '',
+        isCustom: true
+      });
+      localStorage.setItem('emc_custom_courses_v1', JSON.stringify(list.slice(0, 30)));
+      renderCours();
+      return true;
+    }
+
+    function getAllCours() {
+      return [...getCustomCourses(), ...defaultCours];
     }
 
     function practiceCourseWithCoach(course) {
@@ -3036,8 +4154,7 @@ ${context} Return ONLY valid JSON.`
 
       try {
         const raw = await callProfDavysFast(payload, null, false);
-        const cleaned = raw.replace(/```json/gi, '').replace(/```/g, '').trim();
-        const parsed = JSON.parse(cleaned.slice(cleaned.indexOf('{'), cleaned.lastIndexOf('}') + 1));
+        const parsed = extractJsonObject(raw);
         if (parsed && parsed.q && Array.isArray(parsed.options) && typeof parsed.answer === 'number') {
           parsed.isCustom = true;
           quizData.push(parsed);
@@ -3054,10 +4171,11 @@ ${context} Return ONLY valid JSON.`
     }
 
     // ==========================================
-    // 10. INITIALISATION AU CHARGEMENT
+    // 12. INITIALISATION AU CHARGEMENT
     // ==========================================
     window.addEventListener('DOMContentLoaded', () => {
       loadDailyStats();
+      updatePodcastBarUI();
       renderLexique();
       renderCours();
       renderQuiz();
