@@ -15,7 +15,7 @@
 
   <!-- Aperçu avec logo dans WhatsApp -->
   <meta property="og:title" content="Prof. Davys — English Mastery Coach">
-  <meta property="og:description" content="Coach d'anglais C1/C2 : conversation vocale, lexique, cours sur mesure et export podcast MP3.">
+  <meta property="og:description" content="Coach d'anglais C1/C2 : parcours guidés, expertise banque & finance, métiers, lexique et export podcast MP3.">
   <meta property="og:image" content="https://davystarer-web.github.io/C1-mastery-coach/icon.png">
   <meta property="og:url" content="https://davystarer-web.github.io/C1-mastery-coach/English_Mastery_Coach_by_Davys_Tarer.html">
   <meta property="og:type" content="website">
@@ -25,22 +25,28 @@
 
   <style>
     :root {
-      --bg-main: #F0F9FF;
+      --bg-main: #F3F7FC;
       --bg-card: #FFFFFF;
+      --bg-glass: rgba(255, 255, 255, 0.88);
       --primary: #0284C7;
       --primary-dark: #0369A1;
+      --primary-grad: linear-gradient(135deg, #0284C7 0%, #2563EB 100%);
+      --expert-grad: linear-gradient(135deg, #4F46E5 0%, #7C3AED 100%);
       --primary-light: #E0F2FE;
       --accent: #0EA5E9;
       --text-main: #0F172A;
       --text-muted: #64748B;
       --border: #E2E8F0;
+      --border-soft: rgba(15, 23, 42, 0.07);
+      --shadow-sm: 0 2px 10px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.07);
       --success: #10B981;
       --whatsapp-dark: #16A34A;
       --danger: #EF4444;
       --perso-bg: #FEF3C7;
       --perso-text: #92400E;
-      --radius: 16px;
-      --safe-bottom: env(safe-area-inset-bottom, 16px);
+      --radius: 18px;
+      --safe-bottom: env(safe-area-inset-bottom, 14px);
     }
 
     * {
@@ -48,11 +54,11 @@
       margin: 0;
       padding: 0;
       -webkit-tap-highlight-color: transparent;
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, sans-serif;
     }
 
     body {
-      background: var(--bg-main);
+      background: radial-gradient(circle at top right, #E0F2FE 0%, #F3F7FC 42%, #F8FAFC 100%);
       color: var(--text-main);
       height: 100dvh;
       display: flex;
@@ -60,24 +66,34 @@
       overflow: hidden;
     }
 
-    /* Header */
+    /* Header premium glass */
     header {
-      background: var(--bg-card);
-      border-bottom: 1px solid var(--border);
+      background: var(--bg-glass);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border-soft);
       padding: 10px 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
       flex-shrink: 0;
-      z-index: 10;
+      z-index: 20;
     }
 
     .brand-wrap {
       display: flex;
       align-items: center;
-      gap: 9px;
+      gap: 10px;
       min-width: 0;
+    }
+
+    .brand-avatar-ring {
+      padding: 2px;
+      border-radius: 50%;
+      background: var(--primary-grad);
+      flex-shrink: 0;
+      display: flex;
     }
 
     .brand-avatar {
@@ -85,8 +101,8 @@
       height: 36px;
       border-radius: 50%;
       object-fit: cover;
-      border: 2px solid var(--primary-light);
-      flex-shrink: 0;
+      border: 2px solid #FFFFFF;
+      display: block;
     }
 
     .brand {
@@ -94,19 +110,19 @@
     }
 
     .brand h1 {
-      font-size: 1rem;
+      font-size: 0.98rem;
       font-weight: 800;
-      color: var(--primary-dark);
-      letter-spacing: -0.3px;
+      color: var(--text-main);
+      letter-spacing: -0.35px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
     .brand p {
-      font-size: 0.7rem;
+      font-size: 0.69rem;
       color: var(--text-muted);
-      font-weight: 500;
+      font-weight: 600;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -119,46 +135,55 @@
     }
 
     .icon-btn {
-      background: var(--primary-light);
+      background: #FFFFFF;
       color: var(--primary-dark);
-      border: none;
-      border-radius: 10px;
-      padding: 8px 10px;
-      font-size: 0.8rem;
-      font-weight: 600;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 7px 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
       cursor: pointer;
       display: flex;
       align-items: center;
       gap: 4px;
       touch-action: manipulation;
       white-space: nowrap;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.12s ease;
     }
 
     .icon-btn:active {
-      transform: scale(0.96);
+      transform: scale(0.95);
     }
 
     .icon-btn.share-btn {
-      background: #DCFCE7;
-      color: #166534;
+      background: #ECFDF5;
+      border-color: #BBF7D0;
+      color: #15803D;
     }
 
     /* Main Content Area */
     main {
       flex: 1;
       overflow-y: auto;
-      padding: 14px;
+      padding: 12px 14px;
       -webkit-overflow-scrolling: touch;
     }
 
     .tab-panel {
       display: none;
       height: 100%;
+      animation: fadeSlideIn 0.2s ease;
     }
 
     .tab-panel.active {
       display: flex;
       flex-direction: column;
+    }
+
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
     }
 
     /* Podcast bar in Chat Tab */
@@ -168,18 +193,19 @@
       justify-content: space-between;
       gap: 6px;
       background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 13px;
+      border: 1px solid var(--border-soft);
+      border-radius: 14px;
       padding: 6px 8px;
       margin-bottom: 6px;
       flex-shrink: 0;
+      box-shadow: var(--shadow-sm);
     }
 
     .podcast-toggle-btn {
       border: none;
-      border-radius: 9px;
+      border-radius: 10px;
       padding: 6px 10px;
-      font-size: 0.76rem;
+      font-size: 0.75rem;
       font-weight: 700;
       cursor: pointer;
       display: flex;
@@ -192,8 +218,8 @@
     }
 
     .podcast-toggle-btn.active {
-      background: #FEE2E2;
-      color: #B91C1C;
+      background: #FEF2F2;
+      color: #DC2626;
     }
 
     .podcast-actions {
@@ -203,89 +229,277 @@
     }
 
     .podcast-export-btn {
-      background: var(--primary);
+      background: var(--primary-grad);
       color: #FFFFFF;
       border: none;
-      border-radius: 9px;
-      padding: 6px 10px;
-      font-size: 0.76rem;
+      border-radius: 10px;
+      padding: 6px 11px;
+      font-size: 0.75rem;
       font-weight: 700;
       cursor: pointer;
       touch-action: manipulation;
       white-space: nowrap;
+      box-shadow: 0 2px 8px rgba(2, 132, 199, 0.25);
     }
 
     .podcast-export-btn:active {
-      background: var(--primary-dark);
+      transform: scale(0.96);
     }
 
     .podcast-clear-btn {
       background: #F1F5F9;
       color: var(--text-muted);
       border: none;
-      border-radius: 9px;
+      border-radius: 10px;
       padding: 6px 8px;
-      font-size: 0.76rem;
+      font-size: 0.75rem;
       cursor: pointer;
       touch-action: manipulation;
     }
 
-    /* Chat / Professeur Davys Tab */
+    /* Active Scenario Banner in Chat */
+    .active-scenario-banner {
+      display: none;
+      background: var(--primary-grad);
+      color: #FFFFFF;
+      border-radius: 14px;
+      padding: 9px 11px;
+      margin-bottom: 6px;
+      flex-shrink: 0;
+      box-shadow: 0 6px 16px rgba(2, 132, 199, 0.22);
+    }
+
+    .active-scenario-banner.expert-mode {
+      background: var(--expert-grad);
+      box-shadow: 0 6px 16px rgba(79, 70, 229, 0.24);
+    }
+
+    .active-scenario-banner.show {
+      display: block;
+    }
+
+    .scenario-banner-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .scenario-banner-title {
+      font-size: 0.82rem;
+      font-weight: 800;
+      line-height: 1.25;
+      min-width: 0;
+    }
+
+    .scenario-banner-sub {
+      font-size: 0.7rem;
+      opacity: 0.9;
+      margin-top: 2px;
+      font-weight: 500;
+    }
+
+    .scenario-banner-actions {
+      display: flex;
+      gap: 6px;
+      margin-top: 7px;
+      flex-wrap: wrap;
+    }
+
+    .scenario-mini-btn {
+      background: rgba(255, 255, 255, 0.2);
+      color: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-radius: 8px;
+      padding: 4px 9px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .scenario-mini-btn:active {
+      background: rgba(255, 255, 255, 0.32);
+    }
+
+    /* Animated Status Bar with voice wave */
+    .status-bar-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      margin-bottom: 6px;
+      min-height: 20px;
+      flex-shrink: 0;
+    }
+
+    .status-bar {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      text-align: center;
+    }
+
+    .voice-wave {
+      display: none;
+      align-items: center;
+      gap: 2.5px;
+      height: 14px;
+    }
+
+    .voice-wave.active {
+      display: flex;
+    }
+
+    .voice-wave span {
+      display: block;
+      width: 3px;
+      height: 5px;
+      border-radius: 99px;
+      background: var(--primary);
+      animation: waveBounce 0.9s infinite ease-in-out;
+    }
+
+    .voice-wave.recording span {
+      background: var(--danger);
+    }
+
+    .voice-wave span:nth-child(2) { animation-delay: 0.15s; }
+    .voice-wave span:nth-child(3) { animation-delay: 0.3s; }
+    .voice-wave span:nth-child(4) { animation-delay: 0.45s; }
+
+    @keyframes waveBounce {
+      0%, 100% { height: 4px; }
+      50% { height: 14px; }
+    }
+
+    /* Quick-start scenarios inside Chat */
+    .quick-launch-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 12px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .quick-launch-title {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .quick-launch-link {
+      color: var(--primary);
+      background: none;
+      border: none;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .quick-pills-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .quick-pill {
+      background: #F8FAFC;
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      border-radius: 99px;
+      padding: 7px 11px;
+      font-size: 0.77rem;
+      font-weight: 700;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: all 0.12s ease;
+    }
+
+    .quick-pill:active {
+      background: var(--primary-light);
+      border-color: var(--primary);
+      color: var(--primary-dark);
+      transform: scale(0.97);
+    }
+
+    /* Chat Box */
     .chat-box {
       flex: 1;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 11px;
       padding-bottom: 12px;
     }
 
+    .chat-divider {
+      align-self: center;
+      background: #E0F2FE;
+      color: var(--primary-dark);
+      font-size: 0.73rem;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 99px;
+      text-align: center;
+      max-width: 92%;
+    }
+
     .msg {
-      max-width: 88%;
+      max-width: 89%;
       padding: 12px 14px;
-      border-radius: 16px;
-      font-size: 0.95rem;
-      line-height: 1.45;
+      border-radius: 18px;
+      font-size: 0.94rem;
+      line-height: 1.46;
       position: relative;
       word-wrap: break-word;
+      animation: fadeSlideIn 0.18s ease;
     }
 
     .msg.coach {
       align-self: flex-start;
       background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-bottom-left-radius: 4px;
-      box-shadow: 0 2px 6px rgba(2, 132, 199, 0.06);
+      border: 1px solid var(--border-soft);
+      border-bottom-left-radius: 5px;
+      box-shadow: var(--shadow-sm);
     }
 
     .msg.user {
       align-self: flex-end;
-      background: var(--primary);
+      background: var(--primary-grad);
       color: #FFFFFF;
-      border-bottom-right-radius: 4px;
+      border-bottom-right-radius: 5px;
+      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.22);
     }
 
     .coach-tip {
-      margin-top: 8px;
-      padding: 8px 10px;
-      background: var(--bg-main);
+      margin-top: 9px;
+      padding: 9px 11px;
+      background: #F0F9FF;
       border-left: 3px solid var(--accent);
-      border-radius: 8px;
-      font-size: 0.84rem;
+      border-radius: 10px;
+      font-size: 0.83rem;
       color: var(--primary-dark);
+      line-height: 1.42;
     }
 
     .auto-note {
-      margin-top: 6px;
-      font-size: 0.76rem;
+      margin-top: 7px;
+      font-size: 0.75rem;
       color: var(--text-muted);
-      font-weight: 600;
+      font-weight: 700;
     }
 
     .msg-actions {
       margin-top: 8px;
       display: flex;
-      gap: 8px;
+      gap: 7px;
       align-items: center;
       flex-wrap: wrap;
     }
@@ -294,10 +508,10 @@
       background: var(--primary-light);
       color: var(--primary-dark);
       border: none;
-      border-radius: 8px;
+      border-radius: 9px;
       padding: 6px 11px;
-      font-size: 0.8rem;
-      font-weight: 600;
+      font-size: 0.78rem;
+      font-weight: 700;
       cursor: pointer;
       touch-action: manipulation;
     }
@@ -307,26 +521,27 @@
     }
 
     .speak-mini-btn.playing {
-      background: var(--primary);
+      background: var(--primary-grad);
       color: #FFFFFF;
     }
 
     .chat-controls {
       background: var(--bg-card);
       border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 8px;
+      border-radius: 18px;
+      padding: 7px;
       display: flex;
       gap: 8px;
       align-items: center;
       flex-shrink: 0;
+      box-shadow: var(--shadow-md);
     }
 
     .chat-controls input {
       flex: 1;
       border: none;
       outline: none;
-      font-size: 0.95rem;
+      font-size: 0.94rem;
       padding: 6px 8px;
       background: transparent;
       color: var(--text-main);
@@ -334,7 +549,7 @@
 
     .mic-btn, .send-btn {
       border: none;
-      border-radius: 12px;
+      border-radius: 13px;
       width: 42px;
       height: 42px;
       display: flex;
@@ -344,6 +559,11 @@
       cursor: pointer;
       flex-shrink: 0;
       touch-action: manipulation;
+      transition: transform 0.12s ease;
+    }
+
+    .mic-btn:active, .send-btn:active {
+      transform: scale(0.94);
     }
 
     .mic-btn {
@@ -358,24 +578,212 @@
     }
 
     .send-btn {
-      background: var(--primary);
+      background: var(--primary-grad);
       color: white;
+      box-shadow: 0 3px 10px rgba(2, 132, 199, 0.25);
     }
 
     @keyframes pulse {
       0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.5); }
-      70% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+      70% { box-shadow: 0 0 0 11px rgba(239, 68, 68, 0); }
       100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
     }
 
-    /* Cards for Lexique, Cours, Quiz */
+    /* ==========================================
+       ONGLET PARCOURS GUIDÉ & MÉTIERS
+       ========================================== */
+    .parcours-hero {
+      background: var(--primary-grad);
+      color: #FFFFFF;
+      border-radius: 20px;
+      padding: 15px 16px;
+      margin-bottom: 12px;
+      box-shadow: 0 8px 22px rgba(2, 132, 199, 0.22);
+    }
+
+    .parcours-hero.expert-theme {
+      background: var(--expert-grad);
+      box-shadow: 0 8px 22px rgba(79, 70, 229, 0.24);
+    }
+
+    .parcours-hero h2 {
+      font-size: 1.08rem;
+      font-weight: 800;
+      margin-bottom: 4px;
+      letter-spacing: -0.25px;
+    }
+
+    .parcours-hero p {
+      font-size: 0.8rem;
+      opacity: 0.92;
+      line-height: 1.38;
+      margin-bottom: 11px;
+    }
+
+    .mode-switcher {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.16);
+      padding: 4px;
+      border-radius: 13px;
+    }
+
+    .mode-switch-btn {
+      border: none;
+      background: transparent;
+      color: rgba(255, 255, 255, 0.9);
+      border-radius: 10px;
+      padding: 8px 6px;
+      font-size: 0.77rem;
+      font-weight: 800;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: all 0.15s ease;
+    }
+
+    .mode-switch-btn.active {
+      background: #FFFFFF;
+      color: var(--primary-dark);
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.14);
+    }
+
+    .parcours-hero.expert-theme .mode-switch-btn.active {
+      color: #4F46E5;
+    }
+
+    .cat-pills-scroll {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 2px 1px 8px;
+      margin-bottom: 6px;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+      flex-shrink: 0;
+    }
+
+    .cat-pills-scroll::-webkit-scrollbar {
+      display: none;
+    }
+
+    .cat-pill {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      border-radius: 99px;
+      padding: 7px 12px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+      touch-action: manipulation;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .cat-pill.active {
+      background: var(--text-main);
+      border-color: var(--text-main);
+      color: #FFFFFF;
+    }
+
+    .scenarios-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 9px;
+      padding-bottom: 12px;
+    }
+
+    .scenario-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 12px 11px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      text-align: left;
+      box-shadow: var(--shadow-sm);
+      touch-action: manipulation;
+      transition: transform 0.12s ease, border-color 0.12s ease;
+    }
+
+    .scenario-card:active {
+      transform: scale(0.97);
+      border-color: var(--primary);
+    }
+
+    .scenario-card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .scenario-icon {
+      font-size: 1.45rem;
+      line-height: 1;
+    }
+
+    .scenario-tag {
+      font-size: 0.63rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 99px;
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .scenario-tag.expert-tag {
+      background: #EEF2FF;
+      color: #4338CA;
+    }
+
+    .scenario-title {
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: var(--text-main);
+      line-height: 1.24;
+    }
+
+    .scenario-desc {
+      font-size: 0.73rem;
+      color: var(--text-muted);
+      line-height: 1.32;
+    }
+
+    .scenario-cta {
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 4px;
+      border-top: 1px solid #F1F5F9;
+    }
+
+    .custom-job-card {
+      background: linear-gradient(180deg, #FFFFFF 0%, #F8FAFF 100%);
+      border: 1px solid #C7D2FE;
+      border-radius: 16px;
+      padding: 13px;
+      margin-bottom: 10px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Generic Cards (Lexique, Cours, Quiz) */
     .card {
       background: var(--bg-card);
-      border: 1px solid var(--border);
+      border: 1px solid var(--border-soft);
       border-radius: var(--radius);
       padding: 15px;
       margin-bottom: 12px;
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+      box-shadow: var(--shadow-sm);
     }
 
     .card.perso-card {
@@ -407,7 +815,7 @@
     .badge {
       background: var(--primary-light);
       color: var(--primary-dark);
-      font-size: 0.69rem;
+      font-size: 0.68rem;
       font-weight: 700;
       padding: 3px 8px;
       border-radius: 99px;
@@ -446,9 +854,9 @@
 
     /* Lexique Add & Filter Tools */
     .lexique-tool-title {
-      font-size: 0.9rem;
+      font-size: 0.89rem;
       font-weight: 800;
-      color: var(--primary-dark);
+      color: var(--text-main);
       margin-bottom: 8px;
     }
 
@@ -463,9 +871,9 @@
       border: 1px solid var(--border);
       background: #F8FAFC;
       color: var(--text-muted);
-      border-radius: 10px;
+      border-radius: 11px;
       padding: 8px 6px;
-      font-size: 0.78rem;
+      font-size: 0.77rem;
       font-weight: 700;
       cursor: pointer;
       touch-action: manipulation;
@@ -487,8 +895,8 @@
       min-width: 0;
       padding: 10px 11px;
       border: 1px solid var(--border);
-      border-radius: 11px;
-      font-size: 0.9rem;
+      border-radius: 12px;
+      font-size: 0.88rem;
       outline: none;
       background: #F8FAFC;
       color: var(--text-main);
@@ -500,12 +908,12 @@
     }
 
     .lexique-add-submit {
-      background: var(--primary);
+      background: var(--primary-grad);
       color: #FFFFFF;
       border: none;
-      border-radius: 11px;
+      border-radius: 12px;
       padding: 0 13px;
-      font-size: 0.84rem;
+      font-size: 0.82rem;
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
@@ -540,8 +948,8 @@
       width: 100%;
       padding: 10px 34px 10px 12px;
       border: 1px solid var(--border);
-      border-radius: 11px;
-      font-size: 0.88rem;
+      border-radius: 12px;
+      font-size: 0.87rem;
       outline: none;
       background: #F8FAFC;
       color: var(--text-main);
@@ -585,8 +993,8 @@
       width: 100%;
       padding: 8px 9px;
       border: 1px solid var(--border);
-      border-radius: 10px;
-      font-size: 0.8rem;
+      border-radius: 11px;
+      font-size: 0.79rem;
       font-weight: 600;
       color: var(--text-main);
       background: #F8FAFC;
@@ -598,43 +1006,44 @@
     }
 
     .lexique-count-bar {
-      font-size: 0.76rem;
+      font-size: 0.75rem;
       color: var(--text-muted);
-      font-weight: 600;
+      font-weight: 700;
       margin: 2px 4px 8px;
     }
 
     .word-title {
-      font-size: 1.06rem;
-      font-weight: 700;
+      font-size: 1.04rem;
+      font-weight: 800;
       color: var(--primary-dark);
       margin-bottom: 4px;
     }
 
     .word-meaning {
-      font-size: 0.9rem;
+      font-size: 0.89rem;
       color: var(--text-main);
       margin-bottom: 8px;
       line-height: 1.48;
     }
 
     .word-example {
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       color: var(--text-muted);
       font-style: italic;
       background: #F8FAFC;
       padding: 8px 10px;
-      border-radius: 10px;
+      border-radius: 11px;
       border-left: 3px solid var(--accent);
     }
 
     .weakness-tag {
-      font-size: 0.78rem;
+      font-size: 0.77rem;
       color: var(--perso-text);
       background: #FFFBEB;
       padding: 6px 10px;
-      border-radius: 8px;
+      border-radius: 9px;
       margin-bottom: 8px;
+      font-weight: 600;
     }
 
     /* Quiz */
@@ -644,13 +1053,13 @@
       text-align: left;
       background: #F8FAFC;
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: 13px;
       padding: 12px 14px;
       margin-top: 8px;
-      font-size: 0.92rem;
+      font-size: 0.91rem;
       color: var(--text-main);
       cursor: pointer;
-      font-weight: 500;
+      font-weight: 600;
       touch-action: manipulation;
     }
 
@@ -669,20 +1078,21 @@
 
     .primary-btn {
       width: 100%;
-      background: var(--primary);
+      background: var(--primary-grad);
       color: white;
       border: none;
-      border-radius: 12px;
+      border-radius: 13px;
       padding: 12px;
-      font-size: 0.94rem;
+      font-size: 0.92rem;
       font-weight: 700;
       cursor: pointer;
       margin-top: 12px;
       touch-action: manipulation;
+      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.22);
     }
 
     .primary-btn:active {
-      background: var(--primary-dark);
+      transform: scale(0.98);
     }
 
     .primary-btn:disabled {
@@ -694,9 +1104,9 @@
       background: var(--whatsapp-dark);
       color: white;
       border: none;
-      border-radius: 12px;
+      border-radius: 13px;
       padding: 13px;
-      font-size: 0.94rem;
+      font-size: 0.93rem;
       font-weight: 700;
       cursor: pointer;
       margin-top: 10px;
@@ -712,10 +1122,10 @@
       background: var(--primary-light);
       color: var(--primary-dark);
       border: none;
-      border-radius: 12px;
+      border-radius: 13px;
       padding: 11px;
-      font-size: 0.9rem;
-      font-weight: 600;
+      font-size: 0.89rem;
+      font-weight: 700;
       cursor: pointer;
       margin-top: 8px;
       touch-action: manipulation;
@@ -723,12 +1133,15 @@
 
     /* Bottom Navigation */
     nav {
-      background: var(--bg-card);
-      border-top: 1px solid var(--border);
-      display: flex;
-      justify-content: space-around;
-      padding: 8px 6px calc(8px + var(--safe-bottom));
+      background: var(--bg-glass);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-top: 1px solid var(--border-soft);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      padding: 7px 4px calc(7px + var(--safe-bottom));
       flex-shrink: 0;
+      z-index: 20;
     }
 
     .nav-item {
@@ -738,27 +1151,39 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 3px;
-      font-size: 0.72rem;
-      font-weight: 600;
+      justify-content: center;
+      gap: 2px;
+      font-size: 0.67rem;
+      font-weight: 700;
       cursor: pointer;
-      padding: 4px 10px;
+      padding: 4px 2px;
       position: relative;
       touch-action: manipulation;
+      border-radius: 12px;
     }
 
     .nav-item span.icon {
-      font-size: 1.25rem;
+      font-size: 1.18rem;
+      line-height: 1.2;
     }
 
     .nav-item.active {
       color: var(--primary);
     }
 
+    .nav-item.active::after {
+      content: '';
+      width: 18px;
+      height: 3px;
+      border-radius: 99px;
+      background: var(--primary-grad);
+      margin-top: 2px;
+    }
+
     .nav-dot {
       position: absolute;
       top: 3px;
-      right: 12px;
+      right: 16%;
       width: 8px;
       height: 8px;
       border-radius: 50%;
@@ -774,7 +1199,9 @@
     .modal-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.58);
+      background: rgba(15, 23, 42, 0.56);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
       display: none;
       align-items: center;
       justify-content: center;
@@ -788,14 +1215,15 @@
 
     .modal {
       background: var(--bg-card);
-      border-radius: 20px;
+      border-radius: 22px;
       padding: 20px;
       width: 100%;
       max-width: 410px;
       max-height: 88dvh;
       overflow-y: auto;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.22);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.22);
       position: relative;
+      animation: fadeSlideIn 0.18s ease;
     }
 
     .modal-top {
@@ -807,8 +1235,9 @@
     }
 
     .modal h2 {
-      font-size: 1.1rem;
-      color: var(--primary-dark);
+      font-size: 1.08rem;
+      color: var(--text-main);
+      font-weight: 800;
       line-height: 1.3;
     }
 
@@ -819,7 +1248,7 @@
       border-radius: 50%;
       width: 30px;
       height: 30px;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       font-weight: 700;
       cursor: pointer;
       flex-shrink: 0;
@@ -830,7 +1259,7 @@
     }
 
     .modal p {
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       color: var(--text-muted);
       line-height: 1.45;
       margin-bottom: 12px;
@@ -838,7 +1267,7 @@
 
     .modal-input-label {
       display: block;
-      font-size: 0.8rem;
+      font-size: 0.79rem;
       font-weight: 700;
       color: var(--primary-dark);
       margin-bottom: 5px;
@@ -849,7 +1278,7 @@
       padding: 11px 12px;
       border: 1px solid var(--border);
       border-radius: 12px;
-      font-size: 0.92rem;
+      font-size: 0.91rem;
       outline: none;
       margin-bottom: 10px;
       color: var(--text-main);
@@ -918,7 +1347,7 @@
       width: 24px;
       height: 24px;
       border-radius: 50%;
-      background: var(--primary);
+      background: var(--primary-grad);
       color: #FFFFFF;
       font-size: 0.78rem;
       font-weight: 800;
@@ -931,14 +1360,14 @@
 
     .guide-body strong {
       display: block;
-      font-size: 0.86rem;
+      font-size: 0.85rem;
       color: var(--primary-dark);
       margin-bottom: 2px;
     }
 
     .guide-body span {
       display: block;
-      font-size: 0.8rem;
+      font-size: 0.79rem;
       color: var(--text-main);
       line-height: 1.4;
     }
@@ -949,7 +1378,7 @@
       background: var(--primary-light);
       color: var(--primary-dark);
       font-weight: 700;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       padding: 10px 12px;
       border-radius: 12px;
       text-decoration: none;
@@ -973,13 +1402,13 @@
     }
 
     .stat-val {
-      font-size: 1.25rem;
+      font-size: 1.22rem;
       font-weight: 800;
       color: var(--primary-dark);
     }
 
     .stat-lbl {
-      font-size: 0.7rem;
+      font-size: 0.69rem;
       color: var(--text-muted);
       font-weight: 600;
       margin-top: 2px;
@@ -990,7 +1419,7 @@
       border: 1px solid #BBF7D0;
       border-radius: 12px;
       padding: 10px 12px;
-      font-size: 0.82rem;
+      font-size: 0.81rem;
       color: #14532D;
       line-height: 1.45;
       margin-bottom: 8px;
@@ -1010,7 +1439,7 @@
       display: flex;
       align-items: center;
       gap: 9px;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       font-weight: 700;
       color: var(--text-main);
       cursor: pointer;
@@ -1026,7 +1455,7 @@
     }
 
     .voice-mode-hint {
-      font-size: 0.76rem;
+      font-size: 0.75rem;
       color: var(--text-muted);
       line-height: 1.35;
       margin-top: 4px;
@@ -1072,7 +1501,7 @@
 
     .key-mask {
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.8rem;
+      font-size: 0.79rem;
       color: var(--text-main);
       overflow: hidden;
       text-overflow: ellipsis;
@@ -1104,7 +1533,7 @@
       padding: 11px 12px;
       border: 1px solid var(--border);
       border-radius: 12px;
-      font-size: 0.9rem;
+      font-size: 0.89rem;
       outline: none;
       min-width: 0;
     }
@@ -1126,15 +1555,11 @@
       touch-action: manipulation;
     }
 
-    .add-key-btn:active {
-      transform: scale(0.95);
-    }
-
     .api-link-box {
       background: var(--primary-light);
       padding: 10px 12px;
       border-radius: 12px;
-      font-size: 0.84rem;
+      font-size: 0.83rem;
       line-height: 1.4;
       margin-bottom: 10px;
     }
@@ -1162,37 +1587,31 @@
       display: flex;
       gap: 8px;
     }
-
-    .status-bar {
-      font-size: 0.78rem;
-      color: var(--text-muted);
-      text-align: center;
-      margin-bottom: 6px;
-      min-height: 16px;
-    }
   </style>
 </head>
 <body>
 
-  <!-- Lecteur audio persistant iOS (passe sur le canal Média, même en mode silencieux) -->
+  <!-- Lecteur audio persistant iOS -->
   <audio id="prof-audio" playsinline preload="auto" style="display:none"></audio>
 
   <header>
     <div class="brand-wrap">
-      <img src="https://davystarer-web.github.io/C1-mastery-coach/icon.png" alt="Prof. Davys" class="brand-avatar" onerror="this.style.display='none'">
+      <div class="brand-avatar-ring">
+        <img src="https://davystarer-web.github.io/C1-mastery-coach/icon.png" alt="Prof. Davys" class="brand-avatar" onerror="this.style.display='none'">
+      </div>
       <div class="brand">
-        <h1>English Mastery Coach</h1>
-        <p>by Davys Tarer · Niveau C1/C2</p>
+        <h1>Prof. Davys</h1>
+        <p>English Mastery C1/C2 · by Davys Tarer</p>
       </div>
     </div>
     <div class="header-actions">
-      <button type="button" class="icon-btn share-btn" id="share-header-btn" onclick="openShareModal()" title="Partager ma session sur WhatsApp">🔥 Partager</button>
+      <button type="button" class="icon-btn share-btn" id="share-header-btn" onclick="openShareModal()" title="Partager ma session">🔥 Partager</button>
       <button type="button" class="icon-btn" id="api-header-btn" onclick="openApiModal()" title="Gérer les clés API et la voix">🔑 Clé API</button>
     </div>
   </header>
 
   <main>
-    <!-- ONGLET 1 : PROFESSEUR DAVYS -->
+    <!-- ONGLET 1 : PROFESSEUR DAVYS (CONVERSATION) -->
     <section id="tab-coach" class="tab-panel active">
       <div class="podcast-bar">
         <button type="button" class="podcast-toggle-btn active" id="podcast-toggle-btn" onclick="togglePodcastRecording()" title="Activer/Mettre en pause l'enregistrement podcast">
@@ -1204,12 +1623,49 @@
         </div>
       </div>
 
-      <div class="status-bar" id="coach-status">Prêt · Parle ou écris à Professeur Davys</div>
+      <!-- Bandeau Parcours / Mise en situation active -->
+      <div class="active-scenario-banner" id="active-scenario-banner">
+        <div class="scenario-banner-top">
+          <div>
+            <div class="scenario-banner-title" id="scenario-banner-title"></div>
+            <div class="scenario-banner-sub" id="scenario-banner-sub"></div>
+          </div>
+        </div>
+        <div class="scenario-banner-actions">
+          <button type="button" class="scenario-mini-btn" onclick="requestScenarioKeyVocab()">📚 Vocabulaire clé</button>
+          <button type="button" class="scenario-mini-btn" onclick="switchTab('parcours', document.getElementById('nav-parcours'))">🎯 Changer</button>
+          <button type="button" class="scenario-mini-btn" onclick="exitActiveScenario()">✕ Mode libre</button>
+        </div>
+      </div>
+
+      <div class="status-bar-wrap">
+        <div class="voice-wave" id="voice-wave">
+          <span></span><span></span><span></span><span></span>
+        </div>
+        <div class="status-bar" id="coach-status">Prêt · Parle ou choisis une mise en situation</div>
+      </div>
+
       <div class="chat-box" id="chat-box">
         <div class="msg coach">
-          <div><strong>Welcome!</strong> I'm Professor Davys, your C1/C2 English Mastery Coach. Tap the microphone or type a message to start a natural conversation. I'll reply in English and automatically log your key improvements into your Vocabulary and Custom Lessons.</div>
+          <div><strong>Welcome!</strong> I'm Professor Davys, your C1/C2 English Mastery Coach. Tap the microphone to chat freely, or pick a guided scenario below (banking, capital planning, ALM, securitization, career, exams, news & expert professions).</div>
           <div class="msg-actions">
             <button type="button" class="speak-mini-btn" id="welcome-speak-btn" onclick="speakProfDavys(WELCOME_TEXT, this, false)">🔊 Écouter</button>
+          </div>
+        </div>
+
+        <!-- Raccourcis rapides Parcours guidé -->
+        <div class="quick-launch-card" id="quick-launch-card">
+          <div class="quick-launch-title">
+            <span>🚀 Lancement rapide</span>
+            <button type="button" class="quick-launch-link" id="quick-launch-all-btn" onclick="switchTab('parcours', document.getElementById('nav-parcours'))">Voir tous les parcours →</button>
+          </div>
+          <div class="quick-pills-wrap">
+            <button type="button" class="quick-pill" onclick="launchScenarioById('bank_solvency', 'expert')">🏛️ Solvabilité & Capital (Bâle III)</button>
+            <button type="button" class="quick-pill" onclick="launchScenarioById('bank_credit_cor', 'expert')">🛡️ Crédit, IFRS 9 & NPL</button>
+            <button type="button" class="quick-pill" onclick="launchScenarioById('bank_securitization', 'expert')">🧩 Titrisation & SRT</button>
+            <button type="button" class="quick-pill" onclick="launchScenarioById('job_interview', 'roleplay')">💼 Entretien C1/C2</button>
+            <button type="button" class="quick-pill" onclick="launchScenarioById('weekly_news', 'roleplay')">📰 Actu de la semaine</button>
+            <button type="button" class="quick-pill" onclick="launchScenarioById('exam_toeic', 'expert')">🎓 Prépa TOEIC</button>
           </div>
         </div>
       </div>
@@ -1221,9 +1677,41 @@
       </div>
     </section>
 
-    <!-- ONGLET 2 : LEXIQUE C1/C2 -->
+    <!-- ONGLET 2 : PARCOURS GUIDÉ & MÉTIERS EXPERTS -->
+    <section id="tab-parcours" class="tab-panel">
+      <div class="parcours-hero" id="parcours-hero">
+        <h2>🎯 Parcours guidé & Métiers</h2>
+        <p id="parcours-mode-desc">Choisis un mode puis touche un thème : Prof. Davys lance directement la conversation ou le module technique adapté.</p>
+        <div class="mode-switcher">
+          <button type="button" class="mode-switch-btn active" id="mode-btn-roleplay" onclick="setParcoursMode('roleplay')">🎭 Mise en situation</button>
+          <button type="button" class="mode-switch-btn" id="mode-btn-expert" onclick="setParcoursMode('expert')">🧠 Expert & Technique</button>
+        </div>
+      </div>
+
+      <!-- Métier ou sujet sur mesure -->
+      <div class="custom-job-card">
+        <div class="lexique-tool-title" style="margin-bottom:6px;">✨ Lancer n'importe quel métier ou sujet sur mesure</div>
+        <div class="lexique-add-row">
+          <input type="text" id="custom-scenario-input" placeholder="Ex. : Auditeur, Notaire, Pharma, Politique BCE..." autocomplete="off" onkeypress="if(event.key==='Enter') launchCustomScenario()">
+          <button type="button" class="lexique-add-submit" onclick="launchCustomScenario()">Lancer →</button>
+        </div>
+      </div>
+
+      <!-- Recherche dans les parcours -->
+      <div class="search-box-wrap" style="margin-bottom:8px; flex-shrink:0;">
+        <input type="text" id="parcours-search-input" placeholder="🔍 Filtrer : Bâle 3, SRT, factor, FTP, ORSA, VaR, NPL, DICI..." autocomplete="off" oninput="onParcoursSearchInput()">
+        <button type="button" class="search-clear-btn" id="parcours-search-clear" onclick="clearParcoursSearch()" aria-label="Effacer">✕</button>
+      </div>
+
+      <!-- Catégories -->
+      <div class="cat-pills-scroll" id="parcours-cat-pills"></div>
+
+      <!-- Grille de boutons de mise en situation -->
+      <div class="scenarios-grid" id="scenarios-grid"></div>
+    </section>
+
+    <!-- ONGLET 3 : LEXIQUE C1/C2 -->
     <section id="tab-lexique" class="tab-panel">
-      <!-- Bloc Ajout Manuel avec Vérification IA -->
       <div class="card">
         <div class="lexique-tool-title">➕ Ajouter un mot ou une expression</div>
         <div class="lang-toggle-group">
@@ -1237,7 +1725,6 @@
         <div class="lexique-feedback" id="lexique-add-feedback"></div>
       </div>
 
-      <!-- Bloc Recherche, Filtres & Tri -->
       <div class="card" style="padding: 12px;">
         <div class="search-box-wrap">
           <input type="text" id="lexique-search-input" placeholder="🔍 Rechercher un mot, traduction, thème..." autocomplete="off" oninput="onLexiqueSearchInput()">
@@ -1266,12 +1753,12 @@
       <div id="lexique-list"></div>
     </section>
 
-    <!-- ONGLET 3 : COURS EXPRESS & PARTICULIERS -->
+    <!-- ONGLET 4 : COURS EXPRESS & PARTICULIERS -->
     <section id="tab-cours" class="tab-panel">
       <div id="cours-list"></div>
     </section>
 
-    <!-- ONGLET 4 : QUIZ -->
+    <!-- ONGLET 5 : QUIZ -->
     <section id="tab-quiz" class="tab-panel">
       <div class="card" id="quiz-container"></div>
     </section>
@@ -1280,12 +1767,16 @@
   <nav>
     <button type="button" class="nav-item active" id="nav-coach" onclick="switchTab('coach', this)">
       <span class="icon">🎙️</span>
-      <span>Prof. Davys</span>
+      <span>Coach</span>
+    </button>
+    <button type="button" class="nav-item" id="nav-parcours" onclick="switchTab('parcours', this)">
+      <span class="icon">🎯</span>
+      <span>Parcours</span>
     </button>
     <button type="button" class="nav-item" id="nav-lexique" onclick="switchTab('lexique', this)">
       <span class="nav-dot" id="dot-lexique"></span>
       <span class="icon">📚</span>
-      <span>Lexique C1</span>
+      <span>Lexique</span>
     </button>
     <button type="button" class="nav-item" id="nav-cours" onclick="switchTab('cours', this)">
       <span class="nav-dot" id="dot-cours"></span>
@@ -1332,8 +1823,8 @@
         <div class="guide-step">
           <div class="guide-num">4</div>
           <div class="guide-body">
-            <strong>Coller tes clés et parler !</strong>
-            <span>Colle chaque clé dans <b>🔑 Clé API</b> (avec <b>＋</b>), puis utilise le micro 🎙️ ou le clavier pour discuter avec Professeur Davys.</span>
+            <strong>Coller tes clés et lancer un parcours !</strong>
+            <span>Colle chaque clé dans <b>🔑 Clé API</b> (avec <b>＋</b>), puis choisis un thème dans <b>🎯 Parcours</b> ou parle directement au micro 🎙️.</span>
           </div>
         </div>
       </div>
@@ -1430,7 +1921,7 @@
       <p id="podcast-modal-summary">Enregistre toute ta conversation (tes prises de parole + les réponses de Prof. Davys) dans les Fichiers de ton iPhone pour la réécouter quand tu veux.</p>
 
       <label class="modal-input-label" for="podcast-filename-input">Comment veux-tu renommer ce podcast ?</label>
-      <input type="text" id="podcast-filename-input" class="modal-text-input" placeholder="Ex. : Entretien_Finance_C1">
+      <input type="text" id="podcast-filename-input" class="modal-text-input" placeholder="Ex. : Solvabilite_Bale3_C1">
 
       <div class="voice-mode-box" id="podcast-typed-option-wrap" style="display:none;">
         <label class="voice-mode-label" for="podcast-synth-typed-checkbox">
@@ -1458,7 +1949,7 @@
     // CONSTANTES & ÉTAT GLOBAL
     // ==========================================
     const APP_PUBLIC_URL = 'https://davystarer-web.github.io/C1-mastery-coach/English_Mastery_Coach_by_Davys_Tarer.html';
-    const WELCOME_TEXT = "Welcome! I am Professor Davys, your C1 and C2 English Mastery Coach. Tap the microphone or type a message to start a natural conversation.";
+    const WELCOME_TEXT = "Welcome! I am Professor Davys, your C1 and C2 English Mastery Coach. Tap the microphone to chat freely, or pick a guided scenario from the Parcours tab.";
     const SILENT_WAV = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
     const AI_WITH_IOS_TIMEOUT_MS = 4000;
     const AI_ONLY_TIMEOUT_MS = 14000;
@@ -1510,17 +2001,34 @@
     const modelCooldowns = new Map();
     const conversationHistory = [];
 
+    // État Parcours Guidé & Mise en situation active
+    let selectedParcoursMode = 'roleplay'; // 'roleplay' | 'expert'
+    let selectedParcoursCat = 'all';
+    let activeScenario = null;
+    let activeScenarioMode = 'roleplay';
+
     // État Lexique Manuel
     let addWordSourceLang = 'fr';
 
     // État Podcast / Export MP3
     let isPodcastRecording = true;
-    let podcastSegments = []; // { id, role: 'user'|'coach', text, audioBlob, timestamp }
+    let podcastSegments = [];
     let podcastSeqId = 0;
     let generatedPodcastBlob = null;
     let generatedPodcastUrl = null;
     let generatedPodcastFilename = '';
     let generatedPodcastExt = 'mp3';
+
+    function setWaveState(state) {
+      const wave = document.getElementById('voice-wave');
+      if (!wave) return;
+      wave.classList.remove('active', 'recording');
+      if (state === 'speaking') {
+        wave.classList.add('active');
+      } else if (state === 'recording') {
+        wave.classList.add('active', 'recording');
+      }
+    }
 
     function setStatus(msg) {
       const el = document.getElementById('coach-status');
@@ -1528,7 +2036,667 @@
     }
 
     // ==========================================
-    // 1. SUIVI DE SESSION QUOTIDIENNE & PARTAGE WHATSAPP
+    // CATALOGUE COMPLET PARCOURS GUIDÉ & MÉTIERS (39 MODULES)
+    // ==========================================
+    const PARCOURS_CATEGORIES = [
+      { id: 'all', label: '✨ Tous' },
+      { id: 'bank_finance', label: '🏦 Banque & Finance' },
+      { id: 'jobs_sectors', label: '💼 Métiers & Secteurs' },
+      { id: 'career_exams', label: '🚀 Carrière & Examens' },
+      { id: 'news_culture', label: '🌍 Actu & Culture' },
+      { id: 'daily_life', label: '☀️ Quotidien & Passions' }
+    ];
+
+    const GUIDED_SCENARIOS = [
+      // =====================================
+      // BANQUE & FINANCE (17 MODULES EXPERTS)
+      // =====================================
+      {
+        id: 'bank_solvency',
+        category: 'bank_finance',
+        icon: '🏛️',
+        title: 'Solvabilité (Bâle III) & Capital Planning',
+        desc: 'CET1 4,5 %, T1 6 %, TCR 8 %, levier 3 %, Output Floor 72,5 %, P2R/P2G, coussins, goodwill.',
+        theme: 'Solvabilité & Capital',
+        roleplayPrompt: 'Act as Head of Capital Planning & Solvency at a major European banking group during an ICAAP / Capital Committee. Challenge the user on CET1 trajectory, Basel III/CRR3 72.5% output floor impacts, Pillar 1 minimums (4.5% CET1, 6% Tier 1, 8% Total Capital, 3% Leverage Ratio), Capital Conservation & Countercyclical buffers, P2R, P2G, management buffer, and prudential deductions like goodwill and DTAs.',
+        expertPrompt: 'Act as a top Basel III / CRR3 & Capital Planning Director mentoring the user in English. Teach one razor-sharp technical concept per turn from: Pillar 1 minimums (4.5% CET1, 6% Tier 1, 8% Total Capital, 3% Leverage Ratio), Combined Buffer Requirement (CCoB 2.5%, CCyB, G-SII/O-SII, SyRB), P2R vs P2G, Management Buffer, 72.5% Output Floor (standardized vs IRB RWA), MDA trigger, and CET1 prudential deductions/retraitements (goodwill, intangible assets, DTAs, threshold deductions), plus Large Exposures (25% of Tier 1). Then test the user with a realistic executive question.'
+      },
+      {
+        id: 'bank_credit_cor',
+        category: 'bank_finance',
+        icon: '🛡️',
+        title: 'Crédit, IFRS 9, Coût du Risque & NPL',
+        desc: 'Stage 1/2/3, provisionnement, octroi, recouvrement amiable/contentieux, write-off, NPL sales.',
+        theme: 'Banque & Risques',
+        roleplayPrompt: 'Act as Chief Risk Officer (CRO) in a Group Provisioning & Risk Committee. Discuss credit underwriting/acceptation criteria, IFRS 9 Stage 1/2/3 migrations, coverage ratios (taux de provisionnement), amicable collections vs legal litigation recovery (recouvrement amiable / contentieux), write-offs, NPL portfolio sales, and Cost of Risk (CoR) impact.',
+        expertPrompt: 'Act as a senior Credit Risk & Provisioning Director mentoring the user in English. Teach exact technical mechanics and English vocabulary covering: credit underwriting/acceptation, IFRS 9 ECL Staging (Stage 1 12-month ECL, Stage 2 SICR lifetime ECL, Stage 3 default/NPL), coverage ratio, PD/LGD/EAD, amicable collection vs litigation/contentieux, write-offs impact on Cost of Risk and balance sheet, and NPL sales (distressed debt pricing, derecognition). Ask a practical analytical question each turn.'
+      },
+      {
+        id: 'bank_alm_liq',
+        category: 'bank_finance',
+        icon: '💧',
+        title: 'ALM Liquidité & Financement Bilan',
+        desc: 'LCR, NSFR, HQLA, DAV vs DAT, refinancement marché et stress de liquidité.',
+        theme: 'ALM & Trésorerie',
+        roleplayPrompt: 'Act as Head of ALM & Liquidity Management in an ALCO meeting. Review LCR and NSFR headroom, HQLA buffers, sight deposits (DAV) vs term deposits (DAT) stability, wholesale funding maturities, and liquidity stress-test survival horizons with the user.',
+        expertPrompt: 'Act as a senior Bank ALM Liquidity expert. Teach precise technical mechanics and English terms: LCR (HQLA / 30-day net cash outflows), NSFR (ASF / RSF), funding mix (sight deposits/DAV vs term deposits/DAT vs wholesale/covered bonds/CP), deposit run-off rates, encumbrance ratio, and ILAAP liquidity stress testing. Challenge the user to explain a trade-off clearly.'
+      },
+      {
+        id: 'bank_alm_rates',
+        category: 'bank_finance',
+        icon: '⚖️',
+        title: 'ALM Taux & Taux de Cession Interne (FTP)',
+        desc: 'IRRBB, TCI / FTP, SOT EVE, SOT NII, gaps de taux, couverture swaps.',
+        theme: 'ALM & Trésorerie',
+        roleplayPrompt: 'Act as Head of Interest Rate Risk (IRRBB) & Funds Transfer Pricing (FTP) discussing net interest margin protection, FTP / taux de cession interne pricing for new loan origination, SOT EVE and SOT NII regulatory limits, and interest rate swap hedging.',
+        expertPrompt: 'Act as an expert IRRBB & ALM Interest Rate trainer. Teach exact English concepts and mechanics: Funds Transfer Pricing (FTP / taux de cession interne) isolating commercial margin from rate/liquidity risk, repricing gaps (synthetic gap), SOT EVE (-15% Tier 1) vs SOT NII (-5% Tier 1), non-maturing deposit (NMD) behavioral modeling, prepayment risk, and macro-hedging with IRS. Ask a sharp practical question.'
+      },
+      {
+        id: 'bank_models_retail',
+        category: 'bank_finance',
+        icon: '🏦',
+        title: 'Modèles Bancaires : Passif & Actif',
+        desc: 'Comment chaque banque gagne de l\'argent : conso, immo, DAV/DAT, factor, dépositaire, BFI.',
+        theme: 'Banque & Stratégie',
+        roleplayPrompt: 'Act as a Banking Strategy Partner comparing how different banks fund themselves on the liability side (sight deposits DAV, term deposits DAT, wholesale market funding) and generate revenues on the asset/fee side across consumer finance, retail mortgage banking, factoring, custodian/asset servicing banks, and CIB.',
+        expertPrompt: 'Act as a senior Banking Business Models expert. Teach clearly in English how liabilities (funding cost: DAV vs DAT vs interbank/bonds) and assets/fees (net interest margin vs fee income) work across bank types: Retail & Mortgage banks (heavy deposit base, transformation), Consumer Finance (high yield, wholesale/DAT funded, higher CoR), Factoring, Custodian/Asset Servicing banks (fee-driven, low credit risk, cash sweep NII), and CIB (syndication, structured finance, advisory). Test the user with a comparison question.'
+      },
+      {
+        id: 'bank_securitization',
+        category: 'bank_finance',
+        icon: '🧩',
+        title: 'Titrisation (Placée, SRT, Autoconservée)',
+        desc: 'Cash placée, SRT synthétique/cash (RWA), autoconservée (BCE), SPV, tranches.',
+        theme: 'Financements Structurés',
+        roleplayPrompt: 'Act as Head of Structured Finance & Securitization pitching a new transaction to the CFO and CRO: comparing a placed cash securitization (funding), a Significant Risk Transfer (SRT) deal (capital/RWA relief), and a retained securitization (autoconservée for ECB collateral).',
+        expertPrompt: 'Act as a Securitization & SRT Managing Director. Teach concrete technical mechanics and English terms: SPV/FCT, tranching (senior, mezzanine, first-loss equity), waterfall, STS label, Placed Cash Securitization (funding & liquidity), Significant Risk Transfer / SRT (synthetic CLN or cash junior tranche sale to optimize RWA/CET1), and Retained Securitization (titrisation autoconservée pledged as ECB repo collateral). Ask a practical structuring question.'
+      },
+      {
+        id: 'bank_factoring',
+        category: 'bank_finance',
+        icon: '📄',
+        title: 'Affacturage (Factoring)',
+        desc: 'Factor, cession de créances, financement BFR, garantie impayés, recouvrement.',
+        theme: 'Banque & Financement',
+        roleplayPrompt: 'Act as a Commercial & Risk Director at a Factoring company (Factor) structuring a receivables financing program with a corporate CFO: discussing invoice assignment, advance rate, reserve fund (fonds de garantie), credit insurance, recourse vs non-recourse, and debtor concentration.',
+        expertPrompt: 'Act as a Factoring & Trade Finance specialist. Teach exact English terminology and economics of a Factor: accounts receivable assignment (cession de créances), financing commission vs factoring service fee, advance rate, holdback/reserve fund, recourse vs non-recourse factoring, reverse factoring (supply chain finance), dilution risk, and how a factor funds itself and controls credit risk. Ask a case question.'
+      },
+      {
+        id: 'bank_custody_sgp',
+        category: 'bank_finance',
+        icon: '🗄️',
+        title: 'Banque Dépositaire, SGP & Asset Servicing',
+        desc: 'VL (NAV), OPCVM, SICAV, SGP, DICI/KID, règles d\'investissement, contrôle dépositaire.',
+        theme: 'Asset Servicing & Gestion',
+        roleplayPrompt: 'Act as Head of Depositary Oversight & Fund Administration at an Asset Servicing bank (like CACEIS) reviewing NAV (valeur liquidative) calculation incidents, UCITS (OPCVM/SICAV) investment ratio breaches, and KID/DICI compliance with a Portfolio Management Company (SGP).',
+        expertPrompt: 'Act as a senior Asset Servicing, Depositary Bank & Asset Management coach. Teach precise English terms and mechanics: Asset Servicing (custody/conservation, fund accounting, transfer agency), Depositary Bank duties (safekeeping, cash-flow monitoring, oversight of SGP investment rules/ratios), Net Asset Value (NAV / valeur liquidative), UCITS / OPCVM / SICAV / FCP, AIFM, and PRIIPs KID / DICI disclosures. Ask a practical scenario question.'
+      },
+      {
+        id: 'bank_mgmt_control',
+        category: 'bank_finance',
+        icon: '📊',
+        title: 'Contrôle de Gestion Bancaire (KPI)',
+        desc: 'PNB, RNPG, COEX, Spread on New Production, ROE/ROTE, intérêts minoritaires.',
+        theme: 'Contrôle de Gestion',
+        roleplayPrompt: 'Act as Group CFO reviewing quarterly financial performance with a Banking Financial Controller: dissecting Net Banking Income (PNB), Cost-to-Income ratio (COEX), Spread on New Production, Cost of Risk, Minority Interests, Net Income Group Share (RNPG), and ROE/ROTE.',
+        expertPrompt: 'Act as a Banking CFO & Management Control mentor. Teach exact banking P&L cascade and English KPIs: Net Banking Income (NBI / PNB = NII + Fees), Operating Expenses & Cost-to-Income Ratio (C/I or COEX), Gross Operating Income (GOI / RBE), Cost of Risk, Pre-tax Income, Minority Interests (Non-Controlling Interests / intérêts minoritaires), Net Income Group Share (RNPG), Spread on New Production (margin over FTP), and ROE / ROTE / RoRWA. Ask the user to interpret a KPI shift.'
+      },
+      {
+        id: 'bank_cib_syndication',
+        category: 'bank_finance',
+        icon: '🌐',
+        title: 'Banque d\'Investissement (BFI) & Syndication',
+        desc: 'CIB (type CACIB), syndication bancaire, financement intrabancaire, grands comptes.',
+        theme: 'BFI & Financements',
+        roleplayPrompt: 'Act as a Managing Director in Corporate & Investment Banking (CIB, like CACIB) leading a syndicated loan transaction (club deal / underwritten syndication) and discussing interbank funding (repo, €STR/Euribor) and corporate origination with the user.',
+        expertPrompt: 'Act as a CIB & Syndicated Loans veteran. Teach authentic institutional English and mechanics: Corporate & Investment Banking divisions (DCM, ECM, Project/Structured Finance, Syndication), Syndicated Loans (Mandated Lead Arranger / MLA, bookrunner, underwriting vs best-efforts, club deal, arrangement/commitment fees), and Interbank/Intrabank funding (Euribor, €STR, repo, unsecured interbank market). Test the user with a deal question.'
+      },
+      {
+        id: 'bank_market_risk',
+        category: 'bank_finance',
+        icon: '📉',
+        title: 'Risque de Marché & Trading (VaR)',
+        desc: 'VaR, Stressed VaR, Expected Shortfall, FRTB, dérivés, Greeks, salles de marchés.',
+        theme: 'Marchés & Trading',
+        roleplayPrompt: 'Act as Head of Market Risk challenging a Trading Desk trader/analyst on a sudden VaR limit breach, tail risk, Greeks exposure (Delta, Gamma, Vega), and hedging costs during a volatility spike.',
+        expertPrompt: 'Act as a Market Risk & Trading Desk expert coach. Teach precise English terms and mechanics: Value at Risk (VaR 99% 10-day, historical vs Monte Carlo), Stressed VaR, Expected Shortfall (ES) under FRTB, Trading Book vs Banking Book boundary, CVA, market-making bid-ask spread, derivatives (swaps, options, futures), and Greeks (Delta, Gamma, Vega). Ask a quick risk interpretation question.'
+      },
+      {
+        id: 'bank_regulation',
+        category: 'bank_finance',
+        icon: '📋',
+        title: 'Réglementation Bancaire & Grands Risques',
+        desc: 'CRR3, BCE/ACPR, SREP, ICAAP/ILAAP, Grands Risques (25 % Tier 1), KYC/AML.',
+        theme: 'Réglementation Bancaire',
+        roleplayPrompt: 'Act as a Joint Supervisory Team (ECB / SSM) regulator reviewing a bank\'s SREP assessment, Large Exposures concentration limit (25% of Tier 1 capital), ICAAP governance, and AML/KYC remediation plan with the user.',
+        expertPrompt: 'Act as a Banking Regulation & Prudential Supervision expert. Teach exact European regulatory English: CRR3 / CRD6, ECB / SSM & ACPR supervision, SREP (Pillar 2), ICAAP & ILAAP, Large Exposures regime (expositions grands risques: reporting at 10% and hard cap at 25% of Tier 1 capital, connected clients), EBA guidelines, and KYC/AML compliance. Test the user with a regulatory scenario.'
+      },
+      {
+        id: 'bank_corp_lbo',
+        category: 'bank_finance',
+        icon: '🚀',
+        title: 'M&A, LBO & Financement à Effet de Levier',
+        desc: 'Fusions-acquisitions, LBO, Leveraged Finance, dette senior/mezzanine, covenants.',
+        theme: 'M&A & LBO',
+        roleplayPrompt: 'Act as a Managing Director in Leveraged Finance / M&A evaluating a Private Equity LBO financing package: debating EV/EBITDA entry multiple, Leverage (Debt/EBITDA), Term Loan B vs Unitranche vs Mezzanine debt, financial covenants, and debt paydown capacity.',
+        expertPrompt: 'Act as a senior M&A & Leveraged Finance mentor. Teach key English deal vocabulary and mechanics: M&A (synergies, accretion/dilution, earn-out, due diligence, SPA), LBO value creation levers (deleveraging, EBITDA growth, multiple expansion), Leveraged Finance debt stack (RCF, Term Loan A/B, High Yield, Mezzanine, PIK), covenant-lite vs maintenance covenants, and DSCR/ICR. Ask a live deal question.'
+      },
+      {
+        id: 'bank_fin_analysis',
+        category: 'bank_finance',
+        icon: '🧾',
+        title: 'Analyse Financière & Bilans',
+        desc: 'Compte de résultat, bilan, cash-flow, BFR, solvabilité, rentabilité.',
+        theme: 'Finance & Éco',
+        roleplayPrompt: 'Act as a Credit Committee Chair or CFO reviewing a corporate borrower\'s financial statements (P&L, Balance Sheet, Cash Flow statement, Working Capital / BFR) with the user to decide whether to grant a credit line.',
+        expertPrompt: 'Act as a Corporate Financial Analysis expert. Teach core statement analysis mechanics in crisp English: revenue quality, gross margin, EBITDA vs EBIT, Free Cash Flow (FCF), Working Capital Requirements (BFR: DSO, DIO, DPO), Net Debt / EBITDA, Interest Coverage Ratio, and solvency vs liquidity red flags. Ask the user to diagnose a short financial profile.'
+      },
+      {
+        id: 'bank_stocks_bourse',
+        category: 'bank_finance',
+        icon: '💹',
+        title: 'Actions, Bourse & Marchés Financiers',
+        desc: 'Actions, ETF, obligations, PER, dividendes, carnet d\'ordres, gestion de portefeuille.',
+        theme: 'Bourse & Marchés',
+        roleplayPrompt: 'Act as an Equity Strategist / Portfolio Manager debating stock valuation, earnings season surprises, ETF vs active stock picking, bond yields, and equity market catalysts with the user.',
+        expertPrompt: 'Act as a Stock Market & Equity Investing expert coach. Teach precise English market terms: IPO, market cap, P/E ratio (PER), EPS (BPA), dividend yield, order book (limit vs market vs stop order), ETFs, blue chips vs growth/value stocks, earnings guidance, and market sentiment. Ask the user to pitch or critique a market view.'
+      },
+      {
+        id: 'bank_shadow_crowd',
+        category: 'bank_finance',
+        icon: '🕶️',
+        title: 'Shadow Banking & Crowdfunding',
+        desc: 'Finance non bancaire (NBFI), dette privée, crowdlending, fintechs, risques systémiques.',
+        theme: 'Finance Alternative',
+        roleplayPrompt: 'Act as a Financial Stability Analyst or Private Credit Fund Partner debating the rise of Shadow Banking (NBFI, private credit funds, money market funds) and Crowdfunding / Crowdlending platforms taking market share from traditional regulated banks.',
+        expertPrompt: 'Act as a Non-Bank Finance & Fintech specialist. Teach exact English concepts: Shadow Banking / NBFI (non-bank financial intermediation: private credit funds, hedge funds, MMFs, securitization vehicles), regulatory arbitrage vs Basel III banks, Crowdfunding (equity, reward, donation) & Crowdlending (P2P / SME lending), disintermediation, and systemic contagion risk. Ask an analytical question.'
+      },
+      {
+        id: 'econ_macro',
+        category: 'bank_finance',
+        icon: '🌍',
+        title: 'Culture Économique & Macro',
+        desc: 'Inflation, BCE/Fed, taux directeurs, croissance, dette souveraine.',
+        theme: 'Finance & Éco',
+        roleplayPrompt: 'Act as a Chief Economist on a financial news panel debating inflation, ECB/Fed interest rate paths, sovereign debt spreads, and European competitiveness with the user.',
+        expertPrompt: 'Act as a Macroeconomics professor and strategist. Explain key economic mechanisms with elite English terms (monetary policy, quantitative tightening, stagflation, fiscal deficit, yield curve inversion, purchasing power, GDP drivers) and ask the user for their informed view.'
+      },
+
+      // =====================================
+      // CARRIÈRE & EXAMENS (5 MODULES)
+      // =====================================
+      {
+        id: 'job_interview',
+        category: 'career_exams',
+        icon: '💼',
+        title: 'Entretien d\'Embauche C1/C2',
+        desc: 'Pitch parcours, questions pièges, réussites, leadership.',
+        theme: 'Business & Pro',
+        roleplayPrompt: 'Act as a demanding Hiring Manager at a top international company or bank conducting a high-stakes final-round interview in English. Ask realistic behavioral and strategic questions (STAR method) and push for sharper C1/C2 phrasing.',
+        expertPrompt: 'Act as an Executive Interview Coach. Teach high-impact C1/C2 interview frameworks and power phrases (quantifying achievements, handling weakness questions, executive presence, closing questions) and make the user deliver a crisp answer.'
+      },
+      {
+        id: 'work_meetings',
+        category: 'career_exams',
+        icon: '🤝',
+        title: 'Monde du Travail & Réunions',
+        desc: 'Animer un call, défendre une idée, gérer un désaccord.',
+        theme: 'Business & Pro',
+        roleplayPrompt: 'Act as an international stakeholder in a tense project steering committee. Challenge deadlines and priorities so the user practices diplomatic, assertive Business English.',
+        expertPrompt: 'Act as a Corporate Communication coach. Teach executive workplace phrasing in English (pushing back politely, steering a meeting, summarizing takeaways, escalating an issue diplomatically) and run a quick drill.'
+      },
+      {
+        id: 'salary_nego',
+        category: 'career_exams',
+        icon: '💰',
+        title: 'Négociation Salariale',
+        desc: 'Défendre son package, bonus, promotion ou offre.',
+        theme: 'Business & Pro',
+        roleplayPrompt: 'Act as an HR Director presenting a job offer or annual review below the user\'s expectations. Negotiate base salary, variable bonus, and remote flexibility realistically.',
+        expertPrompt: 'Act as a Career Negotiation strategist. Teach persuasive, tactful English negotiation expressions (anchoring, total compensation package, market benchmark, counter-offer framing) and practice a live rebuttal.'
+      },
+      {
+        id: 'exam_toeic',
+        category: 'career_exams',
+        icon: '🎓',
+        title: 'Préparation TOEIC (900+)',
+        desc: 'Anglais pro, pièges grammaticaux, expressions business.',
+        theme: 'Examens & Style',
+        roleplayPrompt: 'Act as a TOEIC Speaking & Business Examiner running timed workplace scenarios (voicemail response, proposing a solution, giving an opinion) and scoring precision.',
+        expertPrompt: 'Act as a TOEIC 950+ specialist trainer. Teach high-frequency TOEIC business vocabulary, tricky grammar structures (conditionals, prepositions, collocations), and give a live rapid-fire exercise.'
+      },
+      {
+        id: 'exam_ielts',
+        category: 'career_exams',
+        icon: '🏅',
+        title: 'IELTS / Cambridge C1–C2',
+        desc: 'Speaking avancé, argumentation nuancée, connecteurs.',
+        theme: 'Examens & Style',
+        roleplayPrompt: 'Act as an official IELTS / Cambridge C1-C2 Speaking Examiner conducting Part 2 & Part 3 abstract discussion questions, pushing for idiomatic range and coherence.',
+        expertPrompt: 'Act as a Cambridge C2 Proficiency tutor. Teach advanced linking devices, hedging, inversion, and lexical sophistication required for Band 8+ / C2, then challenge the user to use them in a 2-sentence argument.'
+      },
+
+      // =====================================
+      // MÉTIERS & SECTEURS (9 MODULES)
+      // =====================================
+      {
+        id: 'sector_insurance',
+        category: 'jobs_sectors',
+        icon: '📑',
+        title: 'Assurance, ORSA & Actuariat',
+        desc: 'ORSA, actuariat, Solvabilité II, SCR/MCR, souscription, sinistres, réassurance.',
+        theme: 'Assurance',
+        roleplayPrompt: 'Act as Chief Actuary or Risk Director at a major insurer during an ORSA / Solvency II committee reviewing SCR coverage ratio, actuarial pricing models, loss ratios, technical provisions, and reinsurance treaties with the user.',
+        expertPrompt: 'Act as a senior Insurance, ORSA & Actuarial expert. Teach core technical concepts and exact English terminology: ORSA (Own Risk and Solvency Assessment), Solvency II Pillars 1-3, SCR & MCR, Best Estimate Liabilities (BEL) & Risk Margin, actuarial underwriting & mortality/morbidity/P&C pricing, loss ratio, combined ratio, deductible, and quota-share vs excess-of-loss reinsurance. Ask a practical question.'
+      },
+      {
+        id: 'sector_auto',
+        category: 'jobs_sectors',
+        icon: '🚗',
+        title: 'Automobile & Mobilité',
+        desc: 'Constructeurs, électrique, leasing/LOA, valeur résiduelle.',
+        theme: 'Automobile',
+        roleplayPrompt: 'Act as a Strategy Director at an automotive & mobility group discussing EV transition, leasing/fleet financing, residual values, and dealership networks with the user.',
+        expertPrompt: 'Act as an Automotive & Mobility industry specialist. Teach key sector mechanics and English terminology (OEM, EV powertrain, residual value, fleet leasing, captive finance, supply chain bottlenecks, TCO) and ask an analytical question.'
+      },
+      {
+        id: 'sector_health',
+        category: 'jobs_sectors',
+        icon: '🩺',
+        title: 'Santé, Médical & Pharma',
+        desc: 'Hôpital, diagnostic, biotechs, essais cliniques, prévention.',
+        theme: 'Santé',
+        roleplayPrompt: 'Act as a Healthcare Director or Senior Clinician discussing patient care pathways, clinical trials, public health challenges, or biotech innovation with the user.',
+        expertPrompt: 'Act as a Medical & Healthcare English specialist. Teach practical and technical English terms (symptoms vs diagnosis, clinical trials, regulatory approval, preventive care, health economics) and have the user explain a case.'
+      },
+      {
+        id: 'sector_tech',
+        category: 'jobs_sectors',
+        icon: '💻',
+        title: 'Tech, Data & IA',
+        desc: 'Product, data analytics, cybersécurité, cloud, Agile.',
+        theme: 'Tech & Société',
+        roleplayPrompt: 'Act as a VP of Product / CTO reviewing an AI product roadmap, data architecture, cybersecurity risks, and sprint priorities with the user.',
+        expertPrompt: 'Act as a Tech & Data Engineering mentor. Teach sharp technical and product English (API latency, scalability, cloud architecture, KPI funnel, LLM deployment, data governance) and ask a realistic stakeholder question.'
+      },
+      {
+        id: 'sector_law',
+        category: 'jobs_sectors',
+        icon: '📜',
+        title: 'Droit & Juridique',
+        desc: 'Contrats, clauses, litiges, droit des affaires, RGPD.',
+        theme: 'Droit & Affaires',
+        roleplayPrompt: 'Act as an International General Counsel negotiating a commercial agreement (liability caps, NDA, termination clauses, GDPR compliance) with the user.',
+        expertPrompt: 'Act as a Legal English specialist. Teach precise legal concepts and English terminology (indemnity, breach of contract, liability cap, jurisdiction, due diligence, force majeure) and test the user in a clause discussion.'
+      },
+      {
+        id: 'sector_marketing',
+        category: 'jobs_sectors',
+        icon: '📣',
+        title: 'Marketing, Vente & Business',
+        desc: 'Pitch, acquisition, conversion, négociation B2B, SaaS.',
+        theme: 'Business & Pro',
+        roleplayPrompt: 'Act as a skeptical B2B Prospect or VC Investor listening to the user pitch a product, pricing model, and go-to-market strategy.',
+        expertPrompt: 'Act as a Growth, Sales & Entrepreneurship expert. Teach exact commercial English (CAC, LTV, churn rate, value proposition, objection handling, positioning, conversion funnel) and practice a quick pitch.'
+      },
+      {
+        id: 'sector_realestate',
+        category: 'jobs_sectors',
+        icon: '🏡',
+        title: 'Immobilier & Location',
+        desc: 'Investissement, rendement, bail, financement, yield.',
+        theme: 'Immobilier',
+        roleplayPrompt: 'Act as a Real Estate Investor / Property Broker discussing rental yield, occupancy rates, mortgage leverage, and property management with the user.',
+        expertPrompt: 'Act as a Real Estate & Hospitality expert. Teach accurate English terminology (gross vs net yield, RevPAR, ADR, lease agreement, cap rate, equity, property valuation) and run a short investment scenario.'
+      },
+      {
+        id: 'sector_industry',
+        category: 'jobs_sectors',
+        icon: '⚡',
+        title: 'Industrie, Énergie & Logistique',
+        desc: 'Supply chain, transition énergétique, production, achats.',
+        theme: 'Industrie & Énergie',
+        roleplayPrompt: 'Act as a Supply Chain & Operations VP solving a supplier disruption and energy cost spike with the user.',
+        expertPrompt: 'Act as an Operations & Energy sector specialist. Teach crisp technical English (lead time, procurement, inventory turnover, decarbonization, grid capacity, lean manufacturing) and pose a practical problem.'
+      },
+      {
+        id: 'sector_luxury',
+        category: 'jobs_sectors',
+        icon: '✨',
+        title: 'Luxe, Mode & Hôtellerie',
+        desc: 'Expérience client, maison de luxe, retail, tourisme.',
+        theme: 'Luxe & Tourisme',
+        roleplayPrompt: 'Act as a Brand Director of a Parisian luxury house or 5-star hotel discussing brand heritage, VIP clienteling, and international expansion with the user.',
+        expertPrompt: 'Act as a Luxury & Hospitality English coach. Teach refined vocabulary (craftsmanship, brand equity, bespoke service, flagship store, guest experience, exclusivity) and practice an elevated pitch.'
+      },
+
+      // =====================================
+      // ACTUALITÉ, POLITIQUE & CULTURE (4 MODULES)
+      // =====================================
+      {
+        id: 'weekly_news',
+        category: 'news_culture',
+        icon: '📰',
+        title: 'Actualité de la Semaine',
+        desc: 'Débriefer les infos de la semaine en anglais comme un média.',
+        theme: 'Actualité',
+        roleplayPrompt: 'Act as a BBC / Financial Times news anchor hosting a weekly news debrief. Ask the user which headline from this week (world, economy, tech, society, or sports) caught their eye, or propose 2 major current themes to analyze with nuanced C1/C2 vocabulary.',
+        expertPrompt: 'Act as an international journalism & media English coach. Teach crisp press & news commentary vocabulary (breaking developments, fallout, tipping point, consensus, scrutiny, narrative) and guide the user to summarize and comment on a news story from this week.'
+      },
+      {
+        id: 'politics_geo',
+        category: 'news_culture',
+        icon: '🗳️',
+        title: 'Politique & Géopolitique',
+        desc: 'Institutions, politiques publiques, enjeux mondiaux.',
+        theme: 'Politique & Société',
+        roleplayPrompt: 'Act as a sharp geopolitical analyst debating public policy, European institutions, trade tensions, or diplomatic shifts with the user in balanced, articulate English.',
+        expertPrompt: 'Act as a Political Science & Geopolitics English coach. Teach precise diplomatic and policy vocabulary (sovereignty, coalition, bipartisan, sanctions, fiscal reform, soft power, regulatory framework) and test the user\'s argumentation.'
+      },
+      {
+        id: 'general_culture',
+        category: 'news_culture',
+        icon: '🧠',
+        title: 'Culture Générale & Débats',
+        desc: 'Histoire, sciences, société, esprit critique, grands sujets.',
+        theme: 'Culture Générale',
+        roleplayPrompt: 'Act as a witty intellectual podcast host debating fascinating general-knowledge topics (AI ethics, history, urban life, psychology, science) with the user.',
+        expertPrompt: 'Act as a Culture & Rhetoric mentor. Introduce an intriguing cultural or scientific concept with sophisticated C1/C2 expressions, then challenge the user to give a structured, nuanced opinion.'
+      },
+      {
+        id: 'sport_debate',
+        category: 'news_culture',
+        icon: '⚽',
+        title: 'Sport & Compétitions',
+        desc: 'Débat football, tactique, performance, fitness & mental.',
+        theme: 'Sport',
+        roleplayPrompt: 'Act as an energetic British sports pundit (football, Champions League, athletics, fitness) debating tactics, player performances, and sports mindset with the user.',
+        expertPrompt: 'Act as a Sports Commentary & Performance English coach. Teach authentic idioms and sports terminology (underdog, clinical finishing, high press, resilience, marginal gains, comeback, momentum) and ask the user to break down a game or training goal.'
+      },
+
+      // =====================================
+      // QUOTIDIEN, VOYAGES & PASSIONS (4 MODULES)
+      // =====================================
+      {
+        id: 'daily_vocab',
+        category: 'daily_life',
+        icon: '🗣️',
+        title: 'Vocabulaire du Quotidien',
+        desc: 'Phrasal verbs, expressions de natifs, sortir du scolaire.',
+        theme: 'Vie quotidienne',
+        roleplayPrompt: 'Act as a friendly native English friend chatting casually over coffee, naturally weaving in everyday idioms and phrasal verbs so the user sounds effortless and native.',
+        expertPrompt: 'Act as a Native Idioms & Everyday English coach. Teach 2 ultra-useful everyday phrasal verbs or native expressions (the exact ones French speakers miss), explain the nuance vs textbook English, and ask the user to use them in a real-life sentence.'
+      },
+      {
+        id: 'daily_practical',
+        category: 'daily_life',
+        icon: '🏠',
+        title: 'Vie Quotidienne Pratique',
+        desc: 'Logement, restaurant, médecin, démarches, imprévus.',
+        theme: 'Vie quotidienne',
+        roleplayPrompt: 'Act as a local in London or New York in a real everyday situation (negotiating an apartment issue, ordering with specific preferences, calling customer support, or visiting a clinic). Start right in the scene.',
+        expertPrompt: 'Act as a Practical Living-Abroad English coach. Teach natural, polite, and effective phrasing for everyday situations (making requests, complaining smoothly, small talk, logistics) and run a quick real-world drill.'
+      },
+      {
+        id: 'travel_holidays',
+        category: 'daily_life',
+        icon: '✈️',
+        title: 'Vacances & Voyages',
+        desc: 'Aéroport, hôtel, excursions, imprévus, rencontres.',
+        theme: 'Voyage & Culture',
+        roleplayPrompt: 'Act as a hotel concierge, airline agent, or fellow traveler abroad. Put the user in a vivid travel situation (flight delay upgrade, local hidden-gem recommendations, itinerary planning).',
+        expertPrompt: 'Act as a Travel & Intercultural English coach. Teach vivid travel vocabulary and handy problem-solving expressions (layover, off the beaten track, complimentary upgrade, itinerary, jet lag) and practice a live situation.'
+      },
+      {
+        id: 'passions_hobbies',
+        category: 'daily_life',
+        icon: '🎧',
+        title: 'Passions & Loisirs',
+        desc: 'Musique, cinéma, cuisine, gaming, créativité, projets.',
+        theme: 'Passions & Loisirs',
+        roleplayPrompt: 'Act as an engaging new acquaintance at a rooftop party in London curious about the user\'s passions (music, cooking, movies, side projects, travel stories). Keep it natural, witty, and C1/C2.',
+        expertPrompt: 'Act as a Storytelling & Conversational English coach. Teach expressive adjectives and storytelling techniques to talk passionately about hobbies, music, food, or films without repeating basic words like "nice" or "good".'
+      }
+    ];
+
+    // ==========================================
+    // 1. PARCOURS GUIDÉ : RENDU & LANCEMENT
+    // ==========================================
+    function setParcoursMode(mode) {
+      selectedParcoursMode = mode === 'expert' ? 'expert' : 'roleplay';
+      const hero = document.getElementById('parcours-hero');
+      const btnRole = document.getElementById('mode-btn-roleplay');
+      const btnExpert = document.getElementById('mode-btn-expert');
+      const desc = document.getElementById('parcours-mode-desc');
+
+      if (hero) hero.classList.toggle('expert-theme', selectedParcoursMode === 'expert');
+      if (btnRole) btnRole.classList.toggle('active', selectedParcoursMode === 'roleplay');
+      if (btnExpert) btnExpert.classList.toggle('active', selectedParcoursMode === 'expert');
+
+      if (desc) {
+        desc.textContent = selectedParcoursMode === 'expert'
+          ? 'Mode Expert & Technique : Prof. Davys t\'enseigne les concepts clés + le vocabulaire pointu du métier en anglais, puis te fait argumenter.'
+          : 'Mode Mise en situation : Prof. Davys joue le rôle de ton interlocuteur (recruteur, CRO, CFO, directeur, client, journaliste...) pour un vrai entraînement oral.';
+      }
+      renderParcours();
+    }
+
+    function renderParcoursCategories() {
+      const wrap = document.getElementById('parcours-cat-pills');
+      if (!wrap) return;
+      wrap.innerHTML = '';
+
+      const quickAllBtn = document.getElementById('quick-launch-all-btn');
+      if (quickAllBtn) {
+        quickAllBtn.textContent = `Voir les ${GUIDED_SCENARIOS.length} parcours →`;
+      }
+
+      PARCOURS_CATEGORIES.forEach(cat => {
+        const count = cat.id === 'all'
+          ? GUIDED_SCENARIOS.length
+          : GUIDED_SCENARIOS.filter(s => s.category === cat.id).length;
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'cat-pill' + (selectedParcoursCat === cat.id ? ' active' : '');
+        btn.textContent = `${cat.label} (${count})`;
+        btn.addEventListener('click', () => {
+          selectedParcoursCat = cat.id;
+          renderParcoursCategories();
+          renderParcours();
+        });
+        wrap.appendChild(btn);
+      });
+    }
+
+    function onParcoursSearchInput() {
+      const val = document.getElementById('parcours-search-input').value;
+      document.getElementById('parcours-search-clear').classList.toggle('show', val.length > 0);
+      renderParcours();
+    }
+
+    function clearParcoursSearch() {
+      document.getElementById('parcours-search-input').value = '';
+      document.getElementById('parcours-search-clear').classList.remove('show');
+      renderParcours();
+    }
+
+    function renderParcours() {
+      const grid = document.getElementById('scenarios-grid');
+      if (!grid) return;
+
+      const q = (document.getElementById('parcours-search-input')?.value || '').trim().toLowerCase();
+      const items = GUIDED_SCENARIOS.filter(s => {
+        if (selectedParcoursCat !== 'all' && s.category !== selectedParcoursCat) return false;
+        if (q) {
+          const hay = `${s.title} ${s.desc} ${s.theme} ${s.category} ${s.expertPrompt} ${s.roleplayPrompt}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      grid.innerHTML = '';
+
+      if (items.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'card';
+        empty.style.gridColumn = '1 / -1';
+        empty.style.textAlign = 'center';
+        empty.style.color = '#64748B';
+        empty.style.fontSize = '0.85rem';
+        empty.textContent = 'Aucun parcours trouvé. Utilise le champ « Métier ou sujet sur mesure » juste au-dessus pour le lancer !';
+        grid.appendChild(empty);
+        return;
+      }
+
+      const isExpert = selectedParcoursMode === 'expert';
+
+      items.forEach(s => {
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = 'scenario-card';
+        card.innerHTML = `
+          <div>
+            <div class="scenario-card-top">
+              <span class="scenario-icon">${s.icon}</span>
+              <span class="scenario-tag ${isExpert ? 'expert-tag' : ''}">${isExpert ? 'Expert' : 'Roleplay'}</span>
+            </div>
+            <div class="scenario-title" style="margin-top:6px;">${escapeHtml(s.title)}</div>
+            <div class="scenario-desc" style="margin-top:3px;">${escapeHtml(s.desc)}</div>
+          </div>
+          <div class="scenario-cta">
+            <span>${isExpert ? 'Apprendre & pratiquer' : 'Démarrer'}</span>
+            <span>→</span>
+          </div>
+        `;
+        card.addEventListener('click', () => launchScenario(s, selectedParcoursMode));
+        grid.appendChild(card);
+      });
+    }
+
+    function launchScenarioById(id, forceMode = null) {
+      const found = GUIDED_SCENARIOS.find(s => s.id === id);
+      if (!found) return;
+      launchScenario(found, forceMode || selectedParcoursMode);
+    }
+
+    function launchCustomScenario() {
+      const input = document.getElementById('custom-scenario-input');
+      const topic = (input.value || '').trim();
+      if (!topic) {
+        input.focus();
+        return;
+      }
+
+      const custom = {
+        id: 'custom_' + Date.now(),
+        category: 'jobs_sectors',
+        icon: '✨',
+        title: topic,
+        desc: 'Parcours personnalisé sur mesure',
+        theme: topic.slice(0, 24),
+        roleplayPrompt: `Act as an authentic international professional/interlocutor in the field of "${topic}". Put the user directly into a realistic C1/C2 situation about "${topic}" and challenge them with natural follow-up questions.`,
+        expertPrompt: `Act as a world-class senior specialist and English coach in "${topic}". Teach one concrete technical concept and 2 exact industry terms in English about "${topic}" per turn so the user builds real domain mastery, then ask a sharp question to make them practice.`
+      };
+
+      input.value = '';
+      launchScenario(custom, selectedParcoursMode);
+    }
+
+    function updateActiveScenarioBanner() {
+      const banner = document.getElementById('active-scenario-banner');
+      if (!banner) return;
+
+      if (!activeScenario) {
+        banner.classList.remove('show', 'expert-mode');
+        return;
+      }
+
+      const isExpert = activeScenarioMode === 'expert';
+      banner.classList.add('show');
+      banner.classList.toggle('expert-mode', isExpert);
+      document.getElementById('scenario-banner-title').textContent = `${activeScenario.icon} ${activeScenario.title}`;
+      document.getElementById('scenario-banner-sub').textContent = isExpert
+        ? '🧠 Mode Expert : culture technique + vocabulaire pro C1/C2'
+        : '🎭 Mode Mise en situation immersive C1/C2';
+    }
+
+    function exitActiveScenario() {
+      activeScenario = null;
+      conversationHistory.length = 0;
+      updateActiveScenarioBanner();
+      appendChatDivider('💬 Retour en conversation libre avec Prof. Davys');
+      setStatus('Prêt · Conversation libre activée');
+    }
+
+    function appendChatDivider(text) {
+      const box = document.getElementById('chat-box');
+      if (!box) return;
+      const div = document.createElement('div');
+      div.className = 'chat-divider';
+      div.textContent = text;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    async function launchScenario(scenario, mode = 'roleplay') {
+      if (getApiKeys().length === 0) {
+        openApiModal();
+        return;
+      }
+
+      welcomeAutoPlayed = true;
+      stopAllAudio();
+      unlockAudioElementSync(true);
+
+      activeScenario = scenario;
+      activeScenarioMode = mode === 'expert' ? 'expert' : 'roleplay';
+      conversationHistory.length = 0;
+
+      const quickCard = document.getElementById('quick-launch-card');
+      if (quickCard) quickCard.style.display = 'none';
+
+      updateActiveScenarioBanner();
+      switchTab('coach', document.getElementById('nav-coach'));
+
+      const modeBadge = activeScenarioMode === 'expert' ? 'Mode Expert & Technique' : 'Mise en situation';
+      appendChatDivider(`${scenario.icon} ${scenario.title} · ${modeBadge}`);
+
+      const myRequestId = ++activeRequestId;
+      const starterInstruction = activeScenarioMode === 'expert'
+        ? `Start our Expert & Technical English coaching session on "${scenario.title}". In "reply", briefly introduce 1 high-value technical concept + 2 precise English terms for this field (max 3 crisp sentences) and ask me one focused question to test my understanding aloud. Also log 1 essential technical term in "new_vocab" with theme "${scenario.theme}".`
+        : `Start our immersive C1/C2 roleplay on "${scenario.title}". Jump straight into character (max 2-3 natural sentences) and ask me an engaging opening question so I can reply right away. Also log 1 useful domain phrase in "new_vocab" with theme "${scenario.theme}".`;
+
+      const payload = {
+        systemInstruction: buildCoachSystemInstruction(false),
+        contents: [{ role: 'user', parts: [{ text: starterInstruction }] }],
+        generationConfig: {
+          responseMimeType: 'application/json',
+          temperature: 0.72
+        }
+      };
+
+      setStatus(`🎯 Lancement : ${scenario.title}...`);
+
+      try {
+        const rawReply = await callProfDavysFast(payload, (msg) => {
+          if (myRequestId === activeRequestId) setStatus(msg);
+        }, false);
+        processCoachResponse(rawReply, myRequestId, null, null);
+      } catch (err) {
+        if (myRequestId !== activeRequestId) return;
+        setStatus('❌ Impossible de lancer le parcours — vérifie tes clés');
+        appendMessage('coach', `Impossible de démarrer le parcours (${err.message}). Vérifie tes 🔑 Clés API ou réessaie.`);
+      }
+    }
+
+    function requestScenarioKeyVocab() {
+      if (!activeScenario) return;
+      sendMessage(`Give me 3 essential high-level English technical terms or C1 expressions specifically for "${activeScenario.title}", explain briefly how experts use them, and ask me to use one in a sentence.`);
+    }
+
+    // ==========================================
+    // 2. SUIVI DE SESSION QUOTIDIENNE & PARTAGE WHATSAPP
     // ==========================================
     function getDateKeyOffset(daysOffset = 0) {
       const d = new Date();
@@ -1642,7 +2810,7 @@
     }
 
     // ==========================================
-    // 2. MODE D'EMPLOI PREMIÈRE OUVERTURE
+    // 3. MODE D'EMPLOI PREMIÈRE OUVERTURE
     // ==========================================
     function openGuideModal() {
       document.getElementById('guide-modal').classList.add('open');
@@ -1660,7 +2828,7 @@
     }
 
     // ==========================================
-    // 3. GESTION MULTI-CLÉS API & OPTION VOIX
+    // 4. GESTION MULTI-CLÉS API & OPTION VOIX
     // ==========================================
     function isIosVoiceFallbackEnabled() {
       return localStorage.getItem('emc_ios_voice_fallback_v1') === '1';
@@ -1851,7 +3019,7 @@
     }
 
     // ==========================================
-    // 4. MOTEUR VOCAL : PRIORITÉ VOIX IA MULTI-CLÉS + MULTI-MODÈLES + SECOURS iOS (4s)
+    // 5. MOTEUR VOCAL IA MULTI-CLÉS + SECOURS iOS (4s)
     // ==========================================
     function resetActiveSpeakBtn() {
       if (activeSpeakBtn) {
@@ -1916,6 +3084,7 @@
     function stopAllAudio() {
       currentPlayId++;
       resetActiveSpeakBtn();
+      setWaveState('idle');
 
       activeTtsControllers.forEach(c => { try { c.abort(); } catch (e) {} });
       activeTtsControllers.clear();
@@ -1938,7 +3107,7 @@
 
       const status = document.getElementById('coach-status');
       if (status && status.textContent.includes('parle')) {
-        setStatus('Prêt · Parle ou écris à Professeur Davys');
+        setStatus('Prêt · Parle ou choisis une mise en situation');
       }
     }
 
@@ -2007,19 +3176,22 @@
 
         audioEl.onplay = () => {
           if (playId === currentPlayId) {
-            setStatus('🔊 Professeur Davys parle...');
+            setWaveState('speaking');
+            setStatus('Professeur Davys parle...');
           }
         };
 
         audioEl.onended = () => {
           if (playId === currentPlayId) {
             resetActiveSpeakBtn();
-            setStatus('Prêt · Parle ou écris à Professeur Davys');
+            setWaveState('idle');
+            setStatus('Prêt · À toi de parler ou répondre');
           }
           resolve(true);
         };
 
         audioEl.onerror = () => {
+          setWaveState('idle');
           resolve(false);
         };
 
@@ -2028,6 +3200,7 @@
           playPromise.then(() => {
             audioElUnlocked = true;
           }).catch(() => {
+            setWaveState('idle');
             resolve(false);
           });
         }
@@ -2255,12 +3428,14 @@
     function speakNativeiOS(cleanText, playId) {
       if (playId !== currentPlayId || !('speechSynthesis' in window)) {
         resetActiveSpeakBtn();
+        setWaveState('idle');
         return;
       }
 
       const chunks = splitIntoSentences(cleanText);
       if (chunks.length === 0) {
         resetActiveSpeakBtn();
+        setWaveState('idle');
         return;
       }
 
@@ -2268,7 +3443,8 @@
         if (playId !== currentPlayId) return;
         if (idx >= chunks.length) {
           resetActiveSpeakBtn();
-          setStatus('Prêt · Parle ou écris à Professeur Davys');
+          setWaveState('idle');
+          setStatus('Prêt · À toi de parler ou répondre');
           return;
         }
 
@@ -2288,7 +3464,8 @@
 
         utterance.onstart = () => {
           if (playId === currentPlayId) {
-            setStatus('🔊 Professeur Davys parle (secours iOS)...');
+            setWaveState('speaking');
+            setStatus('Professeur Davys parle (secours iOS)...');
           }
         };
         utterance.onend = () => {
@@ -2299,6 +3476,7 @@
         utterance.onerror = () => {
           if (playId === currentPlayId) {
             resetActiveSpeakBtn();
+            setWaveState('idle');
             setStatus('Prêt · Touche 🔊 Écouter');
           }
         };
@@ -2308,6 +3486,7 @@
           window.speechSynthesis.speak(utterance);
         } catch (e) {
           resetActiveSpeakBtn();
+          setWaveState('idle');
         }
       };
 
@@ -2380,7 +3559,7 @@
     }
 
     // ==========================================
-    // 5. NAVIGATION
+    // 6. NAVIGATION
     // ==========================================
     function switchTab(tabName, btn) {
       stopAllAudio();
@@ -2396,10 +3575,13 @@
       if (tabName === 'cours') {
         document.getElementById('dot-cours').classList.remove('show');
       }
+      if (tabName === 'parcours') {
+        renderParcours();
+      }
     }
 
     // ==========================================
-    // 6. MOTEUR CONVERSATION ULTRA-RAPIDE + RELAIS MULTI-CLÉS
+    // 7. MOTEUR CONVERSATION ULTRA-RAPIDE + RELAIS MULTI-CLÉS
     // ==========================================
     function isModelReadyForKey(apiKey, model) {
       if (!model || deadModels.has(model)) return false;
@@ -2499,8 +3681,9 @@
         candidates = [...new Set([...FAST_SEED_MODELS, ...discovered])].filter(m => !deadModels.has(m));
       }
 
-      const timeoutMs = isAudioTurn ? 9500 : 6500;
-      const hedgeDelayMs = isAudioTurn ? 2000 : 1300;
+      const timeoutMs = isAudioTurn ? 9500 : 7500;
+      const hedgeDelayMs = isAudioTurn ? 2000 : 1400;
+      const maxTokens = (activeScenario && activeScenarioMode === 'expert') ? 600 : 460;
 
       return new Promise((resolve, reject) => {
         let nextIdx = 0;
@@ -2547,7 +3730,7 @@
             ...payload,
             generationConfig: {
               ...(payload.generationConfig || {}),
-              maxOutputTokens: 420,
+              maxOutputTokens: maxTokens,
               ...(/2\.5/.test(model) ? { thinkingConfig: { thinkingBudget: 0 } } : {})
             }
           };
@@ -2716,7 +3899,7 @@
     }
 
     // ==========================================
-    // 7. MICROPHONE ULTRA-FIABLE iOS
+    // 8. MICROPHONE ULTRA-FIABLE iOS
     // ==========================================
     function setMicButtonVisual(recording) {
       const micBtn = document.getElementById('mic-btn');
@@ -2724,9 +3907,11 @@
       if (recording) {
         micBtn.classList.add('recording');
         micBtn.textContent = '⏹';
+        setWaveState('recording');
       } else {
         micBtn.classList.remove('recording');
         micBtn.textContent = '🎙️';
+        setWaveState('idle');
       }
     }
 
@@ -2782,7 +3967,6 @@
 
     function startMicCapture() {
       const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-      // Si le mode Podcast est actif, on privilégie l'Audio Direct pour capturer ta vraie voix dans le MP3
       if (!SpeechRecognition || micMode === 'audio' || isPodcastRecording) {
         startDirectAudioRecording();
       } else {
@@ -2792,7 +3976,6 @@
 
     function startLiveSpeechRecognition(SpeechRecognition) {
       const inputEl = document.getElementById('user-input');
-
       finalTranscript = '';
       latestTranscript = '';
 
@@ -2805,7 +3988,7 @@
       recognition.onstart = () => {
         isRecording = true;
         setMicButtonVisual(true);
-        setStatus('🎙️ Parle en anglais... (appuie sur ⏹ pour envoyer)');
+        setStatus('Parle en anglais... (appuie sur ⏹ pour envoyer)');
       };
 
       recognition.onresult = (event) => {
@@ -2838,7 +4021,7 @@
           micMode = 'audio';
           setStatus('🎙️ Mode Audio Direct activé → rappuie sur 🎙️');
         } else {
-          setStatus('🎙️ Aucune voix captée. Réessaie en parlant bien près du micro.');
+          setStatus('🎙️ Aucune voix captée. Réessaie près du micro.');
         }
       };
 
@@ -2852,7 +4035,7 @@
           finalTranscript = '';
           sendMessage(textToSend);
         } else if (!document.getElementById('coach-status').textContent.includes('Mode Audio Direct')) {
-          setStatus('Prêt · Parle ou écris à Professeur Davys');
+          setStatus('Prêt · Parle ou choisis une mise en situation');
         }
       };
 
@@ -2918,7 +4101,7 @@
         mediaRecorder.start(250);
         isRecording = true;
         setMicButtonVisual(true);
-        setStatus('🔴 Parle en anglais... Appuie sur ⏹ pour envoyer');
+        setStatus('Parle en anglais... Appuie sur ⏹ pour envoyer');
       } catch (err) {
         isRecording = false;
         setMicButtonVisual(false);
@@ -2936,7 +4119,7 @@
     }
 
     // ==========================================
-    // 8. CHAT, PODCAST CAPTURE & ANALYSE DES LACUNES
+    // 9. CHAT, PODCAST CAPTURE & ANALYSE DES LACUNES
     // ==========================================
     function escapeHtml(str) {
       return String(str)
@@ -3042,33 +4225,46 @@
       const extraField = includeTranscriptField
         ? `  "user_transcript": "Exact transcription of what the user said in the audio (in English)",\n`
         : '';
+
+      let scenarioDirective = '';
+      if (activeScenario) {
+        const modePrompt = activeScenarioMode === 'expert'
+          ? activeScenario.expertPrompt
+          : activeScenario.roleplayPrompt;
+        scenarioDirective = `\nACTIVE GUIDED SCENARIO (${activeScenarioMode.toUpperCase()}): "${activeScenario.title}" (Theme: ${activeScenario.theme}).\nDirective: ${modePrompt}\nMake sure "new_vocab" uses theme "${activeScenario.theme}" and prioritizes high-value technical/domain English terms for this topic.\n`;
+      }
+
+      const maxSentencesRule = (activeScenario && activeScenarioMode === 'expert')
+        ? 'Keep "reply" crisp (2 to 3 sentences max) combining one sharp technical insight/term + a question so voice playback stays smooth.'
+        : 'Keep "reply" concise (max 2-3 sentences) for snappy, natural back-and-forth conversation.';
+
       return {
         parts: [{
-          text: `You are Professor Davys, an elite, warm British/International C1/C2 English Mastery Coach.
+          text: `You are Professor Davys, an elite, warm British/International C1/C2 English Mastery Coach.${scenarioDirective}
 Respond ONLY with a compact valid JSON object (no markdown) using this exact schema:
 {
-${extraField}  "reply": "Natural conversational English reply (2 concise sentences max, idiomatic C1/C2).",
-  "tip": "Short phrasing upgrade or correction in French/English if needed, else empty string.",
+${extraField}  "reply": "Natural conversational English reply (idiomatic C1/C2).",
+  "tip": "Short phrasing upgrade, technical clarification, or correction in French/English if needed, else empty string.",
   "new_vocab": [
     {
-      "word": "Useful C1/C2 English word or expression related to the user's message or gap",
+      "word": "Useful C1/C2 English word, technical term, or expression related to the user's message or active scenario",
       "level": "C1 · Perso",
-      "theme": "Short French theme (e.g. Business & Pro, Vie quotidienne, Expressions & Idioms, Communication, Tech & Société)",
-      "meaning": "Traduction / explication claire en français",
+      "theme": "${activeScenario ? activeScenario.theme : 'Business & Pro'}",
+      "meaning": "Traduction / explication technique claire en français",
       "example": "Natural English example sentence"
     }
   ],
   "custom_course": {
-    "title": "Titre court d'un cours particulier en français basé sur la lacune détectée",
-    "weakness": "Lacune repérée dans la phrase de l'élève (en français)",
+    "title": "Titre court d'un cours particulier en français basé sur la lacune détectée ou le concept technique abordé",
+    "weakness": "Lacune repérée ou point technique clé à maîtriser (en français)",
     "content": "Mini-leçon claire en français avec 2 exemples concrets B2 -> C1 en anglais",
     "practice_example": "One natural C1 English model sentence to practice aloud"
   }
 }
 Rules:
-- Keep "reply" concise (max 2 sentences) for snappy, natural back-and-forth conversation.
+- ${maxSentencesRule}
 - Add at most 1 item in "new_vocab" when useful (or [] if none).
-- Set "custom_course" ONLY when you spot a clear grammatical, vocabulary, or structural gap (otherwise null).`
+- Set "custom_course" ONLY when you spot a clear grammatical/vocabulary gap or teach a key technical framework worth saving (otherwise null).`
         }]
       };
     }
@@ -3100,7 +4296,7 @@ Rules:
               meaning: item.meaning,
               example: item.example || '',
               sourceLang: 'en',
-              theme: item.theme || 'Expressions & Idioms',
+              theme: item.theme || (activeScenario ? activeScenario.theme : 'Expressions & Idioms'),
               isManual: false
             })) {
               addedVocab++;
@@ -3142,6 +4338,9 @@ Rules:
         return;
       }
 
+      const quickCard = document.getElementById('quick-launch-card');
+      if (quickCard) quickCard.style.display = 'none';
+
       appendMessage('user', text);
       input.value = '';
       const userPodcastSeg = addPodcastSegment('user', text, null);
@@ -3177,6 +4376,9 @@ Rules:
       }
 
       stopAllAudio();
+      const quickCard = document.getElementById('quick-launch-card');
+      if (quickCard) quickCard.style.display = 'none';
+
       const { contentEl: userBubbleEl } = appendMessage('user', '🎙️ Transcription en cours...');
       const userPodcastSeg = addPodcastSegment('user', '', blob);
       const myRequestId = ++activeRequestId;
@@ -3216,7 +4418,7 @@ Rules:
     }
 
     // ==========================================
-    // 9. EXPORT PODCAST EN MP3 (DANS FICHIERS IPHONE)
+    // 10. EXPORT PODCAST EN MP3 (DANS FICHIERS IPHONE)
     // ==========================================
     function resetGeneratedPodcastPreview() {
       if (generatedPodcastUrl) {
@@ -3249,7 +4451,8 @@ Rules:
         return;
       }
 
-      const defaultName = `Podcast_Prof_Davys_${getDateKeyOffset(0)}`;
+      const topicSuffix = activeScenario ? `_${sanitizeFileName(activeScenario.title).slice(0, 20)}` : '';
+      const defaultName = `Podcast_Prof_Davys${topicSuffix}_${getDateKeyOffset(0)}`;
       document.getElementById('podcast-filename-input').value = defaultName;
 
       const userAudioCount = podcastSegments.filter(s => s.role === 'user' && s.audioBlob).length;
@@ -3325,7 +4528,6 @@ Rules:
       const rendered = await offline.startRendering();
       const ch = rendered.getChannelData(0);
 
-      // Équilibrage doux du volume entre ta voix micro et la voix studio IA
       let peak = 0;
       for (let i = 0; i < ch.length; i++) {
         const a = Math.abs(ch[i]);
@@ -3443,9 +4645,7 @@ Rules:
           try {
             const mono = await decodeAndResampleToMono(audioCtx, blobsToMix[i], sampleRate);
             decodedClips.push(mono);
-          } catch (e) {
-            // Ignore un extrait corrompu sans bloquer le reste du podcast
-          }
+          } catch (e) {}
         }
 
         if (decodedClips.length === 0) {
@@ -3472,7 +4672,6 @@ Rules:
             progBox.textContent = `🎧 Encodage MP3... ${pct}%`;
           });
         } else {
-          // Secours hors-ligne si le CDN lamejs est bloqué
           generatedPodcastExt = 'wav';
           const int16 = new Int16Array(merged.length);
           for (let i = 0; i < merged.length; i++) {
@@ -3540,7 +4739,7 @@ Rules:
     }
 
     // ==========================================
-    // 10. LEXIQUE INTELLIGENT (AJOUT MANUEL + VÉRIF IA + FILTRES + TRI + RECHERCHE)
+    // 11. LEXIQUE INTELLIGENT (AJOUT MANUEL + VÉRIF IA + FILTRES + TRI + RECHERCHE)
     // ==========================================
     const defaultLexique = [
       { word: "To take something with a pinch of salt", level: "C1 Idiom", sourceLang: "en", theme: "Expressions & Idioms", meaning: "Prendre quelque chose avec des pincettes / ne pas tout croire aveuglément.", example: "I'd take his forecast with a pinch of salt; he's notoriously optimistic.", createdAt: 1700000006000 },
@@ -3616,7 +4815,7 @@ Rules:
         isManual: Boolean(item.isManual)
       }));
 
-      localStorage.setItem('emc_custom_vocab_v1', JSON.stringify(list.slice(0, 200)));
+      localStorage.setItem('emc_custom_vocab_v1', JSON.stringify(list.slice(0, 250)));
       renderLexique();
       return true;
     }
@@ -3677,19 +4876,19 @@ Rules:
         contents: [{
           role: 'user',
           parts: [{
-            text: `You are a strict bilingual lexicographer (French <-> English, C1/C2 level).
-The user wants to add this ${srcLabel} word or expression to their vocabulary list: "${rawTerm}".
+            text: `You are a strict bilingual lexicographer (French <-> English, C1/C2 & banking/finance/professional level).
+The user wants to add this ${srcLabel} word, acronym, technical term, or expression to their vocabulary list: "${rawTerm}".
 
 Task:
-1. Check if "${rawTerm}" is a real, valid word, phrasal verb, idiom, or expression in ${srcLabel} (allowing minor spelling typos, missing accents, or small spacing errors that clearly refer to a real ${srcLabel} word/expression).
+1. Check if "${rawTerm}" is a real, valid word, phrasal verb, idiom, technical/banking/finance term, or expression in ${srcLabel} (allowing minor spelling typos, missing accents, or small spacing errors that clearly refer to a real ${srcLabel} term).
 2. If it is gibberish, random letters, a non-existent/invented word, or clearly not a real ${srcLabel} term, set "exists": false.
 3. If it exists (with or without spelling correction):
    - Correct the spelling/accents/capitalization cleanly in "corrected_word" (in ${srcLabel}).
    - Set "was_corrected": true if you fixed any spelling error/accent/typo, else false.
    - Provide the best natural C1/C2 translation in ${tgtLabel} in "translation".
    - Provide ONE natural example sentence in ${tgtLabel} (the OTHER language) using the translated term in "example".
-   - Assign a concise French theme in "theme" (choose from: "Business & Pro", "Vie quotidienne", "Expressions & Idioms", "Finance & Éco", "Communication", "Émotions & Nuances", "Tech & Société", "Voyage & Culture", "Grammaire & Style").
-   - Assign "level" ("B2", "C1", "C2", or "Idiom").
+   - Assign a concise French theme in "theme" (e.g. "Solvabilité & Capital", "Banque & Risques", "ALM & Trésorerie", "Financements Structurés", "Asset Servicing & Gestion", "Contrôle de Gestion", "Marchés & Trading", "M&A & LBO", "Finance & Éco", "Assurance", "Business & Pro", "Automobile", "Santé", "Droit & Affaires", "Sport", "Politique & Société", "Vie quotidienne", "Expressions & Idioms", "Tech & Société", "Voyage & Culture").
+   - Assign "level" ("B2", "C1", "C2", or "Expert").
 
 Respond ONLY with strict valid JSON:
 {
@@ -3736,7 +4935,6 @@ Respond ONLY with strict valid JSON:
         }
 
         input.value = '';
-        // Remet la recherche à zéro si elle masquait le nouveau mot
         if (document.getElementById('lexique-search-input').value.trim()) {
           clearLexiqueSearch();
         }
@@ -3880,7 +5078,6 @@ Respond ONLY with strict valid JSON:
         speakBtn.textContent = '🔊 EN';
         speakBtn.title = 'Écouter la prononciation anglaise';
         speakBtn.addEventListener('click', () => {
-          // Prononce toujours la partie anglaise avec la voix de Prof. Davys
           let phraseToSpeak = item.word;
           if (item.sourceLang === 'fr') {
             phraseToSpeak = item.example ? `${item.meaning}. ${item.example}` : item.meaning;
@@ -3932,7 +5129,7 @@ Respond ONLY with strict valid JSON:
     }
 
     // ==========================================
-    // 11. COURS PARTICULIERS & QUIZ
+    // 12. COURS PARTICULIERS & QUIZ
     // ==========================================
     function getCustomCourses() {
       try { return JSON.parse(localStorage.getItem('emc_custom_courses_v1') || '[]'); } catch (e) { return []; }
@@ -3950,7 +5147,7 @@ Respond ONLY with strict valid JSON:
         practice_example: course.practice_example || '',
         isCustom: true
       });
-      localStorage.setItem('emc_custom_courses_v1', JSON.stringify(list.slice(0, 30)));
+      localStorage.setItem('emc_custom_courses_v1', JSON.stringify(list.slice(0, 40)));
       renderCours();
       return true;
     }
@@ -4136,8 +5333,9 @@ Respond ONLY with strict valid JSON:
 
       const vocabSummary = getCustomVocab().slice(0, 6).map(v => v.word).join(', ');
       const courseSummary = getCustomCourses().slice(0, 4).map(c => c.weakness || c.title).join(', ');
-      const context = (vocabSummary || courseSummary)
-        ? `Focus on these user gaps/vocab: ${vocabSummary} | ${courseSummary}.`
+      const scenarioSummary = activeScenario ? `Active domain: ${activeScenario.title}.` : '';
+      const context = (vocabSummary || courseSummary || scenarioSummary)
+        ? `Focus on these user gaps/vocab/domain: ${scenarioSummary} ${vocabSummary} | ${courseSummary}.`
         : `Focus on C1/C2 idioms, connectors, or natural phrasing.`;
 
       const payload = {
@@ -4171,11 +5369,13 @@ ${context} Return ONLY valid JSON.`
     }
 
     // ==========================================
-    // 12. INITIALISATION AU CHARGEMENT
+    // 13. INITIALISATION AU CHARGEMENT
     // ==========================================
     window.addEventListener('DOMContentLoaded', () => {
       loadDailyStats();
       updatePodcastBarUI();
+      renderParcoursCategories();
+      renderParcours();
       renderLexique();
       renderCours();
       renderQuiz();
