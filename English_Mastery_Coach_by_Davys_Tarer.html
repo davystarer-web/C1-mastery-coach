@@ -7903,6 +7903,252 @@ Return ONLY valid JSON:
         openApiModal();
       }
     }
+    // ==========================================
+    // PATCH MULTI-CLÉS : SUPPORT COMPLET AQ. (VERTEX EXPRESS) + AIza
+    // ==========================================
+    function isValidAiStudioKeyFormat(k) {
+      const s = String(k || '').trim();
+      return /^(AIza|AQ\.)[0-9A-Za-z._-]{15,}$/.test(s);
+    }
+
+    function isVertexKeyFormat(k) {
+      return /^AQ\./i.test(String(k || '').trim());
+    }
+
+    function getApiKeys() {
+      return getRawSavedKeys().filter(k => k.length >= 15);
+    }
+
+    function getEndpointUrlsForKey(apiKey, model) {
+      const m = encodeURIComponent(model);
+      const k = encodeURIComponent(apiKey);
+      if (isVertexKeyFormat(apiKey)) {
+        return [
+          `https://aiplatform.googleapis.com/v1/publishers/google/models/${m}:generateContent?key=${k}`,
+          `https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${k}`
+        ];
+      }
+      return [
+        `https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${k}`
+      ];
+    }
+
+    async function testSingleKeyLive(apiKey) {
+      if (!isVertexKeyFormat(apiKey)) {
+        return await discoverAvailableModels(apiKey);
+      }
+      const urls = getEndpointUrlsForKey(apiKey, activeFastModels[0] || 'gemini-2.5-flash');
+      const body = JSON.stringify({
+        contents: [{ role: 'user', parts: [{ text: 'ok' }] }],
+        generationConfig: { maxOutputTokens: 2 }
+      });
+      let lastStatus = 0;
+      for (let i = 0; i < urls.length; i++) {
+        try {
+          const res = await fetchWithTimeout(urls[i], {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body
+          }, 12000);
+          lastStatus = res.status;
+          if (res.ok || res.status === 429) return { ok: true, status: res.status };
+        } catch (_) {}
+      }
+      return { ok: false, status: lastStatus };
+    }
+
+    async function testAllApiKeysFromModal() {
+      const fb = document.getElementById('api-status-feedback');
+      const testBtn = document.getElementById('api-test-btn');
+      const entries = readKeysFromModalInputs();
+
+      if (entries.length === 0) {
+        if (fb) { fb.className = 'lexique-feedback show err'; fb.textContent = 'Renseignez au moins une clé API (AIza... ou AQ....).'; }
+        return;
+      }
+
+      if (testBtn) { testBtn.disabled = true; testBtn.textContent = '⏳ Test...'; }
+      if (fb) { fb.className = 'lexique-feedback show info'; fb.textContent = '⏳ Vérification des clés en cours...'; }
+
+      let validCount = 0;
+      for (let i = 0; i < entries.length; i++) {
+        const item = entries[i];
+        const res = await testSingleKeyLive(item.val);
+        if (res.ok) {
+          validCount++;
+          if (item.pill) { item.pill.className = 'api-key-pill ok'; item.pill.textContent = '🟢 Active'; }
+        } else {
+          if (item.pill) { item.pill.className = 'api-key-pill err'; item.pill.textContent = `❌ HTTP ${res.status || 'Err'}`; }
+        }
+      }
+
+      if (testBtn) { testBtn.disabled = false; testBtn.textContent = '🧪 Tester mes clés'; }
+      if (fb) {
+        fb.className = `lexique-feedback show ${validCount > 0 ? 'ok' : 'err'}`;
+        fb.textContent = validCount > 0
+          ? `✅ ${validCount}/${entries.length} clé(s) opérationnelle(s) · Modèle : ${activeFastModels[0]}`
+          : '❌ Aucune clé n\'a répondu. Vérifiez vos clés ou votre connexion.';
+      }
+    }
+
+    async function saveApiKeysFromModal() {
+      const fb = document.getElementById('api-status-feedback');
+      const entries = readKeysFromModalInputs();
+      const validUnique = Array.from(new Set(entries.map(e => e.val).filter(v => v.length >= 15)));
+
+      if (validUnique.length === 0) {
+        if (fb) { fb.className = 'lexique-feedback show err'; fb.textContent = 'Renseignez au moins une clé API valide.'; }
+        return;
+      }
+
+      localStorage.setItem(STORAGE_KEYS.API_KEYS, validUnique.join('\n'));
+      currentApiKeyIdx = 0;
+      modelsDiscoveredOnce = false;
+      updateApiHeaderBadge();
+
+      if (fb) {
+        fb.className = 'lexique-feedback show ok';
+        fb.textContent = `✅ ${validUnique.length} clé(s) enregistrée(s). Relais instantané 0 ms prêt !`;
+      }
+      setTimeout(() => closeApiModal(), 650);
+    }
+
+    async function callProfDavysFast(payload, onProgress = null, isAudio = false) {
+      const keys = getApiKeys();
+      if (keys.length === 0) {
+        openApiModal();
+        throw new Error('Clé API manquante (ouvrez ⚙️ Clés)');
+      }
+
+      const customTimeout = payload._timeoutMs || (isAudio ? 52000 : 38000);
+      const cleanPayload = { ...payload };
+      delete cleanPayload._timeoutMs;
+      cleanPayload.generationConfig = { maxOutputTokens: 8192, ...(cleanPayload.generationConfig || {}) };
+      const bodyStr = JSON.stringify(cleanPayload);
+      let lastError = 'Studio error';
+
+      for (let mIdx = 0; mIdx < activeFastModels.length; mIdx++) {
+        const model = activeFastModels[mIdx];
+        const keyOrder = getPrioritizedKeyIndices(keys);
+
+        for (let i = 0; i < keyOrder.length; i++) {
+          const keyIndex = keyOrder[i];
+          const apiKey = keys[keyIndex];
+          const urls = getEndpointUrlsForKey(apiKey, model);
+
+          for (let u = 0; u < urls.length; u++) {
+            try {
+              const res = await fetchWithTimeout(urls[u], {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: bodyStr
+              }, customTimeout);
+
+              if (!res.ok) {
+                lastError = `HTTP ${res.status}`;
+                if (res.status === 429) {
+                  markKeyRateLimited(apiKey, keyIndex, keys.length, false, false);
+                  currentApiKeyIdx = (keyIndex + 1) % keys.length;
+                  if (onProgress && keys.length > 1) onProgress(`🔄 Relais instantané → Clé #${currentApiKeyIdx + 1}...`);
+                  break; // Passe directement à la clé suivante en 0 ms
+                }
+                if (u < urls.length - 1) continue; // Essaie le 2e endpoint pour cette clé AQ.
+                if (res.status === 401 || res.status === 403) {
+                  markKeyRateLimited(apiKey, keyIndex, keys.length, false, true);
+                  currentApiKeyIdx = (keyIndex + 1) % keys.length;
+                }
+                break;
+              }
+
+              const data = await res.json();
+              const parts = data?.candidates?.[0]?.content?.parts || [];
+              const textOut = parts.map(p => p.text || '').join('').trim();
+              if (!textOut) { lastError = 'Réponse vide'; continue; }
+
+              currentApiKeyIdx = keyIndex;
+              recordKeySuccess(apiKey, false);
+              return textOut;
+            } catch (err) {
+              lastError = err.name === 'AbortError' ? 'Timeout' : (err.message || 'Erreur réseau');
+            }
+          }
+        }
+      }
+      throw new Error(lastError);
+    }
+
+    async function fetchStudioTtsChunk(chunkText, voiceName = STUDIO_VOICES.PROF_DAVYS, langCode = currentAppLang, playIdGuard = null) {
+      const keys = getApiKeys();
+      if (keys.length === 0) throw new Error('Clé API manquante');
+
+      const cfg = getLangConfig(langCode);
+      const cleanChunk = cleanTextForSpeech(chunkText);
+      if (!cleanChunk) return null;
+
+      const ttsPrompt = `Read aloud the following text word for word, with no extra words, no intro, and no commentary. ${cfg.ttsStyleHint}\n\n${cleanChunk}`;
+      const bodyStr = JSON.stringify({
+        contents: [{ role: 'user', parts: [{ text: ttsPrompt }] }],
+        generationConfig: {
+          responseModalities: ['AUDIO'],
+          speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName } } }
+        }
+      });
+
+      const timeoutMs = computeDynamicTtsTimeout(cleanChunk);
+      const modelsToTry = activeTtsModels.length > 0 ? activeTtsModels : [LOCKED_TTS_MODEL, FALLBACK_TTS_MODEL];
+      let lastErr = 'TTS indisponible';
+
+      for (let mIdx = 0; mIdx < modelsToTry.length; mIdx++) {
+        const model = modelsToTry[mIdx];
+        const keyOrder = getPrioritizedKeyIndices(keys);
+
+        for (let i = 0; i < keyOrder.length; i++) {
+          if (playIdGuard !== null && playIdGuard !== activePlayId) return null;
+          const keyIndex = keyOrder[i];
+          const apiKey = keys[keyIndex];
+          const urls = getEndpointUrlsForKey(apiKey, model);
+
+          for (let u = 0; u < urls.length; u++) {
+            try {
+              const res = await fetchWithTimeout(urls[u], {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: bodyStr
+              }, timeoutMs);
+
+              if (!res.ok) {
+                lastErr = `TTS HTTP ${res.status}`;
+                if (res.status === 429) {
+                  markKeyRateLimited(apiKey, keyIndex, keys.length, true, false);
+                  currentApiKeyIdx = (keyIndex + 1) % keys.length;
+                  break;
+                }
+                if (u < urls.length - 1) continue;
+                break;
+              }
+
+              const data = await res.json();
+              const parts = data?.candidates?.[0]?.content?.parts || [];
+              const audioPart = parts.find(p => p.inlineData && p.inlineData.data);
+              if (!audioPart) { lastErr = 'Audio vide'; continue; }
+
+              currentApiKeyIdx = keyIndex;
+              recordKeySuccess(apiKey, true);
+
+              const rawMime = audioPart.inlineData.mimeType || 'audio/L16;codec=pcm;rate=24000';
+              const rawBytes = base64ToUint8Array(audioPart.inlineData.data);
+              const isPcm = /pcm|l16/i.test(rawMime);
+              const sampleRate = parseSampleRateFromMime(rawMime);
+              const wavBlob = isPcm ? pcm16BytesToWavBlob(rawBytes, sampleRate, 1) : new Blob([rawBytes], { type: rawMime });
+              return { wavBlob, pcmBytes: isPcm ? rawBytes : null, sampleRate };
+            } catch (err) {
+              lastErr = err.name === 'AbortError' ? 'TTS Timeout' : (err.message || 'TTS Error');
+            }
+          }
+        }
+      }
+      throw new Error(lastErr);
+    }
 
     document.addEventListener('DOMContentLoaded', initStudioApp);
   </script>
